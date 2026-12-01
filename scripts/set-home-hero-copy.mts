@@ -1,12 +1,12 @@
 /**
- * Set the Home hero copy (kicker, headline, highlight, supporting line).
+ * Set the Home hero headline and highlight.
  *
- * Touches only the hero text — CTAs, images and every other section are left
- * as the owner last saved them in the admin.
+ * Touches only those two — the supporting line, CTAs, images and every other
+ * section are left as the owner last saved them in the admin. Also drops the
+ * old eyebrow (`badge`), which the hero no longer has.
  *
  * Both stores are written, because the Page Manager keeps them in step:
- * `siteSetting.pageContent` (what the admin form loads, and the only home for
- * the kicker and supporting line) and `homePageSettings` (whose heroTitle /
+ * `siteSetting.pageContent` (what the admin form loads) and `homePageSettings` (whose heroTitle /
  * heroTitleHighlight win over pageContent on the public page).
  *
  *   npx tsx scripts/set-home-hero-copy.mts            # dry run
@@ -19,11 +19,8 @@ const APPLY = process.argv.includes("--apply");
 
 // The title and highlight render as one headline: "<title> <highlight>".
 const hero = {
-  badge: "Locally owned · Pokhara, Nepal",
-  title: "Trek the Himalaya with",
-  titleHighlight: "Green Compass Treks.",
-  description:
-    "Private and small-group treks across Annapurna, Everest, Langtang and Manaslu — led by our own licensed guides, priced up front, with no middlemen.",
+  title: "Guided Trekking in Nepal with",
+  titleHighlight: "Green Compass Treks",
 };
 
 async function main() {
@@ -35,14 +32,14 @@ async function main() {
   pc.home = pc.home || {};
   const before = pc.home.hero || {};
   pc.home.hero = { ...before, ...hero };
+  delete pc.home.hero.badge;
 
   const show = (label: string, from: unknown, to: string) =>
     console.log(`  ${label.padEnd(16)} ${JSON.stringify(from ?? null)}\n  ${"".padEnd(16)} → ${JSON.stringify(to)}`);
   console.log("\nHome hero (pageContent)");
-  show("kicker", before.badge, hero.badge);
+  console.log(`  eyebrow          ${"badge" in before ? `${JSON.stringify(before.badge)} → removed` : "already gone"}`);
   show("title", before.title, hero.title);
   show("highlight", before.titleHighlight, hero.titleHighlight);
-  show("supporting line", before.description, hero.description);
   console.log("Home hero (homePageSettings)");
   show("heroTitle", homeSettings?.heroTitle, hero.title);
   show("heroHighlight", homeSettings?.heroTitleHighlight, hero.titleHighlight);

@@ -127,10 +127,7 @@ export function PageManagerForm({
 
   // ── Home state ──
   const [homeHero, setHomeHero] = useState({
-    ...(pc.home?.hero || { badge: "", title: "", titleHighlight: "", subtitle: "", description: "", backgroundImage: "" }),
-    // Prefill with the hero's own default so saving an untouched form doesn't
-    // silently blank the kicker. Clearing the field still hides it.
-    badge: pc.home?.hero?.badge ?? "Locally owned · Pokhara, Nepal",
+    ...(pc.home?.hero || { title: "", titleHighlight: "", subtitle: "", description: "", backgroundImage: "" }),
     primaryCtaLabel: homeHeroCtas.primaryCtaLabel,
     primaryCtaHref: homeHeroCtas.primaryCtaHref,
     secondaryCtaLabel: homeHeroCtas.secondaryCtaLabel,
@@ -281,7 +278,6 @@ export function PageManagerForm({
     // Home (override with state-managed values)
     fd.set("home_hero_title", homeHero.title);
     fd.set("home_hero_title_highlight", homeHero.titleHighlight);
-    fd.set("home_hero_badge", homeHero.badge || "");
     fd.set("home_hero_description", homeHero.description || "");
     fd.set("home_hero_background", orUploaded("homeHero", homeHero.backgroundImage));
     fd.set("home_hero_primary_cta_label", homeHero.primaryCtaLabel || "");
@@ -469,22 +465,17 @@ export function PageManagerForm({
             <div className="mb-4">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">Hero Section</h3>
-                <p className="text-xs text-slate-400">Kicker, headline, supporting line and CTA buttons for the 3D-globe hero on the homepage.</p>
+                <p className="text-xs text-slate-400">Headline, supporting line and CTA buttons for the 3D-globe hero on the homepage.</p>
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-500 mb-1">Kicker</label>
-                <input value={homeHero.badge || ""} onChange={(e) => setHomeHeroField("badge", e.target.value)} placeholder="Locally owned · Pokhara, Nepal" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-                <p className="mt-1 text-[11px] text-slate-400">Small line above the headline. Leave blank to hide it.</p>
-              </div>
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">Title</label>
-                <input value={homeHero.title} onChange={(e) => setHomeHeroField("title", e.target.value)} placeholder="e.g. Trek the Himalaya with" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                <input value={homeHero.title} onChange={(e) => setHomeHeroField("title", e.target.value)} placeholder="e.g. Guided Trekking in Nepal with" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">Title Highlight</label>
-                <input value={homeHero.titleHighlight} onChange={(e) => setHomeHeroField("titleHighlight", e.target.value)} placeholder="e.g. Green Compass Treks." className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                <input value={homeHero.titleHighlight} onChange={(e) => setHomeHeroField("titleHighlight", e.target.value)} placeholder="e.g. Green Compass Treks" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-slate-500 mb-1">Supporting Line</label>

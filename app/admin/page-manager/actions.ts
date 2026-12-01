@@ -34,7 +34,6 @@ export async function savePageContent(formData: FormData) {
       hero: {
         title: formData.get("home_hero_title") as string,
         titleHighlight: formData.get("home_hero_title_highlight") as string,
-        badge: formData.get("home_hero_badge") as string,
         description: formData.get("home_hero_description") as string,
         backgroundImage: formData.get("home_hero_background") as string,
       },

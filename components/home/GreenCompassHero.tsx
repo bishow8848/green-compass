@@ -7,7 +7,7 @@ import { AnimatePresence, stagger } from "framer-motion";
 import * as m from "framer-motion/m";
 import { SearchBar } from "@/components/search/SearchBar";
 import { MotionLink, Stagger, StaggerItem } from "@/components/motion";
-import { EASE_OUT, SPRING_SNAPPY, SPRING_SOFT } from "@/components/motion/presets";
+import { EASE_OUT, SPRING_SNAPPY } from "@/components/motion/presets";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { cn } from "@/lib/utils";
 import { loadHeroMapData, loadHeroMapModule, warmMapConnection } from "./hero-map-data";
@@ -69,8 +69,6 @@ interface HeroCta {
 interface GreenCompassHeroProps {
   title?: string;
   titleHighlight?: string;
-  /** Letterspaced kicker above the headline. Pass "" to hide it. */
-  eyebrow?: string;
   /** Supporting line under the headline. Empty hides it. */
   description?: string;
   /** Primary CTA button (name + link) shown under the headline. */
@@ -111,7 +109,6 @@ function hexToNum(hex: string): number {
 export function GreenCompassHero({
   title,
   titleHighlight,
-  eyebrow = "Locally owned · Pokhara, Nepal",
   description,
   primaryCta = { label: "Start exploring", href: "/search" },
   secondaryCta = { label: "View field notes", href: "/blog" },
@@ -137,8 +134,8 @@ export function GreenCompassHero({
   const [warmEntry, setWarmEntry] = useState<HeroMapEntry | null>(null);
   const [mapLevel, setMapLevel] = useState<HeroMapLevel>("nepal");
 
-  const heroTitle = title || "Trek the Himalaya with";
-  const heroHighlight = titleHighlight || "Green Compass Treks.";
+  const heroTitle = title || "Guided Trekking in Nepal with";
+  const heroHighlight = titleHighlight || "Green Compass Treks";
 
   /* ─────────────────────────────────────────────────────────────
      GLOBE — Three.js scene, built entirely on the client.
@@ -763,37 +760,9 @@ export function GreenCompassHero({
             <circle cx="0" cy="0" r="700" fill="none" stroke="currentColor" strokeWidth="0.7" />
           </m.svg>
 
-          {/* Eyebrow */}
-          {eyebrow && (
-            <StaggerItem className="relative flex items-center gap-2.5 sm:gap-3">
-              {/* Compass star swings round to north as the page wakes up */}
-              <m.svg
-                viewBox="0 0 24 24"
-                className="h-3.5 w-3.5 shrink-0 text-primary"
-                aria-hidden="true"
-                initial={{ rotate: -135, scale: 0.4, opacity: 0 }}
-                animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                transition={{ ...SPRING_SOFT, delay: 0.25 }}
-              >
-                <path d="M12 1 L13.6 10.4 L23 12 L13.6 13.6 L12 23 L10.4 13.6 L1 12 L10.4 10.4 Z" fill="currentColor" />
-              </m.svg>
-              <m.span
-                className="h-px w-7 shrink-0 bg-primary/40 sm:w-11"
-                aria-hidden="true"
-                style={{ originX: 0 }}
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.8, delay: 0.45, ease: EASE_OUT }}
-              />
-              <p className="text-balance text-[10px] font-semibold uppercase tracking-[0.26em] text-text-muted sm:text-xs sm:tracking-[0.3em]">
-                {eyebrow}
-              </p>
-            </StaggerItem>
-          )}
-
           {/* Headline — sized to the viewport so the highlight (an unbreakable
               inline-block) always fits its column on one line. */}
-          <StaggerItem as="h1" className="relative mt-4 font-display text-[min(2.6rem,9.4vw)] leading-[1.05] tracking-[-0.02em] text-foreground sm:mt-5 sm:text-6xl split:text-[min(4.25rem,4.8vw)]">
+          <StaggerItem as="h1" className="relative font-display text-[min(2.6rem,9.4vw)] leading-[1.05] tracking-[-0.02em] text-foreground sm:text-6xl split:text-[min(4.25rem,4.8vw)]">
             {heroTitle}{" "}
             <em className="relative inline-block font-serif font-medium italic text-primary">
               {heroHighlight}

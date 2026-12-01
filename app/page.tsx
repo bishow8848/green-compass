@@ -292,7 +292,6 @@ export default async function HomePage() {
       <GreenCompassHero
         title={settings?.heroTitle || pageHero.title || ""}
         titleHighlight={settings?.heroTitleHighlight || pageHero.titleHighlight || ""}
-        eyebrow={pageHero.badge}
         description={pageHero.description}
         primaryCta={heroPrimaryCta}
         secondaryCta={heroSecondaryCta}
