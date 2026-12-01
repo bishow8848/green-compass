@@ -19,7 +19,7 @@ const APPLY = process.argv.includes("--apply");
 
 // The title and highlight render as one headline: "<title> <highlight>".
 const hero = {
-  title: "Guided Trekking in Nepal with",
+  title: "Trek Nepal with",
   titleHighlight: "Green Compass Treks",
 };
 

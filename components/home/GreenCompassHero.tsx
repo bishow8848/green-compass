@@ -134,7 +134,7 @@ export function GreenCompassHero({
   const [warmEntry, setWarmEntry] = useState<HeroMapEntry | null>(null);
   const [mapLevel, setMapLevel] = useState<HeroMapLevel>("nepal");
 
-  const heroTitle = title || "Guided Trekking in Nepal with";
+  const heroTitle = title || "Trek Nepal with";
   const heroHighlight = titleHighlight || "Green Compass Treks";
 
   /* ─────────────────────────────────────────────────────────────
