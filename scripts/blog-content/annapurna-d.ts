@@ -33,7 +33,7 @@ export const annapurnaD: BlogContent[] = [
                 ["[[trek:mohare-danda-trek|Mohare Danda]]", "6", "3,300 m", "Community-owned lodges on a quiet ridge"],
                 ["[[trek:lower-mustang-trek|Lower Mustang]]", "7", "3,800 m", "Kagbeni, Marpha and the Kali Gandaki, rain-shadow dry"],
                 ["[[trek:annapurna-base-camp-trek-with-ghorepani-poonhill-trek|ABC with Poon Hill]]", "8", "4,130 m", "The Sanctuary plus the sunrise viewpoint"],
-                ["[[trek:khopra-danda-trek|Khopra Danda]]", "9", "4,020 m", "A community lodge facing Dhaulagiri, with the Khayer Lake option"],
+                ["[[trek:khopra-danda-trek|Khopra Danda]]", "9", "4,660 m", "A community lodge facing Dhaulagiri, with the Khayer Lake option"],
                 ["[[trek:mardi-himal-trek-with-annapurna-base-camp|Mardi Himal plus ABC]]", "10", "4,130 m", "Two base camps and a high ridge in ten days"],
               ],
             },

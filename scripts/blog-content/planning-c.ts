@@ -230,7 +230,7 @@ export const planningC: BlogContent[] = [
     ],
     tags: ["drinking water", "trekking health", "nepal trekking", "responsible travel"],
     meta: {
-      title: "Drinking Water While Trekking in Nepal: Safe Options Compared",
+      title: "Drinking Water While Trekking in Nepal: Safe Options",
       description: "Tablets, filters, UV pens, boiled and bottled water compared for Nepal treks — on safety, cost, weight and environmental impact, plus how much to drink at altitude.",
       keywords: "drinking water Nepal trek, water purification trekking, giardia Nepal, bottled water ban Khumbu, hydration altitude",
     },

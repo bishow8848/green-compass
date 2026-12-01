@@ -22,7 +22,7 @@ import { TrekCard, trekCardSelect } from "@/components/trek/TrekCard";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { ContactFormSection } from "@/components/home/ContactFormSection";
 import { KenBurns, MotionLink, Reveal, ScrollProgress, Stagger, StaggerItem } from "@/components/motion";
-import { SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, OG_LOCALE, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 
 // Blog post is cached for 7 days and refreshed on-demand after CMS edits (revalidatePath)
 export const revalidate = 604800;
@@ -151,7 +151,7 @@ export async function generateMetadata({
       description,
       url: `${SITE_URL}/blog/${slug}`,
       siteName: "Green Compass Treks",
-      locale: "en_US",
+      locale: OG_LOCALE,
       type: "article",
       publishedTime: post.publishedDate ? new Date(post.publishedDate).toISOString() : undefined,
       modifiedTime: post.updatedAt ? new Date(post.updatedAt).toISOString() : undefined,
@@ -177,7 +177,7 @@ export default async function BlogPostPage({
     cacheKeys.blogPost(slug),
     () => prisma.blogPost.findUnique({
       where: { slug, status: "published" },
-      include: { authorRef: { select: { name: true, slug: true, avatar: true, role: true } } },
+      include: { authorRef: { select: { name: true, slug: true, avatar: true, role: true, socialLinks: true } } },
     }),
     CACHE_TTL.DAILY
   );
@@ -251,6 +251,18 @@ export default async function BlogPostPage({
   // Combined for SEO schema — inline blocks first, then the legacy bottom-of-page field
   const allFaqs = [...inlineFaqs, ...faqs];
 
+  // The author's own profiles; empty until the admin adds some.
+  const authorProfiles: string[] = (() => {
+    try {
+      const links = JSON.parse(post.authorRef?.socialLinks || "[]");
+      return Array.isArray(links)
+        ? links.map((link) => link?.url).filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url))
+        : [];
+    } catch {
+      return [];
+    }
+  })();
+
   const formattedDate = new Date(post.publishedDate).toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
@@ -313,6 +325,9 @@ export default async function BlogPostPage({
               ...(post.authorSlug ? { "@id": `${SITE_URL}/author/${post.authorSlug}#person` } : {}),
               name: post.author || "Green Compass Treks",
               url: post.authorSlug ? `${SITE_URL}/author/${post.authorSlug}` : SITE_URL,
+              ...(post.authorRef?.role ? { jobTitle: post.authorRef.role } : {}),
+              worksFor: { "@id": `${SITE_URL}/#organization` },
+              ...(authorProfiles.length > 0 ? { sameAs: authorProfiles } : {}),
             },
             datePublished: post.publishedDate,
             dateModified: post.updatedAt || post.publishedDate,

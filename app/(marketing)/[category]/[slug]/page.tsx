@@ -32,9 +32,9 @@ import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { CountUp, Disclosure, KenBurns, MotionAnchor, Reveal, ScrollProgress, Stagger, StaggerItem } from "@/components/motion";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { slimRouteGeoJson } from "@/lib/route-geojson";
-import { SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
+import { OG_LOCALE, SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 import { routeMapAlt, staticRouteMapUrl } from "@/lib/static-map";
-import { tripFaqs, tripLead, tripName as nameOf } from "@/lib/trip-summary";
+import { splitOverview, tripFaqs, tripLead, tripName as nameOf } from "@/lib/trip-summary";
 
 export const revalidate = 604800; // Trek detail cached 7 days; refreshed on-demand after CMS edits
 
@@ -84,7 +84,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   const title = trek.metaTitle || trek.title;
   // Brand only when it fits: see brandedTitle. Titles come from
   // scripts/apply-package-titles.mts ("<trip> – N Days: Itinerary & Cost").
-  const socialTitle = brandedTitle(title, { maxLength: 65 }).absolute;
+  const socialTitle = brandedTitle(title).absolute;
   const description = seoDescription(
     trek.metaDescription || trek.overview,
     `Plan the ${trek.title} with local Nepal trekking experts, including itinerary, difficulty, price and practical trip details.`
@@ -102,7 +102,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
       description,
       url: `${SITE_URL}/${catSlug}/${slug}`,
       siteName: SITE_NAME,
-      locale: "en_US",
+      locale: OG_LOCALE,
       images: ogImages(trekImage, `${trek.title} in Nepal`),
     },
     twitter: {
@@ -136,6 +136,19 @@ function withFeet(elevation: string): string {
   if (!match) return elevation;
   const metres = Number(match[1].replace(",", ""));
   return `${metres.toLocaleString("en-US")} m / ${feet(metres)}`;
+}
+
+/** Only what the altitude chart draws: whole rows doubled the itinerary in the HTML. */
+function altitudeDays(itinerary: any[]) {
+  return itinerary
+    .filter((day) => day.elevation)
+    .map(({ dayNumber, title, elevation, accommodation, placeDescription, description }) => ({
+      dayNumber,
+      title,
+      elevation,
+      accommodation,
+      description: placeDescription || seoDescription(description, "", 220),
+    }));
 }
 
 function getMinPrice(tiers: any[]): number {
@@ -256,7 +269,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   );
   const pricingHeading = heading(sectionData.pricing?.heading, ["Pricing"], `${tripName} Cost ${priceYear}–${priceYear + 1}`);
   const mapHeading = heading(sectionData.map?.heading, ["Route Map", "Tour Map"], `${tripName} Route Map`);
-  // The opening paragraph and two FAQs are written from the trip's own data
+  // The summary paragraph and two FAQs are written from the trip's own data
   // (lib/trip-summary.ts), so they always agree with the facts box and prices.
   const tripFacts = {
     title: trek.title,
@@ -271,6 +284,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     addons,
   };
   const lead = tripLead(tripFacts);
+  const overview = splitOverview(trek.overview);
   const allFaqs: { question: string; answer: string }[] = [
     ...faqs.map((f: any) => ({ question: f.question, answer: f.answer })),
     ...tripFaqs(tripFacts, faqs),
@@ -719,19 +733,20 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     </StaggerItem>
   </Stagger>
 
-  {/* The questions a reader arrives with, answered first. */}
-  <Reveal className="rich-text w-full text-base leading-relaxed" style={{ color: "var(--color-text)" }}>
-    <p>{lead}</p>
-  </Reveal>
-
-  {/* Overview description */}
-  {trek.overview && (
+  {/* The written description opens the page: it is the part no other trip
+      shares. The summary and the inclusions note, which every trip words the
+      same way, follow it. */}
+  {overview.story && (
     <Reveal
-      className="rich-text w-full text-base leading-relaxed [&_p:last-child]:mb-0"
+      className="rich-text w-full text-base leading-relaxed"
       style={{ color: "var(--color-text)" }}
-      dangerouslySetInnerHTML={{ __html: trek.overview }}
+      dangerouslySetInnerHTML={{ __html: overview.story }}
     />
   )}
+  <Reveal className="rich-text w-full text-base leading-relaxed [&_p:last-child]:mb-0" style={{ color: "var(--color-text)" }}>
+    <p>{lead}</p>
+    {overview.inclusions && <div dangerouslySetInnerHTML={{ __html: overview.inclusions }} />}
+  </Reveal>
               </section>;
               sectionMap["itinerary"] = () => itinerary.length > 0 ? <section id="itinerary" className="py-10 sm:py-12">
     <Reveal
@@ -852,7 +867,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       </div>
     </div>
   </section> : null;
-              sectionMap["altitude"] = () => itinerary.length > 0 ? <section id="altitude" className="py-10 sm:py-12"><AltitudeProfile itinerary={itinerary} /></section> : null;
+              sectionMap["altitude"] = () => itinerary.length > 0 ? <section id="altitude" className="py-10 sm:py-12"><AltitudeProfile itinerary={altitudeDays(itinerary)} /></section> : null;
 sectionMap["inEx"] = () => {
   const hasInclusions = Array.isArray(inclusions) ? inclusions.length > 0 : (typeof inclusions === "string" && inclusions.trim().length > 0);
   const hasExclusions = Array.isArray(exclusions) ? exclusions.length > 0 : (typeof exclusions === "string" && exclusions.trim().length > 0);
@@ -1112,10 +1127,8 @@ sectionMap["map"] = () => <section id="map" className="py-10 sm:py-12">
   <Reveal from="scale" className="overflow-hidden rounded-3xl border" style={{ borderColor: "var(--color-border)" }}>
     <TrekMapWrapper
       geoJsonUrl={trek.geoJsonUrl || undefined}
-      // Already slim from getTrek; again here only for an entry cached before that.
-      geoJsonData={slimRouteGeoJson(trek.geoJsonData)}
+      routeDataUrl={trek.geoJsonData ? `/api/trek-route/${slug}` : undefined}
       waypoints={waypoints?.length > 0 ? waypoints : undefined}
-      itinerary={itinerary?.length > 0 ? itinerary : undefined}
       staticFallbackImage={trek.staticMapImage || undefined}
       placeholderImage={mapStill}
       placeholderCompactImage={mapStillCompact}
@@ -1198,7 +1211,7 @@ sectionMap["reviews"] = () => {
 
     {approvedReviews.length > 0 && (
       <ReviewCarousel
-        reviews={JSON.parse(JSON.stringify(approvedReviews))}
+        reviews={approvedReviews.map(({ id, author, rating, heading, text }: any) => ({ id, author, rating, heading, text }))}
         variant="bare"
       />
     )}

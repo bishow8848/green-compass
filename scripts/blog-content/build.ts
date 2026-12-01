@@ -18,6 +18,7 @@
  */
 
 import { RETIRED_GUIDES } from "./retired";
+import { TRIP_LINKS } from "./trip-links";
 
 const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dk7ggjvlw";
 
@@ -224,6 +225,9 @@ export function renderArticle(
     parts.push(`<h2>${inline(section.h2, ctx)}</h2>`);
     for (const block of section.blocks) parts.push(renderBlock(block, ctx));
   }
+
+  const tripLinks = TRIP_LINKS[c.slug];
+  if (tripLinks) parts.push(renderBlock({ p: tripLinks }, ctx));
 
   return parts.join("");
 }

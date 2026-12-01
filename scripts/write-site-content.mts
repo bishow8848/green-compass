@@ -6,7 +6,7 @@
  * Supersedes the never-applied `write-home-about-content.mts`.
  *
  *   Home    · "Why Trek With Us" — 6 cards
- *           · "Who We Are" — parent company (Big Sky Treks), what makes us
+ *           · "Who We Are" — an independent company, what makes us
  *             different, cost-effective packages; plus truthful stat tiles
  *           · 13 FAQs about the company itself
  *           · contact block — the literal string "null" replaced, real phone
@@ -54,9 +54,9 @@ const OFFICE_HOURS = "Sunday – Friday, 9:00 AM – 9:00 PM";
 const whyChooseUsItems = [
   {
     icon: "Shield",
-    title: "Backed by Big Sky Treks",
+    title: "Independent & Licensed",
     description:
-      "Run by the team behind Big Sky Treks — registered with the Government of Nepal, licensed by NTB and TAAN.",
+      "An independent company, registered with the Government of Nepal and licensed by NTB and TAAN in its own name.",
   },
   {
     icon: "Users",
@@ -93,14 +93,14 @@ const whyChooseUsItems = [
 // ─────────────────────────────────────────────────────────────────────────────
 // HOME — Who We Are
 // ─────────────────────────────────────────────────────────────────────────────
-const homeAboutHeading = "A Pokhara Trekking Company, Backed by Big Sky Treks";
+const homeAboutHeading = "An Independent Trekking Company in Pokhara";
 const homeAboutSubheading = "Who We Are";
 
 const homeAboutContent = [
   {
     title: "Who We Are",
     description:
-      "A trekking and tour operator in Lakeside, Pokhara, and part of the government-registered Big Sky Treks family. We guide treks, peak climbs and cultural tours across 11 Himalayan regions.",
+      "An independent, Nepali-owned trekking and tour operator in Lakeside, Pokhara. We guide treks, peak climbs and cultural tours across 11 Himalayan regions.",
   },
   {
     title: "What Makes Us Different",
@@ -139,17 +139,17 @@ const faqItems = [
   {
     question: "Who are Green Compass Treks?",
     answer:
-      "Green Compass Treks is a trekking and tour operator based in Lakeside, Pokhara. We are part of the Big Sky Treks family — the government-registered Nepali company our founder and guides have worked under for years — and we run guided treks, peak climbs, cultural tours and day adventures across the Nepal Himalaya.",
+      "Green Compass Treks is an independent, Nepali-owned trekking and tour operator based in Lakeside, Pokhara. We run our own guided treks, peak climbs, cultural tours and day adventures across the Nepal Himalaya, with guides and porters on our own payroll.",
   },
   {
     question: "Are you a registered and licensed trekking company?",
     answer:
-      "Yes. We operate under Big Sky Treks, which is registered with the Government of Nepal and licensed through the Nepal Tourism Board (NTB) and the Trekking Agencies' Association of Nepal (TAAN). Our guides hold government trekking licences, and we arrange every permit your route requires.",
+      "Yes. Green Compass Treks is registered with the Government of Nepal and licensed through the Nepal Tourism Board (NTB) and the Trekking Agencies' Association of Nepal (TAAN) in its own name. Our guides hold government trekking licences, and we arrange every permit your route requires. You are welcome to ask for our registration documents before you book.",
   },
   {
-    question: "What is your relationship with Big Sky Treks?",
+    question: "Is Green Compass Treks an independent company?",
     answer:
-      "Big Sky Treks is our parent company. It holds the registration, the licensing and a long-standing network in the mountains; Green Compass Treks is the name we run small-group and private trips under. In practice it means you get a small, attentive team with an established operator's paperwork and logistics behind it.",
+      "Yes. Green Compass Treks is locally owned and run from Lakeside, Pokhara by its founder, Bishow Devkota. We are not a branch or a brand of any other trekking company, and no other company backs us. The people who plan your trip, price it and walk it with you all work for Green Compass Treks.",
   },
   {
     question: "Where is your office, and when are you open?",
@@ -164,7 +164,7 @@ const faqItems = [
   {
     question: "Which regions of Nepal do you operate in?",
     answer:
-      "We run trips across the Annapurna, Everest, Langtang, Manaslu, Mustang, Dolpo, Kanchenjunga, Makalu, Rolwaling and Dhaulagiri regions, plus cultural and heritage tours, jungle safaris, helicopter flights and day adventures around Pokhara and Kathmandu. Pokhara and the Annapurna region are where we are strongest, because it is home.",
+      "We run trips across 11 Himalayan regions: Annapurna, Everest, Langtang, Manaslu, Mustang, Dolpo, Kanchenjunga, Makalu, Rolwaling, Dhaulagiri, and the remote trails outside them, from Humla in the far west to Mundum in the east. We also run cultural and heritage tours, jungle safaris, helicopter flights and day adventures around Pokhara and Kathmandu. Pokhara and the Annapurna region are where we are strongest, because it is home.",
   },
   {
     question: "What does the price of a trek include?",
@@ -232,7 +232,7 @@ const blogHeroImage = "mardi-treks/ruzwqzqbrckh3a7mkse6";
 // ─────────────────────────────────────────────────────────────────────────────
 // Shortened copy — keep in step with scripts/shorten-about-story.mts.
 const companyStoryDescription = [
-  "Green Compass Treks was registered in Lakeside, Pokhara in 2026, but our team is not new. Our guides and porters have walked Nepal's trails for up to two decades, most of them with Big Sky Treks, the government-registered company that is still our parent.",
+  "Green Compass Treks is an independent company, registered in Lakeside, Pokhara in 2026, but our team is not new. Our guides and porters have walked Nepal's trails for up to two decades.",
   "We stay small on purpose. The person who answers your first email walks the mountain with you, and with no agents in between, the price stays honest. What we never cut: insured porters, fair wages for guides, and itineraries paced for acclimatisation.",
 ].join("\n\n");
 
@@ -244,7 +244,7 @@ const timelineEvents = [
     year: "2026",
     title: "Green Compass Treks is founded",
     description:
-      "Bishow Devkota registers Green Compass Treks in Lakeside, Pokhara, bringing together the guides and porters he had already spent years on the trail with under Big Sky Treks. The company starts as it means to continue — Nepali-owned, deliberately small, honestly priced, and built around fair pay for the people carrying the loads.",
+      "Bishow Devkota registers Green Compass Treks in Lakeside, Pokhara, bringing together the guides and porters he had already spent years on the trail with. The company starts as it means to continue — independent, Nepali-owned, deliberately small, honestly priced, and built around fair pay for the people carrying the loads.",
   },
 ];
 
@@ -417,9 +417,9 @@ const teamMembers = [
 // artwork in later from the admin without touching this content again.
 // ─────────────────────────────────────────────────────────────────────────────
 const socialLinks = [
-  { platform: "facebook", url: "https://www.facebook.com/Bigskytreks" },
-  { platform: "instagram", url: "https://www.instagram.com/bigskytreks/" },
-  { platform: "youtube", url: "https://www.youtube.com/@bigskytreks" },
+  { platform: "facebook", url: "https://www.facebook.com/profile.php?id=61595836686796" },
+  { platform: "instagram", url: "https://www.instagram.com/greencompasstreks/" },
+  { platform: "youtube", url: "https://www.youtube.com/@GreenCompassTreks" },
 ];
 
 const recommendedOn = [

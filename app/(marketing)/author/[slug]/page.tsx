@@ -12,7 +12,7 @@ import { getPageContent, requirePageSection } from "@/lib/page-content";
 import { prisma } from "@/lib/prisma";
 import { readTimeMinutes } from "@/lib/read-time";
 import { getCachedOrFetch, CACHE_TTL } from "@/lib/redis";
-import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, brandedTitle, seoDescription, serializeJsonLd } from "@/lib/seo";
+import { OG_LOCALE, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, brandedTitle, seoDescription, serializeJsonLd } from "@/lib/seo";
 
 // Author bio is cached for 7 days and refreshed on-demand after CMS edits (revalidatePath)
 export const revalidate = 604800;
@@ -20,6 +20,15 @@ export const revalidate = 604800;
 export async function generateStaticParams() {
   const authors = await prisma.author.findMany({ select: { slug: true } });
   return authors.map((a) => ({ slug: a.slug }));
+}
+
+/** Cached, and shared by the metadata and the page, so a visit makes no uncached query. */
+function getAuthor(slug: string) {
+  return getCachedOrFetch(
+    `author:${slug}`,
+    () => prisma.author.findUnique({ where: { slug } }),
+    CACHE_TTL.YEARLY
+  );
 }
 
 const POSTS_PER_PAGE = 12;
@@ -46,10 +55,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const pageNumber = parsePage((await searchParams).page);
-  const author = await prisma.author.findUnique({
-    where: { slug },
-    select: { name: true, role: true, bio: true, avatar: true },
-  });
+  const author = await getAuthor(slug);
   if (!author) return {};
 
   const avatarUrl = author.avatar
@@ -74,7 +80,7 @@ export async function generateMetadata({
       description,
       url: canonical,
       siteName: SITE_NAME,
-      locale: "en_US",
+      locale: OG_LOCALE,
       type: "profile",
       images: avatarUrl ? [{ url: avatarUrl, width: 300, height: 300, alt: author.name }] : [DEFAULT_OG_IMAGE],
     },
@@ -128,11 +134,7 @@ export default async function AuthorPage({
   // Just the publish dates of every post give the count and latest date;
   // only the current page's cards are fetched in full.
   const [author, summary, posts, pageContent] = await Promise.all([
-    getCachedOrFetch(
-      `author:${slug}`,
-      () => prisma.author.findUnique({ where: { slug } }),
-      CACHE_TTL.YEARLY
-    ),
+    getAuthor(slug),
     getCachedOrFetch(
       `author:dates:${slug}`,
       () => prisma.blogPost.findMany({

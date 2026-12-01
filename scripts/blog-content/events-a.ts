@@ -395,7 +395,7 @@ export const eventsA: BlogContent[] = [
       "short treks",
     ],
     meta: {
-      title: "NPL 2026 Schedule and Trekking in Nepal: Matches, Tickets, Treks",
+      title: "NPL 2026 Schedule and Trekking in Nepal",
       description:
         "Full Nepal Premier League 2026 schedule to the 21 November final in Kirtipur, ticket prices, getting to the ground, and the treks that fit between NPL matches.",
       keywords:

@@ -223,6 +223,8 @@ export const cacheKeys = {
    *  selector. Do NOT write to `searchTreks` with this shape — it would
    *  overwrite the full shape and break hero-image resolution. */
   treksListAll: "treks:list-all",
+  /** One trek's route line, fetched by its map after the page has loaded. */
+  trekRoute: (slug: string) => `trek:route:${slug}`,
   /** Every trek's route at overview detail, for the home page hero map. */
   heroMapRoutes: "treks:hero-map:v2",
 

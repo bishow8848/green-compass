@@ -589,7 +589,7 @@ export const winterA: BlogContent[] = [
     ],
     tags: ["winter trekking", "cold weather", "frostbite", "hypothermia", "sleeping bag", "packing"],
     meta: {
-      title: "Staying Warm on a Winter Trek in Nepal: Layers, Frostbite, Sleep",
+      title: "Staying Warm on a Winter Trek in Nepal: Layers & Sleep",
       description:
         "How cold Nepal's trails get in winter, how to layer and sleep warm in unheated lodges, what sleeping bag ratings mean, and how to spot frostbite and hypothermia.",
       keywords:

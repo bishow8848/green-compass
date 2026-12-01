@@ -282,7 +282,7 @@ export const newsF: BlogContent[] = [
       "flights",
     ],
     meta: {
-      title: "Cyclone Arnab in Nepal 2026: Forecast, Impacts & Travel Advice",
+      title: "Cyclone Arnab in Nepal 2026: Impacts & Travel Advice",
       description:
         "Cyclone Arnab in Nepal: 28–31 October 2026 forecast, districts at risk, trek, flight and road advice, safety tips and emergency contacts for travellers.",
       keywords:

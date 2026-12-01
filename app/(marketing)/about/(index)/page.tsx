@@ -17,7 +17,7 @@ import { ProcessSteps } from "@/components/about/ProcessSteps";
 import { FounderMessage } from "@/components/about/FounderMessage";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
-import { SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, OG_LOCALE, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 
 const ReviewCarousel = dynamic(
   () => import("@/components/home/ReviewCarousel").then((m) => ({ default: m.ReviewCarousel })),
@@ -82,7 +82,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       url: `${SITE_URL}/about`,
       siteName: "Green Compass Treks",
-      locale: "en_US",
+      locale: OG_LOCALE,
       type: "website",
       images: ogImages(heroImage, "About Green Compass Treks and our Nepal trekking team"),
     },

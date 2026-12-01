@@ -11,6 +11,7 @@ import { AnimatePresence, stagger } from "framer-motion";
 import * as m from "framer-motion/m";
 import { Collapse, MotionLink } from "@/components/motion";
 import { SPRING_SNAPPY, SPRING_SOFT } from "@/components/motion/presets";
+import type { NavMenu, NavMenuGroup } from "@/lib/nav-menu";
 import { HeaderMegaMenu } from "./HeaderMegaMenu";
 
 const subscribeNoop = () => () => undefined;
@@ -32,21 +33,20 @@ interface CategoryNav {
   icon: string | null;
 }
 
-interface DropdownTrek {
-  id: string;
-  title: string;
-  slug: string;
-  categoryId: string | null;
-  region?: string | null;
-  regionId?: string | null;
-  regionRef?: { id: string; name: string; slug: string } | null;
-}
-
-interface RegionInfo {
-  id: string;
-  name: string;
-  slug: string;
-  categoryId: string;
+/** The dropdowns' trips, fetched once per visit (app/api/nav-menu). */
+let menuRequest: Promise<NavMenu> | null = null;
+function loadNavMenu(): Promise<NavMenu> {
+  menuRequest ??= fetch("/api/nav-menu")
+    .then((res) => {
+      if (!res.ok) throw new Error(`Menu request failed: ${res.status}`);
+      return res.json() as Promise<NavMenu>;
+    })
+    .catch((err) => {
+      // Let the next hover or tap try again.
+      menuRequest = null;
+      throw err;
+    });
+  return menuRequest;
 }
 
 /** Capitalizes the first letter of each word in a user's name. */
@@ -70,17 +70,14 @@ export function Header({
   categories,
   siteLogo,
   navigation,
-  categoryDropdownTreks,
-  dropdownTreks,
-  allRegions,
+  menuCategories,
   topBarContent,
 }: {
   categories?: CategoryNav[];
   siteLogo?: string | null;
   navigation?: { label: string; href: string }[];
-  categoryDropdownTreks?: Record<string, string[]>;
-  dropdownTreks?: DropdownTrek[];
-  allRegions?: RegionInfo[];
+  /** Slugs of the categories whose nav item opens a dropdown. */
+  menuCategories?: string[];
   topBarContent?: string | null;
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -103,9 +100,21 @@ export function Header({
   const navRef = useRef<HTMLElement | null>(null);
   const authRef = useRef<HTMLDivElement | null>(null);
   const [megaBox, setMegaBox] = useState<{ left: number; width: number } | null>(null);
+  // The dropdowns' trips: null until someone reaches for the menu.
+  const [menu, setMenu] = useState<NavMenu | null>(null);
+  const [menuFailed, setMenuFailed] = useState(false);
+  const loadMenu = useCallback(() => {
+    loadNavMenu().then(
+      (loaded) => {
+        setMenu(loaded);
+        setMenuFailed(false);
+      },
+      () => setMenuFailed(true)
+    );
+  }, []);
   // False while hydrating. The drawer's rows are rendered visible in the HTML
-  // (they are the crawlable copy of the full nav) and only tucked away for the
-  // stagger once the page is interactive.
+  // (they are crawlable) and only tucked away for the stagger once the page is
+  // interactive.
   const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
   // Scroll tracking with hysteresis + rAF throttling.
@@ -147,6 +156,7 @@ export function Header({
 
   function handleDropdownEnter(href: string) {
     if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
+    if (!menu) loadMenu();
     setHoveredDropdown(href);
   }
 
@@ -273,32 +283,15 @@ export function Header({
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
-  // Group treks by region for a given nav href
-  function getTreksGroupedByRegion(href: string): { region: string; treks: DropdownTrek[] }[] {
-    const slug = href.replace(/^\//, "");
-    const selectedIds = categoryDropdownTreks?.[slug];
-    if (!selectedIds || selectedIds.length === 0) return [];
+  const slugOf = (href: string) => href.replace(/^\//, "");
 
-    // Preserve the order from selectedIds
-    const trekMap = new Map((dropdownTreks || []).map((t) => [t.id, t]));
-    const catTreks = selectedIds.map((id) => trekMap.get(id)).filter(Boolean) as DropdownTrek[];
-    const catRegions = (allRegions || []).filter((r) => r.categoryId === categories?.find((c) => c.slug === slug)?.id);
+  function hasMenu(href: string): boolean {
+    return menuCategories?.includes(slugOf(href)) ?? false;
+  }
 
-    const grouped: Record<string, DropdownTrek[]> = {};
-    for (const trek of catTreks) {
-      const regionName = trek.regionRef?.name || trek.region || "Other";
-      if (!grouped[regionName]) grouped[regionName] = [];
-      grouped[regionName].push(trek);
-    }
-
-    const regionOrder = catRegions.map((r) => r.name);
-    return Object.entries(grouped)
-      .sort(([a], [b]) => {
-        const ai = regionOrder.indexOf(a);
-        const bi = regionOrder.indexOf(b);
-        return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
-      })
-      .map(([region, treks]) => ({ region, treks }));
+  /** The region groups of a nav item's dropdown; empty until the menu has loaded. */
+  function menuGroups(href: string): NavMenuGroup[] {
+    return menu?.[slugOf(href)] ?? [];
   }
 
   // The "tall, logo spans both rows" layout only ever applies when there IS
@@ -331,13 +324,13 @@ export function Header({
   const searchLink = (
     <Link
       href="/search"
-      aria-label="Search"
       title="Search"
       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-surface-alt hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 lg:h-9 lg:w-9 lg:rounded-full ${
         isNavItemActive("/search") ? "text-primary" : "text-slate-600"
       }`}
     >
-      <Search className="h-5 w-5" />
+      <Search className="h-5 w-5" aria-hidden="true" />
+      <span className="sr-only">Search treks and tours</span>
     </Link>
   );
 
@@ -347,8 +340,7 @@ export function Header({
   const desktopNav = (
     <nav ref={navRef} className="relative ml-14 hidden items-center gap-1 lg:flex">
       {navItems.map((item) => {
-        const groupedTreks = getTreksGroupedByRegion(item.href);
-        const hasDropdown = groupedTreks.length > 0;
+        const hasDropdown = hasMenu(item.href);
         const isHovered = hoveredDropdown === item.href;
         const isActive = isNavItemActive(item.href);
 
@@ -434,7 +426,7 @@ export function Header({
   // Derive the single mega-menu panel from whichever nav item is hovered.
   // Only items backed by region/trek data get a panel; the rest are plain links.
   const megaItem = navItems.find((n) => n.href === hoveredDropdown) ?? null;
-  const megaGroups = megaItem ? getTreksGroupedByRegion(megaItem.href) : [];
+  const megaGroups = megaItem ? menuGroups(megaItem.href) : [];
   const megaOpen = Boolean(megaItem && megaGroups.length > 0);
 
   const megaMenuPanel = megaItem && megaOpen ? (
@@ -504,7 +496,11 @@ export function Header({
 
   const mobileMenuButton = (
     <button
-      onClick={() => setIsMenuOpen(!isMenuOpen)}
+      onClick={() => {
+        if (!isMenuOpen) loadMenu();
+        setIsMenuOpen(!isMenuOpen);
+      }}
+      onPointerDown={loadMenu}
       className="ml-1 -mr-2 rounded-lg p-2.5 text-slate-600 transition-colors hover:bg-surface-alt active:bg-surface-alt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 lg:hidden"
       aria-label={isMenuOpen ? "Close menu" : "Open menu"}
       aria-expanded={isMenuOpen}
@@ -530,6 +526,10 @@ export function Header({
   return (
     <div
       ref={headerRef}
+      // The pointer reaching the header is the first sign the menu is wanted.
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") loadMenu();
+      }}
       data-header-root="true"
       data-pdf-hide=""
       className={`relative sticky top-0 z-50 border-b transition-all duration-300 ${
@@ -653,8 +653,8 @@ export function Header({
           variants={drawerNavVariants}
         >
           {navItems.map((item) => {
-            const groupedTreks = getTreksGroupedByRegion(item.href);
-            const hasDropdown = groupedTreks.length > 0;
+            const groupedTreks = menuGroups(item.href);
+            const hasDropdown = hasMenu(item.href);
             const isOpen = hoveredDropdown === `mobile-${item.href}`;
             const isActive = isNavItemActive(item.href);
 
@@ -677,6 +677,7 @@ export function Header({
                       <button
                         onClick={() => {
                           if (isOpen) setMobileRegion(null);
+                          else if (!menu) loadMenu();
                           setHoveredDropdown(isOpen ? null : `mobile-${item.href}`);
                         }}
                         aria-label={`Toggle ${item.label} submenu`}
@@ -691,6 +692,11 @@ export function Header({
                     <Collapse open={isOpen}>
                       <div>
                         <div className="ml-4 mt-1 space-y-0.5 border-l border-slate-100 py-1 pl-3">
+                          {!menu && (
+                            <p className="px-3 py-2.5 text-[14px] text-slate-500" role="status">
+                              {menuFailed ? "The list could not be loaded. Tap the section name to see every trip." : "Loading…"}
+                            </p>
+                          )}
                           {groupedTreks.map((group) => {
                             const regionKey = `${item.href}:${group.region}`;
                             const regionOpen = mobileRegion === regionKey;

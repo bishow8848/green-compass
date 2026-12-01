@@ -417,7 +417,7 @@ function CategoryView({
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search treks..."
+          placeholder="Search trips..."
           className="w-full rounded-full border border-border bg-surface py-3 pl-12 pr-5 text-sm text-foreground placeholder:text-text-muted shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10"
         />
       </div>
@@ -426,7 +426,7 @@ function CategoryView({
       <p className="mt-5 mb-5 text-sm text-text-muted">
         Showing{" "}
         <span className="font-semibold text-foreground">{filtered.length}</span>{" "}
-        {filtered.length === 1 ? "trek" : "treks"}
+        {filtered.length === 1 ? "trip" : "trips"}
         {(searchQuery || q) && (
           <span className="text-text-muted">
             {" "}for &ldquo;{searchQuery || q}&rdquo;
@@ -532,7 +532,7 @@ function CategoryView({
                 <Mountain className="h-6 w-6 text-text-muted" />
               </div>
               <h3 className="text-lg font-semibold text-foreground">
-                {searchQuery || q ? "No treks match your search" : "No treks found"}
+                {searchQuery || q ? "No trips match your search" : "No trips found"}
               </h3>
               <p className="mt-1 text-sm text-text-muted">
                 {searchQuery || q

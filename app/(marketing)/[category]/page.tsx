@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
-import { SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, OG_LOCALE, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 import { CategoryClient } from "./category-client";
 import { SearchBar } from "@/components/search/SearchBar";
 import { sanitizeRichText } from "@/lib/sanitize";
@@ -57,7 +57,7 @@ export async function generateMetadata({
         description: pageDescription,
         url: `${SITE_URL}/${page.slug}`,
         siteName: "Green Compass Treks",
-        locale: "en_US",
+        locale: OG_LOCALE,
         type: "website",
         images: ogImages(pageImage, page.title),
       },
@@ -86,7 +86,7 @@ export async function generateMetadata({
       description,
       url: `${SITE_URL}/${slug}`,
       siteName: "Green Compass Treks",
-      locale: "en_US",
+      locale: OG_LOCALE,
       type: "website",
       images: ogImages(categoryImage, `${cat.name} in Nepal`),
     },
@@ -485,6 +485,9 @@ export default async function CategoryListingPage({
             <span>/</span>
             <span className="text-foreground">{category.name}</span>
           </nav>
+          {category.description && (
+            <p className="mx-auto mb-7 max-w-3xl text-base leading-relaxed text-text-muted">{category.description}</p>
+          )}
           <div className="mx-auto max-w-xl">
             <SearchBar />
           </div>

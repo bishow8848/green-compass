@@ -708,8 +708,7 @@ export function GreenCompassHero({
             exit={{ opacity: 0, transition: { duration: 0.4 } }}
             className="absolute bottom-5 right-4 z-30 hidden text-[10px] font-medium uppercase tracking-[0.18em] text-text-muted sm:bottom-8 sm:right-8 split:block"
           >
-            Drag to rotate · <span className="pointer-coarse:hidden">scroll</span>
-            <span className="hidden pointer-coarse:inline">pinch</span> to zoom into Nepal
+            Drag to rotate · scroll or pinch to zoom into Nepal
           </m.p>
         )}
       </AnimatePresence>

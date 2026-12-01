@@ -4,7 +4,7 @@ import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import { ContactFormSection } from "@/components/home/ContactFormSection";
 import { PageHero } from "@/components/layout/PageHero";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
-import { SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, OG_LOCALE, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 import { sanitizeIframeHtml } from "@/lib/sanitize";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 
@@ -43,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       url: `${SITE_URL}/contact`,
       siteName: "Green Compass Treks",
-      locale: "en_US",
+      locale: OG_LOCALE,
       type: "website",
       images: ogImages(heroImage, "Contact Green Compass Treks about a Nepal trek"),
     },

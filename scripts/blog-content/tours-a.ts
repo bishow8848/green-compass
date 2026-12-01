@@ -227,7 +227,7 @@ export const toursA: BlogContent[] = [
     ],
     tags: ["bhaktapur", "newar architecture", "kathmandu valley", "UNESCO", "nyatapola"],
     meta: {
-      title: "Bhaktapur Travel Guide: The Best-Preserved City in the Valley",
+      title: "Bhaktapur Travel Guide: The Valley's Best-Preserved City",
       description: "A guide to Bhaktapur — the four squares, Nyatapola, the Golden Gate, the pottery quarter, juju dhau, earthquake restoration, and why it deserves more than a morning.",
       keywords: "Bhaktapur travel guide, Nyatapola temple, Bhaktapur Durbar Square, pottery square, juju dhau, Bisket Jatra",
     },
@@ -337,7 +337,7 @@ export const toursA: BlogContent[] = [
     ],
     tags: ["patan", "lalitpur", "newar craft", "kathmandu valley", "UNESCO"],
     meta: {
-      title: "Patan Travel Guide: Newar Craft and the Valley's Finest Square",
+      title: "Patan Travel Guide: Newar Craft and Durbar Square",
       description: "A guide to Patan (Lalitpur) — the Krishna Mandir, Sundari Chowk, the Patan Museum, the bronze-casting quarters, the Golden Temple.",
       keywords: "Patan travel guide, Lalitpur Nepal, Patan Durbar Square, Krishna Mandir, Patan Museum, Golden Temple Patan",
     },

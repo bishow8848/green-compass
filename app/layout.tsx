@@ -12,11 +12,12 @@ import { VisitorTracker } from "@/components/layout/VisitorTracker";
 import { PageLoading } from "@/components/loading/PageLoading";
 import { MotionProvider, PageTransition } from "@/components/motion";
 import { prisma } from "@/lib/prisma";
-import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
+import { getCachedOrFetch, CACHE_TTL } from "@/lib/redis";
+import { getChromeSettings, getNavCategories, parseDropdownTreks } from "@/lib/nav-menu";
 import { getPageContent } from "@/lib/page-content";
 import { sanitizeInlineHtml } from "@/lib/sanitize";
 import { PreloadResources } from "./preload-resources";
-import { DEFAULT_OG_IMAGE, serializeJsonLd, SITE_URL } from "@/lib/seo";
+import { DEFAULT_OG_IMAGE, OG_LOCALE, serializeJsonLd, SITE_URL } from "@/lib/seo";
 
 // Site chrome (header/footer) rarely changes. Cache for 1 year and refresh
 // on-demand after CMS edits (revalidatePath). The effective route cache is
@@ -108,7 +109,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: defaultDescription,
       url: SITE_URL,
       siteName,
-      locale: "en_US",
+      locale: OG_LOCALE,
       type: "website",
       images: ogImageUrl
         ? [{ url: ogImageUrl, width: 1200, height: 630, alt: siteName }]
@@ -148,44 +149,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // Fetch independent data in parallel — cuts cold-start latency by ~3×
-  const [categories, settingsData, allRegions, pageContent] = await Promise.all([
-    getCachedOrFetch(
-      cacheKeys.categories,
-      () => prisma.category.findMany({
-        where: { status: "published" },
-        orderBy: { sort: "asc" },
-        select: { id: true, name: true, slug: true, icon: true },
-      }),
-      CACHE_TTL.YEARLY
-    ),
-    getCachedOrFetch(
-      cacheKeys.siteSettings,
-      () => prisma.siteSetting.findUnique({
-        where: { id: "site-settings" },
-        select: {
-          siteName: true,
-          tagline: true,
-          logo: true,
-          description: true,
-          email: true,
-          phone: true,
-          address: true,
-          socialLinks: true,
-          navigation: true,
-          categoryDropdownTreks: true,
-          topBarContent: true,
-        },
-      }),
-      CACHE_TTL.YEARLY
-    ),
-    getCachedOrFetch(
-      cacheKeys.allRegions,
-      () => prisma.categoryRegion.findMany({
-        select: { id: true, name: true, slug: true, categoryId: true },
-        orderBy: { sortOrder: "asc" },
-      }),
-      CACHE_TTL.YEARLY
-    ),
+  const [categories, settingsData, pageContent] = await Promise.all([
+    getNavCategories(),
+    getChromeSettings(),
     // Only the footer section is used — for the Organization's contact details.
     getPageContent().catch(() => null),
   ]);
@@ -199,13 +165,11 @@ export default async function RootLayout({
     }
   })() as { label: string; href: string }[];
 
-  const categoryDropdownTreks: Record<string, string[]> = (() => {
-    try {
-      return JSON.parse(settingsData?.categoryDropdownTreks || "{}");
-    } catch {
-      return {};
-    }
-  })();
+  // Which categories open a dropdown. The trips inside it are fetched by the
+  // header when someone reaches for the menu (app/api/nav-menu).
+  const menuCategories = Object.entries(parseDropdownTreks(settingsData?.categoryDropdownTreks))
+    .filter(([, ids]) => ids.length > 0)
+    .map(([slug]) => slug);
 
   const socialUrls: string[] = (() => {
     try {
@@ -274,6 +238,12 @@ export default async function RootLayout({
       "@type": "Country",
       name: "Nepal",
     },
+    founder: {
+      "@type": "Person",
+      "@id": `${siteUrl}/about/team/bishow-devkota#person`,
+      name: "Bishow Devkota",
+      url: `${siteUrl}/about/team/bishow-devkota`,
+    },
   };
 
   // This block is what Google reads for the site name above each result.
@@ -301,28 +271,6 @@ export default async function RootLayout({
     },
   };
 
-  // FAQPage schema — will be conditionally rendered on pages with FAQ content
-
-  // Fetch treks that are selected for dropdowns, with region info
-  const allSelectedTrekIds = Object.values(categoryDropdownTreks).flat();
-  const dropdownTreks = allSelectedTrekIds.length > 0
-    ? await getCachedOrFetch(
-        cacheKeys.dropdownTreks,
-        () => prisma.trek.findMany({
-          where: { id: { in: allSelectedTrekIds }, status: "published" },
-          select: {
-            id: true, title: true, slug: true, categoryId: true,
-            region: true,
-            regionId: true,
-            regionRef: { select: { id: true, name: true, slug: true } },
-          },
-        }),
-        CACHE_TTL.YEARLY
-      )
-    : [];
-
-
-
   return (
     <html
       lang="en"
@@ -338,9 +286,7 @@ export default async function RootLayout({
               categories={categories}
               siteLogo={settingsData?.logo || null}
               navigation={navigation}
-              categoryDropdownTreks={categoryDropdownTreks}
-              dropdownTreks={JSON.parse(JSON.stringify(dropdownTreks))}
-              allRegions={JSON.parse(JSON.stringify(allRegions))}
+              menuCategories={menuCategories}
               topBarContent={settingsData?.topBarContent ? sanitizeInlineHtml(settingsData.topBarContent) : null}
             />
             {/* ── Global Structured Data ── */}

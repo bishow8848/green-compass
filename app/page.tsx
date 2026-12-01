@@ -9,7 +9,7 @@ import { WhyChooseUs } from "@/components/home/WhyChooseUs";
 import { LatestBlogPosts } from "@/components/home/LatestBlogPosts";
 import { AboutUsSection } from "@/components/home/AboutUsSection";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
-import { SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
+import { OG_LOCALE, SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 import { getPageContent, requirePageSection } from "@/lib/page-content";
 
 const ReviewCarousel = dynamic(
@@ -62,7 +62,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: seoDescriptionText,
       url: SITE_URL,
       siteName: SITE_NAME,
-      locale: "en_US",
+      locale: OG_LOCALE,
       type: "website",
       images: ogImages(heroImage, SITE_NAME),
     },

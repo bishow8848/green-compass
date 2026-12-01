@@ -33,7 +33,6 @@ const CUT_OFF: Array<[string, string]> = [
 
 /** Footer recognition logos by Cloudinary ID: the name doubles as the image's alt text. */
 const RECOGNITIONS: Record<string, string> = {
-  "footer/recognitions/yjapbkwva6hxeefzclfh": "Tripadvisor Travelers' Choice Award 2025",
   "footer/recognitions/egck1pdqcjynsrma5ukv": "Tripadvisor Travelers' Choice 2026",
 };
 

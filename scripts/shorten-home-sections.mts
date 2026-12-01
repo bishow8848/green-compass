@@ -23,9 +23,9 @@ const APPLY = process.argv.includes("--apply");
 const whyChooseUsItems = [
   {
     icon: "Shield",
-    title: "Backed by Big Sky Treks",
+    title: "Independent & Licensed",
     description:
-      "Run by the team behind Big Sky Treks — registered with the Government of Nepal, licensed by NTB and TAAN.",
+      "An independent company, registered with the Government of Nepal and licensed by NTB and TAAN in its own name.",
   },
   {
     icon: "Users",
@@ -63,7 +63,7 @@ const homeAboutContent = [
   {
     title: "Who We Are",
     description:
-      "A trekking and tour operator in Lakeside, Pokhara, and part of the government-registered Big Sky Treks family. We guide treks, peak climbs and cultural tours across 11 Himalayan regions.",
+      "An independent, Nepali-owned trekking and tour operator in Lakeside, Pokhara. We guide treks, peak climbs and cultural tours across 11 Himalayan regions.",
   },
   {
     title: "What Makes Us Different",

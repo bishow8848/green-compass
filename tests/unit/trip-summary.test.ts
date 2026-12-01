@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BUS_TITLE, FLIGHT_TITLE } from "@/lib/city-addons";
-import { formatSeason, nameInSentence, tripFaqs, tripLead, type TripFacts } from "@/lib/trip-summary";
+import { formatSeason, nameInSentence, splitOverview, tripFaqs, tripLead, type TripFacts } from "@/lib/trip-summary";
 
 const TIERS = [
   { groupSize: "1-1", pricePerPerson: 430 },
@@ -141,5 +141,21 @@ describe("tripFaqs", () => {
   it("has no Pokhara question for a trip from Kathmandu", () => {
     const faqs = tripFaqs({ ...abc, subtitle: "Kathmandu to Kathmandu", addons: [{ title: "Porter", unit: "porter", pricePerUnit: 420 }] }, []);
     expect(faqs.map((f) => f.question)).toEqual(["How much does the Annapurna Base Camp Trek cost?"]);
+  });
+});
+
+describe("splitOverview", () => {
+  const note =
+    "<p>Transport from Pokhara to the trailhead and back, your licensed guide, the permits and the teahouse nights on the trail are included; airport pickup and drop-off are not. Airport transfers can be added as extras when you book.</p>";
+  const story = "<p>The <strong>Mardi Himal Trek</strong> climbs a ridge.</p><p>High Camp is at 3,580 m.</p>";
+
+  it("moves a leading inclusions note out of the description", () => {
+    expect(splitOverview(note + story)).toEqual({ story, inclusions: note });
+  });
+
+  it("leaves an overview without the note as it is", () => {
+    expect(splitOverview(story)).toEqual({ story, inclusions: "" });
+    expect(splitOverview("<p>Lunch is included, and the views are not bad.</p><p>More.</p>").story).toContain("More.");
+    expect(splitOverview(null)).toEqual({ story: "", inclusions: "" });
   });
 });

@@ -263,7 +263,7 @@ export const guidesA: BlogContent[] = [
     ],
     tags: ["kirtipur", "kathmandu valley", "newar culture", "day trips from kathmandu", "temples", "nepal history"],
     meta: {
-      title: "Kirtipur Travel Guide: Temples, History and Food Near Kathmandu",
+      title: "Kirtipur Travel Guide: Temples, History and Food",
       description:
         "Kirtipur, the Newar hill town above Kathmandu: Bagh Bhairab and its 1767 swords, the Chilancho stupa, valley views, Newar food, and Chobhar and Taudaha nearby.",
       keywords:

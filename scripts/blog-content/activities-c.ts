@@ -136,7 +136,7 @@ export const activitiesC: BlogContent[] = [
     ],
     tags: ["adventure activities", "non-trekking", "nepal tours", "paragliding", "rafting"],
     meta: {
-      title: "Nepal Adventure Activities for People Who Do Not Want to Trek",
+      title: "Nepal Adventure Activities for People Who Don't Trek",
       description: "Everything Nepal offers without a two-week walk — paragliding, rafting, bungee, ziplining, safaris, mountain flights and helicopter landings — compared and combined.",
       keywords: "Nepal without trekking, adventure activities Nepal, things to do Nepal, Nepal non trekking itinerary",
     },

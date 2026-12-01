@@ -682,7 +682,7 @@ export const healthD: BlogContent[] = [
     ],
     tags: ["pharmacy", "kathmandu", "pokhara", "trek medication", "travel clinic"],
     meta: {
-      title: "Buying Medicine in Kathmandu and Pokhara: Pharmacies, Clinics",
+      title: "Buying Medicine in Kathmandu and Pokhara",
       description: "What medicines you can buy in Kathmandu and Pokhara, how pharmacies work, local names to know, where the travel clinics are, and medical help on the trail.",
       keywords: "pharmacy Kathmandu, buy Diamox Kathmandu, travel clinic Kathmandu, medicine Pokhara, medical help trekking Nepal",
     },

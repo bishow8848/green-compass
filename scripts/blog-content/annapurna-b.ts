@@ -143,7 +143,7 @@ export const annapurnaB: BlogContent[] = [
     ],
     tags: ["thorong la", "annapurna circuit", "high pass", "nepal trekking"],
     meta: {
-      title: "Crossing Thorong La: The Biggest Day on the Annapurna Circuit",
+      title: "Crossing Thorong La: Annapurna Circuit's Biggest Day",
       description: "The Thorong La crossing hour by hour — why direction matters, how to prepare at Manang, what to wear, what can go wrong, and which itineraries cross it.",
       keywords: "Thorong La pass, Thorong La crossing, Annapurna Circuit pass, Thorong Phedi High Camp, Muktinath descent",
     },
@@ -318,7 +318,7 @@ export const annapurnaB: BlogContent[] = [
               rows: [
                 ["[[trek:poonhill-trek|Poon Hill]]", "7", "2,885 m", "Easier and lower, a single sunrise viewpoint, much busier"],
                 ["[[trek:annapurna-base-camp-trek|Annapurna Base Camp]]", "9", "4,130 m", "Higher and more dramatic, busier, and mountains ringed rather than overhead"],
-                ["[[trek:khopra-danda-trek|Khopra Danda]]", "13", "4,020 m", "Similar ridge character, community lodges, even quieter"],
+                ["[[trek:khopra-danda-trek|Khopra Danda]]", "9", "4,660 m", "Similar ridge character, community lodges, even quieter"],
                 ["[[trek:mohare-danda-trek|Mohare Danda]]", "10", "3,300 m", "Community-owned lodges, gentler, fewer mountains overhead"],
                 ["[[trek:khori-himal-trek|Khori Himal]]", "10", "3,850 m", "Newer still and almost unvisited"],
                 ["[[trek:mardi-himal-trek-with-annapurna-base-camp|Mardi plus ABC]]", "14", "4,500 m", "Both, which is the best two weeks available in the Annapurna region"],

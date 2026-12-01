@@ -62,6 +62,28 @@ function SocialIcon({ platform }: { platform: string }) {
   return <span className="text-xs font-bold">𝕏</span>;
 }
 
+/** "https://www.instagram.com/greencompasstreks/" → "@greencompasstreks". */
+function instagramHandle(url: string): string {
+  const name = url.replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop();
+  return name ? `@${name}` : "Instagram";
+}
+
+/** A logo or award in the footer; `href` is its live profile or registration page. */
+type BadgeItem = { name: string; src: string; href?: string };
+
+/** Links a badge to the page that proves it, once the admin has given one. */
+function BadgeLink({ item, className, style, children }: { item: BadgeItem; className: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  return item.href && /^https?:\/\//i.test(item.href) ? (
+    <a href={item.href} target="_blank" rel="noopener noreferrer" className={className} style={style}>
+      {children}
+    </a>
+  ) : (
+    <div className={className} style={style}>
+      {children}
+    </div>
+  );
+}
+
 export async function Footer() {
   const latestBlogs = await getCachedOrFetch(
     cacheKeys.footerLatestBlogs,
@@ -94,21 +116,22 @@ export async function Footer() {
   const phone = footer.phone || "+977-1-4XXXXXX";
   const address = footer.address || "Kathmandu, Nepal";
   const socialLinks = footer.socialLinks && footer.socialLinks.length > 0 ? footer.socialLinks : [];
+  const instagramUrl: string | undefined = socialLinks.find((link: any) => link.platform === "instagram" && link.url)?.url;
   const copyright = footer.copyright || `© ${new Date().getFullYear()} Green Compass Treks. All rights reserved.`;
 
   const trustedBadge: string = footer.trustedBadge || "Trusted & Certified";
   const associatedHeading: string = footer.associatedHeading || "We're Associated With";
-  const partners: { name: string; src: string }[] = footer.partners || [];
+  const partners: BadgeItem[] = footer.partners || [];
   const companyHeading: string = footer.companyHeading || "Company";
   const companyLinks: { label: string; href: string }[] = footer.companyLinks || [];
   const recommendedLabel: string = footer.recommendedLabel || "Recommended On:";
-  const recommendedOn: { name: string; src: string }[] = footer.recommendedOn || [];
+  const recommendedOn: BadgeItem[] = footer.recommendedOn || [];
   const followUsLabel: string = footer.followUsLabel || "Follow Us On:";
   const card1Title: string = footer.card1Title || "Green Compass Treks";
   const card2Title: string = footer.card2Title || "Speak with a Representative";
   const representative: { name?: string; title?: string; avatar?: string; phone?: string; whatsapp?: string } = footer.representative || {};
   const card3Title: string = footer.card3Title || "Recognitions";
-  const recognitions: { name: string; src: string }[] = footer.recognitions || [];
+  const recognitions: BadgeItem[] = footer.recognitions || [];
   const bottomLinks: { label: string; href: string }[] = footer.bottomLinks || [];
 
   return (
@@ -133,7 +156,8 @@ export async function Footer() {
 
             return (
               <Reveal key={partner.name} from="scale" delay={i * 0.05}>
-                <div
+                <BadgeLink
+                  item={partner}
                   className={`group flex h-20 items-center justify-center rounded-2xl border border-border bg-surface p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${
                     partnerSrc ? "w-20 grayscale hover:grayscale-0" : "max-w-[170px] px-4"
                   }`}
@@ -154,7 +178,7 @@ export async function Footer() {
                       {partner.name}
                     </span>
                   )}
-                </div>
+                </BadgeLink>
               </Reveal>
             );
           })}
@@ -171,6 +195,7 @@ export async function Footer() {
         <img
           src="/images/footer/footer-illustrator.svg"
           alt=""
+          role="presentation"
           width={1920}
           height={272}
           decoding="async"
@@ -244,6 +269,7 @@ export async function Footer() {
                   { label: "Treks", href: "/treks" },
                   { label: "Tours", href: "/tours" },
                   { label: "Climbing", href: "/climbing" },
+                  { label: "Activities", href: "/activities" },
                 ].map((item) => (
                   <li key={item.label}>
                     <Link
@@ -342,8 +368,9 @@ export async function Footer() {
                   const logoSrc = imgSrc(item.src, 150);
 
                   return (
-                    <div
+                    <BadgeLink
                       key={item.name}
+                      item={item}
                       className={`flex h-10 items-center justify-center rounded-md px-3 opacity-70 transition-all duration-300 hover:opacity-100 ${
                         logoSrc ? "grayscale hover:grayscale-0" : ""
                       }`}
@@ -366,7 +393,7 @@ export async function Footer() {
                           {item.name}
                         </span>
                       )}
-                    </div>
+                    </BadgeLink>
                   );
                 })}
               </div>
@@ -389,7 +416,7 @@ export async function Footer() {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={link.platform}
+                        aria-label={`Green Compass Treks on ${link.platform}`}
                         className="flex h-8 w-8 items-center justify-center rounded-full transition-all hover:-translate-y-0.5 hover:bg-[var(--color-primary)]"
                         style={{
                           backgroundColor: "rgba(255,255,255,0.08)",
@@ -421,34 +448,52 @@ export async function Footer() {
                 >
                   {card1Title}
                 </h4>
-                <div className="space-y-3.5">
-                  <div className="flex items-start justify-start gap-3 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
+                {/* Spread over the card's height, which the tallest card in the row sets. */}
+                <div className="flex flex-1 flex-col justify-between gap-3.5">
+                  <div className="flex items-center gap-3 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
                     <span
-                      className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
                       style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
                     >
                       <MapPin className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
                     </span>
-                    <span className="pt-1">{address}</span>
+                    <span className="min-w-0 break-words">{address}</span>
                   </div>
-                  <div className="flex items-start justify-start gap-3 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
+                  <div className="flex items-center gap-3 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
                     <span
-                      className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
                       style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
                     >
                       <Mail className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
                     </span>
-                    <span className="pt-1">{email}</span>
+                    <span className="min-w-0 break-words">{email}</span>
                   </div>
-                  <div className="flex items-start justify-start gap-3 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
+                  <div className="flex items-center gap-3 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
                     <span
-                      className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
                       style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
                     >
                       <Phone className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
                     </span>
-                    <span className="pt-1">{phone}</span>
+                    <span className="min-w-0 break-words">{phone}</span>
                   </div>
+                  {instagramUrl && (
+                    <a
+                      href={instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Green Compass Treks on Instagram"
+                      className="flex items-center gap-3 text-sm text-white/65 transition-colors hover:text-[var(--color-primary)]"
+                    >
+                      <span
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                        style={{ backgroundColor: "rgba(255,255,255,0.08)", color: "var(--color-primary)" }}
+                      >
+                        <SocialIcon platform="instagram" />
+                      </span>
+                      <span className="min-w-0 break-words">{instagramHandle(instagramUrl)}</span>
+                    </a>
+                  )}
                 </div>
               </div>
             </StaggerItem>
@@ -541,24 +586,25 @@ export async function Footer() {
                 </h4>
                 <div className="flex flex-1 gap-4">
                   {recognitions.map((badge) => {
-                    const badgeSrc = imgSrc(badge.src, 200);
+                    const badgeSrc = imgSrc(badge.src, 400);
                     if (!badgeSrc) return null;
 
                     return (
-                      <div
+                      <BadgeLink
                         key={badge.name}
-                        className="h-24 flex-1 overflow-hidden rounded-lg shadow-md sm:h-28"
+                        item={badge}
+                        className="relative min-h-40 flex-1 overflow-hidden rounded-lg shadow-md"
                         style={{ border: "1px solid rgba(255,255,255,0.12)" }}
                       >
                         <img
                           src={badgeSrc}
                           alt={badge.name}
-                          width={200}
-                          height={120}
+                          width={400}
+                          height={400}
                           decoding="async"
-                          className="h-full w-full object-contain p-2"
+                          className="absolute inset-0 h-full w-full object-contain p-3"
                         />
-                      </div>
+                      </BadgeLink>
                     );
                   })}
                 </div>

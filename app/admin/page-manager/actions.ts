@@ -5,6 +5,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { invalidateCachePattern, cacheKeys, nextCacheTag } from "@/lib/redis";
+import { stampChangedSections } from "@/lib/page-content-dates";
 
 export async function savePageContent(formData: FormData) {
   const session = await auth();
@@ -300,6 +301,10 @@ export async function savePageContent(formData: FormData) {
       bottomLinks: JSON.parse(formData.get("footer_bottom_links") as string || "[]"),
     };
   }
+
+  // The form submits every tab at once, so date only the pages whose content
+  // really changed: the sitemap reports these dates (app/sitemap.ts).
+  stampChangedSections(existingPageContent, pageContent);
 
   await prisma.siteSetting.upsert({
     where: { id: "site-settings" },

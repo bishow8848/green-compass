@@ -507,7 +507,7 @@ export const annapurnaC: BlogContent[] = [
     ],
     tags: ["trek comparison", "annapurna region", "mardi himal", "poon hill", "annapurna base camp"],
     meta: {
-      title: "Mardi Himal vs Poon Hill vs Annapurna Base Camp: Which to Choose",
+      title: "Mardi Himal vs Poon Hill vs ABC: Which Trek to Choose",
       description: "The three most popular Annapurna treks compared on days, altitude, difficulty, crowds, cost and scenery — with a clear recommendation for each kind of traveller.",
       keywords: "Mardi Himal vs Poon Hill, Annapurna Base Camp vs Mardi Himal, which Annapurna trek, best short trek Pokhara",
     },

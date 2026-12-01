@@ -37,6 +37,7 @@ interface Review {
   } | null;
 }
 
+/** Reviews longer than this are clamped, with the full text behind "Read more". */
 const MAX_PREVIEW_LENGTH = 200;
 
 export function ReviewCarousel({
@@ -66,7 +67,6 @@ export function ReviewCarousel({
   if (!reviews.length) return null;
   const current = reviews[activeIndex] ?? reviews[0];
   const isLong = current.text.length > MAX_PREVIEW_LENGTH;
-  const previewText = isLong ? current.text.slice(0, MAX_PREVIEW_LENGTH) : current.text;
 
   const carousel = (
     <>
@@ -104,17 +104,19 @@ export function ReviewCarousel({
               )}
 
               {/* Review Text */}
-              <blockquote className={`${current.heading ? "mt-4" : "mt-8"} text-xl leading-9 text-text sm:text-2xl font-light italic`}>
-                “{previewText}{isLong ? "..." : "”"}
-                {isLong && (
-                  <button
-                    onClick={() => setExpandedReview(current)}
-                    className="ml-2 whitespace-nowrap text-base font-semibold not-italic text-primary underline underline-offset-4 transition-colors hover:text-primary-dark"
-                  >
-                    Read more
-                  </button>
-                )}
+              {/* The whole review is in the page; a long one is cut by CSS, so it
+                  is never stored or read out as half a sentence. */}
+              <blockquote className={`${current.heading ? "mt-4" : "mt-8"} text-xl leading-9 text-text sm:text-2xl font-light italic ${isLong ? "line-clamp-4" : ""}`}>
+                “{current.text}”
               </blockquote>
+              {isLong && (
+                <button
+                  onClick={() => setExpandedReview(current)}
+                  className="mt-3 whitespace-nowrap text-base font-semibold text-primary underline underline-offset-4 transition-colors hover:text-primary-dark"
+                >
+                  Read more
+                </button>
+              )}
 
               {/* Author */}
               <div className="mt-10 border-t border-border pt-8">

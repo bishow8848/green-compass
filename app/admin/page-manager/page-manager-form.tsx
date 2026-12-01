@@ -1387,6 +1387,9 @@ export function PageManagerForm({
                     <input value={p.name || ""} onChange={(e) => {
                       const next = [...footer.partners]; next[i] = { ...next[i], name: e.target.value }; setFooterField("partners", next);
                     }} placeholder="Name (e.g. NTB)" className="w-full rounded border border-slate-200 px-2 py-1.5 text-sm" />
+                    <input type="url" value={p.href || ""} onChange={(e) => {
+                      const next = [...footer.partners]; next[i] = { ...next[i], href: e.target.value }; setFooterField("partners", next);
+                    }} placeholder="Link to the live page that proves it (https://…)" className="w-full rounded border border-slate-200 px-2 py-1.5 text-sm" />
                     <ImageUpload ref={(el) => { imageRefs.current[`footer-partner-${i}`] = el; }}
                       value={p.src || ""} onChange={(id) => {
                         const next = [...footer.partners]; next[i] = { ...next[i], src: id }; setFooterField("partners", next);
@@ -1466,6 +1469,9 @@ export function PageManagerForm({
                     <input value={item.name || ""} onChange={(e) => {
                       const next = [...footer.recommendedOn]; next[i] = { ...next[i], name: e.target.value }; setFooterField("recommendedOn", next);
                     }} placeholder="Company name" className="w-full rounded border border-slate-200 px-2 py-1.5 text-sm" />
+                    <input type="url" value={item.href || ""} onChange={(e) => {
+                      const next = [...footer.recommendedOn]; next[i] = { ...next[i], href: e.target.value }; setFooterField("recommendedOn", next);
+                    }} placeholder="Link to your live profile (https://…)" className="w-full rounded border border-slate-200 px-2 py-1.5 text-sm" />
                     <ImageUpload ref={(el) => { imageRefs.current[`footer-recommended-${i}`] = el; }}
                       value={item.src || ""} onChange={(id) => {
                         const next = [...footer.recommendedOn]; next[i] = { ...next[i], src: id }; setFooterField("recommendedOn", next);
@@ -1525,6 +1531,9 @@ export function PageManagerForm({
                     <input value={badge.name || ""} onChange={(e) => {
                       const next = [...footer.recognitions]; next[i] = { ...next[i], name: e.target.value }; setFooterField("recognitions", next);
                     }} placeholder="Badge name" className="w-full rounded border border-slate-200 px-2 py-1.5 text-sm" />
+                    <input type="url" value={badge.href || ""} onChange={(e) => {
+                      const next = [...footer.recognitions]; next[i] = { ...next[i], href: e.target.value }; setFooterField("recognitions", next);
+                    }} placeholder="Link to the live page that proves it (https://…)" className="w-full rounded border border-slate-200 px-2 py-1.5 text-sm" />
                     <ImageUpload ref={(el) => { imageRefs.current[`footer-recognition-${i}`] = el; }}
                       value={badge.src || ""} onChange={(id) => {
                         const next = [...footer.recognitions]; next[i] = { ...next[i], src: id }; setFooterField("recognitions", next);

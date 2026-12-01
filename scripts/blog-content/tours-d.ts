@@ -116,7 +116,7 @@ export const toursD: BlogContent[] = [
     ],
     tags: ["cultural tour", "nepal tours", "sightseeing", "family travel", "no trekking"],
     meta: {
-      title: "Nepal Cultural Tour Itineraries: 5 to 14 Days Without Trekking",
+      title: "Nepal Cultural Tour Itineraries: 5 to 14 Days",
       description: "Nepal without walking — Kathmandu Valley UNESCO sites, Pokhara, Chitwan, Lumbini and the hill towns, in itineraries from one day to two weeks.",
       keywords: "Nepal cultural tour, Nepal without trekking, Kathmandu Pokhara Chitwan itinerary, Best of Nepal tour, family tour Nepal",
     },

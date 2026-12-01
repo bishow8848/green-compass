@@ -183,7 +183,7 @@ export const newsD: BlogContent[] = [
     ],
     tags: ["trekking safety", "flash floods", "trail news", "nepal trekking", "glacial lakes"],
     meta: {
-      title: "Floods Without Rain in the Himalaya: A Trekker's Safety Guide",
+      title: "Floods Without Rain in the Himalaya: Trekker Safety",
       description: "Why Himalayan rivers flood from a clear sky: landslide dams, ice avalanches and glacial lakes. The warning signs, and what trekkers should do.",
       keywords: "flash flood Himalaya, landslide dam outburst flood, glacial lake outburst flood Nepal, trekking safety flood, Budhi Gandaki flood cause, flood warning signs, Nepal flood alert, GLOF Nepal",
     },

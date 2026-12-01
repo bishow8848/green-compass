@@ -89,12 +89,12 @@ function FAQRow({ item, index, large }: { item: FAQItem; index: number; large: b
 
           <div className="min-w-0 flex-1 pt-1.5">
             <div className="flex items-center justify-between gap-3">
-              <span
+              <h3
                 className={large ? "text-base font-semibold sm:text-lg" : "text-sm font-semibold"}
                 style={{ color: "var(--color-foreground)" }}
               >
                 {item.question}
-              </span>
+              </h3>
               <m.span
                 data-pdf-hide=""
                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"

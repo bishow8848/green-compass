@@ -263,7 +263,7 @@ export const newsG: BlogContent[] = [
       "trekking safety",
     ],
     meta: {
-      title: "Nepal Snowstorm Warning: High-Altitude Trekking Permits Suspended",
+      title: "Nepal Snowstorm Warning: High-Altitude Permits Suspended",
       description:
         "Nepal has suspended new high-altitude trekking permits for 29–31 October 2026 amid heavy snowfall, snowstorm and avalanche warnings. What it means for trekkers.",
       keywords:

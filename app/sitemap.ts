@@ -12,7 +12,7 @@ const baseUrl = SITE_URL;
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [categories, treks, blogPosts, siteSettings, homeSettings, pageSettings, pages, teamMembers, authors] = await Promise.all([
+  const [categories, treks, blogPosts, homeSettings, pageSettings, pages, teamMembers, authors] = await Promise.all([
     prisma.category.findMany({
       where: { status: "published" },
       select: { slug: true, heroImage: true, updatedAt: true },
@@ -30,17 +30,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       where: { status: "published" },
       select: { slug: true, heroImage: true, ogImage: true, updatedAt: true },
     }),
-    prisma.siteSetting.findUnique({
-      where: { id: "site-settings" },
-      select: { updatedAt: true },
-    }),
     prisma.homePageSettings.findUnique({
       where: { id: "home-settings" },
-      select: { updatedAt: true, heroImage: true },
+      select: { heroImage: true },
     }),
     prisma.siteSetting.findUnique({
       where: { id: "site-settings" },
-      select: { pageContent: true, updatedAt: true },
+      select: { pageContent: true },
     }),
     prisma.page.findMany({
       where: { status: "published" },
@@ -66,44 +62,46 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return null;
     }
   })();
-  const contentTimestamps = [
-    siteSettings?.updatedAt,
-    homeSettings?.updatedAt,
-    pageSettings?.updatedAt,
-    pageContent?.about?.updatedAt,
-    pageContent?.contact?.updatedAt,
-    pageContent?.blog?.updatedAt,
-  ].filter(Boolean) as Date[];
-  const staticLastModified = contentTimestamps.length
-    ? new Date(Math.max(...contentTimestamps.map((d) => d.getTime())))
-    : new Date();
+  // A page's date is when its own content last changed. The settings rows are
+  // saved as a whole, so their dates moved on every page whenever any one of
+  // them — or the footer — was edited; a page with no date of its own says
+  // nothing, which Google prefers to a date it learns to ignore.
+  const sectionDate = (section: string): Date | undefined => {
+    const date = new Date(pageContent?.[section]?.contentUpdatedAt ?? "");
+    return Number.isNaN(date.getTime()) ? undefined : date;
+  };
+  const latest = (dates: (Date | undefined)[]): Date | undefined => {
+    const times = dates.filter((date): date is Date => !!date).map((date) => date.getTime());
+    return times.length > 0 ? new Date(Math.max(...times)) : undefined;
+  };
+  const blogDate = latest([sectionDate("blog"), ...blogPosts.map((post) => post.updatedAt)]);
 
   // Static pages
   const staticRoutes = [
     {
       url: baseUrl,
-      lastModified: staticLastModified,
+      lastModified: sectionDate("home"),
       changeFrequency: "weekly" as const,
       priority: 1.0,
       images: [seoImageUrl(homeSettings?.heroImage || pageContent?.home?.hero?.backgroundImage)].filter(Boolean) as string[],
     },
     {
       url: `${baseUrl}/blog`,
-      lastModified: staticLastModified,
+      lastModified: blogDate,
       changeFrequency: "weekly" as const,
       priority: 0.7,
       images: [seoImageUrl(pageContent?.blog?.hero?.backgroundImage)].filter(Boolean) as string[],
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: staticLastModified,
+      lastModified: sectionDate("about"),
       changeFrequency: "monthly" as const,
       priority: 0.5,
       images: [seoImageUrl(pageContent?.about?.hero?.backgroundImage)].filter(Boolean) as string[],
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: staticLastModified,
+      lastModified: sectionDate("contact"),
       changeFrequency: "monthly" as const,
       priority: 0.5,
       images: [seoImageUrl(pageContent?.contact?.hero?.backgroundImage)].filter(Boolean) as string[],

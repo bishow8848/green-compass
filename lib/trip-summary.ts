@@ -1,9 +1,9 @@
 /**
- * The first paragraph of a trip page, and the questions it adds to the FAQ.
+ * The summary paragraph of a trip page, and the questions it adds to the FAQ.
  *
- * A reader landing on a trip wants five things before anything else: how
- * long, where from, how high, how hard, when to go and what it costs. This
- * writes those answers from the trip's own fields — the same ones behind the
+ * A reader choosing a trip wants to know how long, where from, how high, how
+ * hard, when to go and what it costs. This writes those answers from the
+ * trip's own fields — the same ones behind the
  * facts box and the price table — so the paragraph can never disagree with
  * them, and a price changed in the admin is the price it states.
  */
@@ -137,7 +137,22 @@ function priceSentence(trip: TripFacts): string {
   return `The price starts at ${usd(lowest.price)} per person for ${groupLabel(lowest)}${smallGroups}.`;
 }
 
-/** The opening paragraph: length and route, height, grade and season, price. */
+/**
+ * Splits a stored overview into the trip's own description and the note about
+ * what the price covers. Many overviews open with that note, worded the same
+ * from trip to trip, which pushed the words written for this trip below two
+ * paragraphs shared with dozens of others.
+ */
+export function splitOverview(html: string | null | undefined): { story: string; inclusions: string } {
+  const overview = (html ?? "").trim();
+  const first = overview.match(/^<p[^>]*>[\s\S]*?<\/p>/i)?.[0];
+  if (!first) return { story: overview, inclusions: "" };
+  const text = first.replace(/<[^>]*>/g, " ");
+  const isNote = /\bincluded[;,]/.test(text) && /\bare not\b/.test(text);
+  return isNote ? { story: overview.slice(first.length).trim(), inclusions: first } : { story: overview, inclusions: "" };
+}
+
+/** The summary paragraph: length and route, height, grade and season, price. */
 export function tripLead(trip: TripFacts): string {
   const name = capital(nameInSentence(trip.title));
   const what = noun(trip);

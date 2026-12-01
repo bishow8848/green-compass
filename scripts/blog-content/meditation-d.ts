@@ -378,7 +378,7 @@ export const meditationD: BlogContent[] = [
     ],
     tags: ["meditation retreat", "vipassana", "kopan monastery", "lumbini", "post-trek recovery"],
     meta: {
-      title: "Meditation Retreats in Nepal After a Trek: Vipassana and More",
+      title: "Meditation Retreats in Nepal After a Trek",
       description: "Meditation retreats to add after a Nepal trek: ten-day Vipassana, Kopan courses, Lumbini and shorter yoga retreats, with schedules, difficulty and planning.",
       keywords: "meditation retreat Nepal, Vipassana Nepal, Kopan monastery course, Lumbini meditation, yoga retreat Nepal after trek",
     },

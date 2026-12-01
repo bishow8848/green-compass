@@ -241,7 +241,7 @@ export const langtangB: BlogContent[] = [
     ],
     tags: ["langtang", "2015 earthquake", "recovery", "responsible travel"],
     meta: {
-      title: "Langtang After the 2015 Earthquake: What Happened and Why Go Now",
+      title: "Langtang After the 2015 Earthquake: Why to Go Now",
       description: "The 2015 avalanche that destroyed Langtang village, how the valley was rebuilt, what the trail is like today.",
       keywords: "Langtang earthquake 2015, Langtang village avalanche, Langtang rebuilt, is Langtang safe, Langtang recovery",
     },
