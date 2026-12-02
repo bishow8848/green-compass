@@ -4,27 +4,13 @@ import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useRef, useEffect, useCallback, useSyncExternalStore } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { Mountain, Menu, X, User, LogOut, ChevronDown, Search } from "lucide-react";
-import { AnimatePresence, stagger } from "framer-motion";
-import * as m from "framer-motion/m";
+import { AnimatePresence } from "framer-motion";
 import { Collapse, MotionLink } from "@/components/motion";
-import { SPRING_SNAPPY, SPRING_SOFT } from "@/components/motion/presets";
 import type { NavMenu, NavMenuGroup } from "@/lib/nav-menu";
 import { HeaderMegaMenu } from "./HeaderMegaMenu";
-
-const subscribeNoop = () => () => undefined;
-
-/** Drawer rows fade down one after another each time the drawer opens. */
-const drawerNavVariants = {
-  open: { transition: { delayChildren: stagger(0.035, { startDelay: 0.12 }) } },
-  closed: {},
-};
-const drawerItemVariants = {
-  open: { opacity: 1, y: 0, transition: SPRING_SNAPPY },
-  closed: { opacity: 0, y: -10, transition: { duration: 0.12 } },
-};
 
 interface CategoryNav {
   id: string;
@@ -89,7 +75,6 @@ export function Header({
   // value keeps it accordion-style (only one region open at a time).
   const [mobileRegion, setMobileRegion] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
   const { data: session } = useSession();
   const pathname = usePathname();
   // Root of the sticky header — used to anchor the full-width mega menu panel
@@ -112,11 +97,6 @@ export function Header({
       () => setMenuFailed(true)
     );
   }, []);
-  // False while hydrating. The drawer's rows are rendered visible in the HTML
-  // (they are crawlable) and only tucked away for the stagger once the page is
-  // interactive.
-  const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
-
   // Scroll tracking with hysteresis + rAF throttling.
   // Wide gap (30px to leave the top, 100px to re-enter) means a scroll
   // position hovering anywhere in between can't cause rapid toggling.
@@ -138,17 +118,6 @@ export function Header({
     window.addEventListener("scroll", handleScroll, { passive: true });
     evaluate();
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Track whether the viewport is desktop (lg = 1024px and up). The expanded
-  // header layout (logo spanning the top-bar row) only makes sense on desktop
-  // where the top bar is actually shown — on mobile it's always the compact nav.
-  useEffect(() => {
-    const mql = window.matchMedia("(min-width: 1024px)");
-    const update = () => setIsDesktop(mql.matches);
-    update();
-    mql.addEventListener("change", update);
-    return () => mql.removeEventListener("change", update);
   }, []);
 
   // Close dropdown when hovering away
@@ -201,9 +170,9 @@ export function Header({
     );
   }, []);
 
-  // Measure once on mount and whenever the viewport resizes.
+  // Measured when a dropdown opens (below) and whenever the viewport resizes;
+  // not on mount, where it would lay the whole page out mid-hydration.
   useEffect(() => {
-    measureMegaBox();
     window.addEventListener("resize", measureMegaBox);
     return () => window.removeEventListener("resize", measureMegaBox);
   }, [measureMegaBox]);
@@ -297,24 +266,26 @@ export function Header({
   // The "tall, logo spans both rows" layout only ever applies when there IS
   // a top bar to share space with, only on desktop (lg+ where the top bar is
   // shown), and only while at the top of the page. Mobile always gets the
-  // normal compact header — even when not scrolled.
-  const showExpanded = Boolean(topBarContent) && !isScrolled && isDesktop;
+  // normal compact header — even when not scrolled. The width is left to the
+  // stylesheet (every expanded style is `lg:`), so the server already sends
+  // the header at its final height and nothing below it moves on load.
+  const showExpanded = Boolean(topBarContent) && !isScrolled;
 
   const logoContent = siteLogo ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,w_480/${siteLogo}`}
+      src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,w_192/${siteLogo}`}
       alt="Green Compass Treks"
       width={240}
       height={160}
       decoding="async"
-      className={`object-contain transition-all duration-300 ease-out ${
-        showExpanded ? "h-24 max-w-[240px]" : "h-10 max-w-[140px]"
+      className={`h-10 max-w-[140px] object-contain transition-all duration-300 ease-out ${
+        showExpanded ? "lg:h-24 lg:max-w-[240px]" : ""
       }`}
     />
   ) : (
-    <div className={`flex items-center gap-2 font-bold tracking-tight text-primary transition-all duration-300 ease-out ${showExpanded ? "text-3xl" : "text-xl"}`}>
-      <Mountain className={`transition-all duration-300 ease-out ${showExpanded ? "h-10 w-10" : "h-7 w-7"}`} strokeWidth={2.25} />
+    <div className={`flex items-center gap-2 font-bold tracking-tight text-primary text-xl transition-all duration-300 ease-out ${showExpanded ? "lg:text-3xl" : ""}`}>
+      <Mountain className={`h-7 w-7 transition-all duration-300 ease-out ${showExpanded ? "lg:h-10 lg:w-10" : ""}`} strokeWidth={2.25} />
       <span>Green Compass Treks</span>
     </div>
   );
@@ -507,18 +478,16 @@ export function Header({
       aria-controls="mobile-menu"
     >
       <span className="relative block h-6 w-6">
-        <AnimatePresence initial={false}>
-          <m.span
-            key={isMenuOpen ? "close" : "menu"}
-            className="absolute inset-0"
-            initial={{ rotate: isMenuOpen ? -90 : 90, opacity: 0, scale: 0.6 }}
-            animate={{ rotate: 0, opacity: 1, scale: 1 }}
-            exit={{ rotate: isMenuOpen ? 90 : -90, opacity: 0, scale: 0.6 }}
-            transition={SPRING_SNAPPY}
-          >
-            {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </m.span>
-        </AnimatePresence>
+        {([
+          [Menu, !isMenuOpen, "rotate-90"],
+          [X, isMenuOpen, "-rotate-90"],
+        ] as const).map(([Icon, shown, away], i) => (
+          <Icon
+            key={i}
+            className={`absolute inset-0 h-6 w-6 transition duration-200 ${shown ? "" : `${away} scale-60 opacity-0`}`}
+            aria-hidden="true"
+          />
+        ))}
       </span>
     </button>
   );
@@ -538,64 +507,59 @@ export function Header({
           : "border-transparent bg-white"
       }`}
     >
-      {showExpanded ? (
-        // Expanded layout: logo spans both the top-bar row and the nav row.
-        <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr] gap-x-6 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="row-span-2 flex items-center py-2 focus-visible:outline-none">
-            {logoContent}
-          </Link>
+      {/* One row: logo, nav, actions. Expanded (lg+), the logo spans a second
+          row above it, which holds the top bar. */}
+      <div
+        className={`relative mx-auto flex max-w-7xl items-center px-4 py-2.5 sm:px-6 lg:px-8 ${
+          showExpanded ? "lg:grid lg:grid-cols-[auto_1fr] lg:items-stretch lg:gap-x-6 lg:py-0" : ""
+        }`}
+      >
+        <Link
+          href="/"
+          className={`flex shrink-0 items-center gap-2 focus-visible:outline-none ${showExpanded ? "lg:row-span-2 lg:py-2" : ""}`}
+        >
+          {logoContent}
+        </Link>
 
-          {/* Top bar (announcement content) — hidden on mobile, shown from lg up */}
+        {/* Top bar (announcement content) — hidden on mobile, shown from lg up */}
+        {showExpanded && (
           <div className="hidden items-center justify-end border-b border-slate-100 py-1.5 lg:flex">
             <div
               className="flex flex-wrap items-center justify-end gap-x-3 gap-y-0.5 text-[11.5px] leading-relaxed text-text-muted [&_p]:my-0 [&_a]:font-medium [&_a]:text-primary [&_a]:transition-opacity [&_a]:hover:opacity-75"
               dangerouslySetInnerHTML={{ __html: topBarContent || "" }}
             />
           </div>
+        )}
 
-          <div className="relative flex items-center py-3.5">
-            {desktopNav}
-            {authActions}
-            {mobileMenuButton}
-          </div>
-        </div>
-      ) : (
-        // Compact layout: used when scrolled, OR when there's no top bar at all.
-        <div className="relative mx-auto flex max-w-7xl items-center px-4 py-2.5 sm:px-6 lg:px-8">
-          <Link href="/" className="flex shrink-0 items-center gap-2 focus-visible:outline-none">
-            {logoContent}
-          </Link>
+        <div className={`relative flex flex-1 items-center ${showExpanded ? "lg:py-3.5" : ""}`}>
           {desktopNav}
           {authActions}
           {mobileMenuButton}
         </div>
-      )}
+      </div>
 
       {/* Mega menu — full-width panel shown below the header on hover (desktop) */}
       <AnimatePresence>{megaMenuPanel}</AnimatePresence>
 
       {/* Mobile backdrop — dims the page and closes the drawer on tap */}
-      <m.div
-        className={`fixed inset-0 z-[55] bg-slate-900/50 backdrop-blur-[2px] lg:hidden ${
-          isMenuOpen ? "" : "pointer-events-none"
+      <div
+        className={`fixed inset-0 z-[55] bg-slate-900/50 backdrop-blur-[2px] transition-[opacity,visibility] duration-300 lg:hidden ${
+          isMenuOpen ? "" : "invisible opacity-0"
         }`}
-        initial={false}
-        animate={{ opacity: isMenuOpen ? 1 : 0 }}
-        transition={{ duration: 0.3 }}
         onClick={() => setIsMenuOpen(false)}
         aria-hidden="true"
       />
 
       {/* Mobile Navigation drawer — full-screen overlay, page scroll is locked while open */}
-      <m.div
+      <div
         id="mobile-menu"
         role="dialog"
         aria-modal="true"
         aria-label="Site navigation"
-        className="fixed inset-0 z-[60] flex h-[100dvh] w-screen flex-col overflow-y-auto bg-white lg:hidden"
-        initial={false}
-        animate={{ y: isMenuOpen ? "0%" : "-100%" }}
-        transition={SPRING_SOFT}
+        inert={!isMenuOpen}
+        className={`fixed inset-0 z-[60] flex h-[100dvh] w-screen flex-col overflow-y-auto bg-white transition-[translate,visibility] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:hidden ${
+          isMenuOpen ? "" : "invisible -translate-y-full"
+        }`}
       >
         <div
           className="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 py-3"
@@ -605,7 +569,7 @@ export function Header({
             {siteLogo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,w_480/${siteLogo}`}
+                src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,w_192/${siteLogo}`}
                 alt="Green Compass Treks"
                 width={240}
                 height={160}
@@ -619,15 +583,13 @@ export function Header({
               </div>
             )}
           </Link>
-          <m.button
+          <button
             onClick={() => setIsMenuOpen(false)}
-            whileTap={{ scale: 0.9, rotate: 90 }}
-            transition={SPRING_SNAPPY}
-            className="rounded-full p-2.5 text-slate-500 transition-colors hover:bg-surface-alt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            className="rounded-full p-2.5 text-slate-500 transition hover:bg-surface-alt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-90 active:rotate-90"
             aria-label="Close menu"
           >
-            <X className="h-5 w-5" />
-          </m.button>
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
         </div>
 
         {session?.user && (
@@ -645,21 +607,26 @@ export function Header({
           </Link>
         )}
 
-        <m.nav
+        <nav
+          aria-label="Mobile"
           className="flex flex-col gap-0.5 px-3 py-3"
           style={{ paddingBottom: "max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem))" }}
-          initial={false}
-          animate={!hydrated || isMenuOpen ? "open" : "closed"}
-          variants={drawerNavVariants}
         >
-          {navItems.map((item) => {
+          {navItems.map((item, index) => {
             const groupedTreks = menuGroups(item.href);
             const hasDropdown = hasMenu(item.href);
             const isOpen = hoveredDropdown === `mobile-${item.href}`;
             const isActive = isNavItemActive(item.href);
 
             return (
-              <m.div key={item.href} variants={drawerItemVariants}>
+              // Rows fade down one after another each time the drawer opens.
+              <div
+                key={item.href}
+                className={`transition-[opacity,translate] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                  isMenuOpen ? "duration-400" : "-translate-y-2.5 opacity-0 duration-100"
+                }`}
+                style={{ transitionDelay: isMenuOpen ? `${120 + index * 35}ms` : undefined }}
+              >
                 {hasDropdown ? (
                   <>
                     <div
@@ -762,11 +729,16 @@ export function Header({
                     {item.label}
                   </Link>
                 )}
-              </m.div>
+              </div>
             );
           })}
 
-          <m.div variants={drawerItemVariants} className="mt-3 border-t border-slate-100 pt-3">
+          <div
+            className={`mt-3 border-t border-slate-100 pt-3 transition-[opacity,translate] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+              isMenuOpen ? "duration-400" : "-translate-y-2.5 opacity-0 duration-100"
+            }`}
+            style={{ transitionDelay: isMenuOpen ? `${120 + navItems.length * 35}ms` : undefined }}
+          >
             {session?.user ? (
               <button
                 onClick={() => {
@@ -788,9 +760,9 @@ export function Header({
                 Login
               </Link>
             )}
-          </m.div>
-        </m.nav>
-      </m.div>
+          </div>
+        </nav>
+      </div>
     </div>
   );
 }

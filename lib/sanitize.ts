@@ -110,6 +110,9 @@ export function sanitizeIframeHtml(html: string): string {
           tagName: "iframe",
           attribs: {
             ...attribs,
+            // Read out by screen readers; and a map embed is half a megabyte, so not before it is near.
+            title: attribs.title || "Map",
+            loading: "lazy",
             style: "width:100%; max-width:100%; border:0;",
           } as Record<string, string>,
         };

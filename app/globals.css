@@ -4,7 +4,7 @@
 @custom-variant pdf (&:where(.pdf-capture *));
 
 /* Home hero side-by-side layout: wide enough, and not portrait-tall. Keep in
-   step with the SPLIT_MQ query in components/home/GreenCompassHero.tsx. */
+   step with the SPLIT_MQ query in components/home/globe-scene.ts. */
 @custom-variant split (@media (min-width: 40rem) and (min-aspect-ratio: 4/5));
 
 @theme inline {
@@ -12,9 +12,10 @@
   --color-background: #f7faf8;
   --color-foreground: #1f2937;
 
-  /* Primary (Brand Green) */
-  --color-primary: #00a671;
-  --color-primary-dark: #00885d;
+  /* Primary (Brand Green) — as dark as it must be for text: 4.5:1 or better,
+     with white on it and on every light surface here, tinted badges included. */
+  --color-primary: #007852;
+  --color-primary-dark: #005f41;
   --color-primary-light: #00e198;
 
   /* Secondary (Deep Green Slate) */
@@ -34,7 +35,7 @@
 
   /* Text Colors */
   --color-text: #263832;
-  --color-text-muted: #647872;
+  --color-text-muted: #5a6d67;
 
   /* Status Colors */
   --color-success: #16a34a;
@@ -52,6 +53,10 @@
   --font-display: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 }
 
+
+/* The brand green at full strength, for things that are not text: the hero
+   globe, and accents on the dark footer. */
+:root { --color-brand: #00a671; }
 
 body {
   background: var(--color-background);
@@ -73,6 +78,57 @@ body {
 }
 .animate-revolve {
   animation: revolve 5s linear infinite;
+}
+
+/* MotionLink, MotionButton: rise on hover, give under the finger. Not in a
+   layer, so that this transition list wins over the element's own
+   `transition-*` utility, which would leave the transform out. */
+.pressable {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, box-shadow, opacity, rotate, transform;
+  transition-duration: 0.2s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .pressable:hover:not(:disabled) { transform: translateY(var(--lift, 0)); }
+}
+.pressable:active:not(:disabled) { transform: scale(var(--press, 0.97)); }
+
+/* Hero photos (KenBurns). */
+@keyframes ken-burns-out { from { scale: 1.08; } }
+@keyframes ken-burns-in { to { scale: 1.15; } }
+.ken-burns-out { animation: ken-burns-out 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ken-burns-in { animation: ken-burns-in 20s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Below the fold (components/layout/BelowFold.tsx): not laid out or painted
+   until scrolled near. The sizes stand in for the real height until then. */
+.below-fold {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--tall, 1200px);
+}
+@media (min-width: 64rem) {
+  .below-fold { contain-intrinsic-block-size: auto var(--wide, 900px); }
+}
+@media print {
+  .below-fold { content-visibility: visible; }
+}
+
+/* Small things that arrive once the page is up: the hero's zoom controls, the
+   floating WhatsApp button and its ring. */
+@keyframes slide-in { from { opacity: 0; transform: translateX(18px); } }
+@keyframes slide-in-left { from { opacity: 0; transform: translateX(-16px); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0); } }
+@keyframes ring-out {
+  from { opacity: 0.45; transform: scale(1); }
+  73%, to { opacity: 0; transform: scale(1.9); }
+}
+@keyframes unfold { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes turn-in { from { opacity: 0; rotate: -14deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable { transform: none !important; }
+  .ken-burns-out, .ken-burns-in { animation: none; }
+  .arrives { animation-duration: 0.01s !important; animation-delay: 0s !important; }
 }
 
 /* Rich text content styles */
@@ -431,11 +487,8 @@ body {
   background: color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
-/* Smooth Page Transitions */
-main {
-  animation: fadeIn 0.2s ease-in-out;
-}
-
+/* The navigation loading screen. <main> itself is never faded in on load: what
+   starts out invisible is not counted as painted. */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
@@ -481,6 +534,34 @@ main {
 /* ==============================
    GREEN COMPASS HERO
    ============================== */
+/* Where the globe sits at rest, relative to the hero: the still is laid out by
+   this alone, and the 3D globe measures it. Phone: behind the copy, high up.
+   Portrait tablet: in the room the copy leaves (its usual height; the 3D globe
+   measures the real one). Side by side: the right half, no taller than it is
+   wide, so the whole sphere fits its column. */
+.globe-box {
+  position: absolute;
+  left: 0;
+  top: -2%;
+  width: 100%;
+  height: 62%;
+}
+@media (min-width: 40rem) {
+  .globe-box {
+    --room: calc(100% - 24.75rem);
+    top: calc(var(--room) / 2);
+    height: min(var(--room), 115vw);
+    translate: 0 -50%;
+  }
+}
+@media (min-width: 40rem) and (min-aspect-ratio: 4/5) {
+  .globe-box {
+    left: 50%;
+    top: 50%;
+    width: 50%;
+    height: min(100%, 57.5cqw);
+  }
+}
 .globe-hitzone {
   cursor: grab;
   touch-action: none;

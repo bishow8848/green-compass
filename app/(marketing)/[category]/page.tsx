@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
 import Image from "next/image";
+import { HeroPhoto } from "@/components/layout/HeroPhoto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -208,14 +209,7 @@ export default async function CategoryListingPage({
         />
         <section className="relative isolate flex min-h-[clamp(460px,72vh,760px)] flex-col overflow-hidden">
           {heroImageUrl ? (
-            <Image
-              src={heroImageUrl}
-              alt={page.title}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-            />
+            <HeroPhoto src={heroImageUrl} publicId={page.heroImage} alt={page.title} />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-secondary-dark via-primary-dark/20 to-gray-900" />
           )}

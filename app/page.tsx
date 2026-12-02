@@ -8,6 +8,7 @@ import { TopRatedTreks } from "@/components/home/TopRatedTreks";
 import { WhyChooseUs } from "@/components/home/WhyChooseUs";
 import { LatestBlogPosts } from "@/components/home/LatestBlogPosts";
 import { AboutUsSection } from "@/components/home/AboutUsSection";
+import { BelowFold } from "@/components/layout/BelowFold";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { OG_LOCALE, SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 import { getPageContent, requirePageSection } from "@/lib/page-content";
@@ -298,72 +299,90 @@ export default async function HomePage() {
       />
 
       {/* Featured Treks */}
-      <FeaturedTreksSection
-        treks={JSON.parse(JSON.stringify(featuredSectionTreks))}
-        heading={featuredTreksHeading}
-        description={featuredTreksDescription}
-      />
+      <BelowFold phone={3180} wide={1250}>
+        <FeaturedTreksSection
+          treks={JSON.parse(JSON.stringify(featuredSectionTreks))}
+          heading={featuredTreksHeading}
+          description={featuredTreksDescription}
+        />
+      </BelowFold>
 
       {/* Why Choose Us */}
       {whyChooseUsEnabled && (
-        <WhyChooseUs
-          subtitle={whyChooseUsSubtitle}
-          heading={whyChooseUsHeading}
-          items={whyChooseUsItems}
-          bgImage={whyChooseUsBgImage}
-        />
+        <BelowFold phone={1000} wide={485}>
+          <WhyChooseUs
+            subtitle={whyChooseUsSubtitle}
+            heading={whyChooseUsHeading}
+            items={whyChooseUsItems}
+            bgImage={whyChooseUsBgImage}
+          />
+        </BelowFold>
       )}
 
       {/* About Us / Who We Are */}
-      <AboutUsSection
-        enabled={homeAboutEnabled}
-        heading={homeAboutHeading}
-        subheading={homeAboutSubheading}
-        image={homeAboutImage}
-        content={homeAboutContent}
-        trekTitle={homeAboutTrek?.title || null}
-        trekHeroImage={homeAboutTrek?.heroImage || null}
-        quote={homeAboutQuote}
-        stats={homeAboutStats}
-        primaryCta={homeAboutPrimaryCta}
-        secondaryCta={homeAboutSecondaryCta}
-      />
+      {homeAboutEnabled !== false && (
+        <BelowFold phone={1690} wide={1090}>
+          <AboutUsSection
+            enabled={homeAboutEnabled}
+            heading={homeAboutHeading}
+            subheading={homeAboutSubheading}
+            image={homeAboutImage}
+            content={homeAboutContent}
+            trekTitle={homeAboutTrek?.title || null}
+            trekHeroImage={homeAboutTrek?.heroImage || null}
+            quote={homeAboutQuote}
+            stats={homeAboutStats}
+            primaryCta={homeAboutPrimaryCta}
+            secondaryCta={homeAboutSecondaryCta}
+          />
+        </BelowFold>
+      )}
 
       {/* Top Rated Treks */}
-      <TopRatedTreks
-        heading={topRatedTreksHeading}
-        description={topRatedTreksDescription}
-      />
+      <BelowFold phone={1710} wide={750}>
+        <TopRatedTreks
+          heading={topRatedTreksHeading}
+          description={topRatedTreksDescription}
+        />
+      </BelowFold>
 
       {/* Reviews Carousel */}
-      <ReviewCarousel
-        reviews={JSON.parse(JSON.stringify(latestReviews))}
-        heading={reviewsHeading}
-        description={reviewsDescription}
-      />
-
+      <BelowFold phone={800} wide={795}>
+        <ReviewCarousel
+          reviews={JSON.parse(JSON.stringify(latestReviews))}
+          heading={reviewsHeading}
+          description={reviewsDescription}
+        />
+      </BelowFold>
 
       {/* FAQ Section */}
       {faqEnabled !== false && resolvedFaqs?.length > 0 && (
-        <FAQAccordion
-        heading={faqHeading}
-        description={faqDescription}
-        items={resolvedFaqs}
-        id="home-faqs"
-        />
+        <BelowFold phone={1620} wide={1440}>
+          <FAQAccordion
+            heading={faqHeading}
+            description={faqDescription}
+            items={resolvedFaqs}
+            id="home-faqs"
+          />
+        </BelowFold>
       )}
+
       {/* Latest Blog Posts */}
-      <LatestBlogPosts
-        heading={blogHeading}
-        description={blogDescription}
-      />
+      <BelowFold phone={2150} wide={1000}>
+        <LatestBlogPosts
+          heading={blogHeading}
+          description={blogDescription}
+        />
+      </BelowFold>
 
       {/* Contact Form */}
-      <ContactFormSection
-        heading={contactHeading}
-        description={contactDescription}
-        infoCards={contactInfoCards}
-      />
+      <BelowFold phone={1560} wide={880}>
+        <ContactFormSection
+          heading={contactHeading}
+          description={contactDescription}
+          infoCards={contactInfoCards}
+        />
+      </BelowFold>
     </>
   );
 }

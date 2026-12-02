@@ -1,10 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { AnimatePresence } from "framer-motion";
-import * as m from "framer-motion/m";
 import { Disclosure, Reveal } from "@/components/motion";
-import { SPRING_SNAPPY } from "@/components/motion/presets";
 
 interface FAQItem {
   question: string;
@@ -55,36 +52,27 @@ function FAQRow({ item, index, large }: { item: FAQItem; index: number; large: b
           {/* Question number marker — swaps to a dot while open */}
           <span
             data-pdf-hide=""
-            className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-sm font-bold tabular-nums"
+            className="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border text-sm font-bold tabular-nums"
             style={{
               backgroundColor: "var(--color-surface)",
               borderColor: "var(--color-border)",
               color: "var(--color-text-muted)",
             }}
           >
-            <AnimatePresence mode="popLayout" initial={false}>
-              {expanded ? (
-                <m.span
-                  key="dot"
-                  className="block h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: "var(--color-primary)" }}
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                  transition={SPRING_SNAPPY}
-                />
-              ) : (
-                <m.span
-                  key="number"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
-                >
-                  {index + 1}
-                </m.span>
-              )}
-            </AnimatePresence>
+            <span
+              className={`col-start-1 row-start-1 transition-[opacity,transform] duration-200 ${
+                expanded ? "-translate-y-1.5 opacity-0" : ""
+              }`}
+              aria-hidden={expanded || undefined}
+            >
+              {index + 1}
+            </span>
+            <span
+              className={`col-start-1 row-start-1 block h-2.5 w-2.5 rounded-full transition-transform duration-200 ${
+                expanded ? "scale-100" : "scale-0"
+              }`}
+              style={{ backgroundColor: "var(--color-primary)" }}
+            />
           </span>
 
           <div className="min-w-0 flex-1 pt-1.5">
@@ -95,19 +83,18 @@ function FAQRow({ item, index, large }: { item: FAQItem; index: number; large: b
               >
                 {item.question}
               </h3>
-              <m.span
+              <span
                 data-pdf-hide=""
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-transform duration-200 ${
+                  expanded ? "rotate-45" : ""
+                }`}
                 style={{ backgroundColor: "var(--color-surface-alt)" }}
-                initial={false}
-                animate={{ rotate: expanded ? 45 : 0 }}
-                transition={SPRING_SNAPPY}
               >
                 <Plus
                   className="h-3.5 w-3.5"
                   style={{ color: "var(--color-primary)" }}
                 />
-              </m.span>
+              </span>
             </div>
           </div>
         </>

@@ -408,6 +408,11 @@ export default function MapContent({
             el.textContent = group.map((g) => g.dayLabel).join(", ");
 
             new maplibregl.Marker({ element: el }).setLngLat([lng, lat]).addTo(newMap);
+            // Read out as what it shows, not as maplibre's generic "Map marker".
+            el.setAttribute(
+              "aria-label",
+              `Day ${el.textContent}${group[0].wp.label ? `: ${group[0].wp.label}` : ""}`
+            );
 
             // When several days stop at the same place (e.g. Day 2 & Day 3),
             // only show the first day's title & description — the later days

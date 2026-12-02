@@ -1,9 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { useAnimationControls } from "framer-motion";
-import * as m from "framer-motion/m";
-import { EASE_OUT } from "./presets";
+import { flushSync } from "react-dom";
+import { EASE_OUT_CSS } from "./presets";
 
 /**
  * A native <details> whose content slides open and closed.
@@ -34,35 +33,47 @@ export function Disclosure({
 }) {
   const [expanded, setExpanded] = useState(defaultOpen);
   const [openAttr, setOpenAttr] = useState(defaultOpen);
-  const controls = useAnimationControls();
-  const toggled = useRef(false);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  /** The panel's height as the toggle was clicked: where the slide starts, even mid-slide. */
+  const fromHeight = useRef<number | null>(null);
 
   // Layout effect: the collapsed size must be set before the newly opened
   // <details> is painted, or the full panel flashes for a frame.
   useLayoutEffect(() => {
-    if (!toggled.current) return;
-    let cancelled = false;
-    if (expanded) {
-      controls.set({ height: 0, opacity: 0 });
-      controls.start({ height: "auto", opacity: 1, transition: { duration: 0.35, ease: EASE_OUT } });
-    } else {
-      controls
-        .start({ height: 0, opacity: 0, transition: { duration: 0.25, ease: EASE_OUT } })
-        .then(() => {
-          if (!cancelled) setOpenAttr(false);
-        });
+    const panel = panelRef.current;
+    if (!panel?.animate || fromHeight.current === null) {
+      if (fromHeight.current !== null && !expanded) setOpenAttr(false);
+      return;
     }
-    return () => {
-      cancelled = true;
+    const natural = panel.scrollHeight;
+    const from = fromHeight.current;
+    const to = expanded ? natural : 0;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const animation = panel.animate(
+      [
+        { height: `${from}px`, opacity: natural ? Math.min(1, from / natural) : 0 },
+        { height: `${to}px`, opacity: expanded ? 1 : 0 },
+      ],
+      // Held on its last frame until the attribute is gone, so it cannot flash open again.
+      { duration: reduced ? 0 : expanded ? 350 : 250, easing: EASE_OUT_CSS, fill: expanded ? "none" : "forwards" }
+    );
+    animation.onfinish = () => {
+      if (expanded) return;
+      flushSync(() => setOpenAttr(false));
+      animation.cancel();
     };
-  }, [expanded, controls]);
+    return () => {
+      animation.onfinish = null;
+      animation.cancel();
+    };
+  }, [expanded]);
 
   return (
     <details className={className} style={style} open={openAttr} data-state={expanded ? "open" : "closed"}>
       <summary
         onClick={(e) => {
           e.preventDefault();
-          toggled.current = true;
+          fromHeight.current = openAttr ? (panelRef.current?.getBoundingClientRect().height ?? 0) : 0;
           if (!expanded) setOpenAttr(true);
           setExpanded(!expanded);
         }}
@@ -70,9 +81,9 @@ export function Disclosure({
       >
         {typeof summary === "function" ? summary(expanded) : summary}
       </summary>
-      <m.div animate={controls} style={{ overflow: "hidden" }}>
+      <div ref={panelRef} style={{ overflow: "hidden" }}>
         {children}
-      </m.div>
+      </div>
     </details>
   );
 }

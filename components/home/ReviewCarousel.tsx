@@ -144,24 +144,25 @@ export function ReviewCarousel({
 
       {/* Dots Indicator */}
       {reviews.length > 1 && (
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center justify-center">
           {reviews.map((_, i) => (
-            <m.button
+            // The dot is small, the button round it is big enough to tap.
+            <button
               key={i}
+              type="button"
               onClick={() => goTo(i)}
               aria-label={`Go to review ${i + 1}`}
               aria-current={i === activeIndex ? "true" : undefined}
-              initial={false}
-              animate={{ width: i === activeIndex ? 32 : 10 }}
-              whileHover={{ scale: 1.2 }}
-              whileTap={{ scale: 0.85 }}
-              transition={SPRING_SNAPPY}
-              className={`h-2.5 rounded-full transition-colors duration-300 ${
-                i === activeIndex
-                  ? "bg-primary shadow-sm shadow-primary/40"
-                  : "bg-secondary/25 ring-1 ring-inset ring-secondary/20 hover:bg-secondary/40 hover:ring-secondary/30"
-              }`}
-            />
+              className="group flex h-8 min-w-6 items-center justify-center px-1.5 transition-transform hover:scale-120 active:scale-85"
+            >
+              <span
+                className={`block h-2.5 rounded-full transition-all duration-300 ${
+                  i === activeIndex
+                    ? "w-8 bg-primary shadow-sm shadow-primary/40"
+                    : "w-2.5 bg-secondary/25 ring-1 ring-inset ring-secondary/20 group-hover:bg-secondary/40 group-hover:ring-secondary/30"
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}

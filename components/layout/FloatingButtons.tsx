@@ -2,8 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { ArrowUp, MessageCircle } from "lucide-react";
-import * as m from "framer-motion/m";
-import { SPRING_SNAPPY, SPRING_SOFT } from "@/components/motion/presets";
 
 export function FloatingButtons() {
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -38,17 +36,25 @@ export function FloatingButtons() {
       if (isDesktop || isHidden) {
         setNavOffset(0);
       } else {
-        const navHeight = sectionNav.getBoundingClientRect().height;
         setNavOffset(Math.max(navHeight + 16, 88));
       }
     };
 
+    // The nav's height as laid out, reported after layout rather than read
+    // (a read during hydration would lay the whole page out there and then).
+    let navHeight = 0;
+    const sizeObserver = new ResizeObserver(([entry]) => {
+      navHeight = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
+      applyOffset();
+    });
+
     const watch = (nav: HTMLElement) => {
       attrObserver?.disconnect();
+      sizeObserver.disconnect();
       sectionNav = nav;
       attrObserver = new MutationObserver(applyOffset);
       attrObserver.observe(nav, { attributes: true, attributeFilter: ["data-hidden"] });
-      applyOffset();
+      sizeObserver.observe(nav);
     };
 
     // React to the nav being added, removed, or replaced (hydration, route changes)
@@ -59,6 +65,7 @@ export function FloatingButtons() {
       } else if (!nav && sectionNav) {
         attrObserver?.disconnect();
         attrObserver = null;
+        sizeObserver.disconnect();
         sectionNav = null;
         setNavOffset(0);
       }
@@ -73,6 +80,7 @@ export function FloatingButtons() {
 
     return () => {
       domObserver.disconnect();
+      sizeObserver.disconnect();
       attrObserver?.disconnect();
       window.removeEventListener("resize", onResize);
     };
@@ -88,44 +96,31 @@ export function FloatingButtons() {
       style={{ bottom: navOffset > 0 ? `${navOffset}px` : undefined }}
     >
       {/* Scroll to Top */}
-      <m.button
+      <button
         onClick={scrollToTop}
         aria-label="Scroll to top"
         tabIndex={showScrollTop ? 0 : -1}
-        initial={false}
-        animate={showScrollTop ? { scale: 1, opacity: 1, y: 0 } : { scale: 0.4, opacity: 0, y: 12 }}
-        whileHover={{ y: -3 }}
-        whileTap={{ scale: 0.9 }}
-        transition={SPRING_SNAPPY}
-        className={`flex h-11 w-11 items-center justify-center rounded-full bg-white text-gray-700 shadow-lg ring-1 ring-gray-200 transition-[background-color,box-shadow] duration-300 hover:bg-gray-50 hover:shadow-xl ${
-          showScrollTop ? "" : "pointer-events-none"
+        className={`flex h-11 w-11 items-center justify-center rounded-full bg-white text-gray-700 shadow-lg ring-1 ring-gray-200 transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-gray-50 hover:shadow-xl active:scale-90 ${
+          showScrollTop ? "" : "pointer-events-none translate-y-3 scale-40 opacity-0"
         }`}
       >
-        <ArrowUp className="h-5 w-5" />
-      </m.button>
+        <ArrowUp className="h-5 w-5" aria-hidden="true" />
+      </button>
 
       {/* WhatsApp — pops in once the page is up, with a brief attention ring */}
-      <m.a
+      <a
         href="https://wa.me/9779864379436"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1, transition: { ...SPRING_SOFT, delay: 0.8 } }}
-        whileHover={{ y: -3, scale: 1.06 }}
-        whileTap={{ scale: 0.9 }}
-        transition={SPRING_SNAPPY}
-        className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-[background-color,box-shadow] duration-300 hover:bg-[#22c35e] hover:shadow-xl"
+        className="arrives relative flex h-11 w-11 animate-[pop-in_0.5s_cubic-bezier(0.22,1,0.36,1)_0.8s_backwards] items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-[#22c35e] hover:shadow-xl active:scale-90"
       >
-        <m.span
+        <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full bg-[#25D366]"
-          initial={{ scale: 1, opacity: 0 }}
-          animate={{ scale: [1, 1.9], opacity: [0.45, 0] }}
-          transition={{ duration: 1.6, delay: 1.6, repeat: 2, repeatDelay: 0.6, ease: "easeOut" }}
+          className="pointer-events-none absolute inset-0 animate-[ring-out_2.2s_ease-out_1.6s_3] rounded-full bg-[#25D366] opacity-0 motion-reduce:animate-none"
         />
-        <MessageCircle className="relative h-5 w-5" />
-      </m.a>
+        <MessageCircle className="relative h-5 w-5" aria-hidden="true" />
+      </a>
     </div>
   );
 }

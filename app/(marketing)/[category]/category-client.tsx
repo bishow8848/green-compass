@@ -439,12 +439,9 @@ function CategoryView({
         <div className="mb-6 flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium uppercase tracking-wide text-text-muted">Filtering by:</span>
           {activeChips.map((chip) => (
-            <m.span
+            <span
               key={chip.key}
-              className="inline-flex"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={SPRING_SNAPPY}
+              className="arrives inline-flex animate-[pop-in_0.3s_cubic-bezier(0.22,1,0.36,1)_backwards]"
             >
               <Link
                 href={buildFilterUrl(chip.key, "")}
@@ -453,7 +450,7 @@ function CategoryView({
                 {chip.label}
                 <X className="h-3 w-3" />
               </Link>
-            </m.span>
+            </span>
           ))}
           <Link href={clearUrl} className="text-xs font-medium text-text-muted underline decoration-dotted underline-offset-2 hover:text-foreground">
             Clear all
@@ -521,6 +518,8 @@ function CategoryView({
 
         {/* ===== TREK GRID ===== */}
         <div className="flex-1">
+          {/* The cards are h3s, under this. */}
+          <h2 className="sr-only">Trips</h2>
           {filtered.length === 0 ? (
             <m.div
               className="rounded-2xl border-2 border-dashed border-border bg-surface p-14 text-center"
@@ -568,6 +567,8 @@ function CategoryView({
                             alt={trek.title}
                             width={600}
                             height={450}
+                            loading={i < 3 ? "eager" : "lazy"}
+                            decoding="async"
                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                           />
                         ) : (

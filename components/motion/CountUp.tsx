@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useInView, useMotionValueEvent, useReducedMotion, useSpring } from "framer-motion";
+
+/** How long the count takes. */
+const COUNT_MS = 1400;
 
 /** "2,500+" → prefix "", number 2500, suffix "+". Null when there is no number. */
 function parse(value: string) {
@@ -27,31 +29,43 @@ function parse(value: string) {
  */
 export function CountUp({ value, className }: { value: string; className?: string }) {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const parsed = parse(value);
-  const reduce = useReducedMotion();
-  const inView = useInView(ref, { once: true });
-  const count = useSpring(0, { stiffness: 55, damping: 18 });
 
-  useMotionValueEvent(count, "change", (latest) => {
-    if (!ref.current || !parsed) return;
-    const settled = Math.abs(latest - parsed.target) < 10 ** -parsed.decimals / 2;
-    ref.current.textContent = settled
-      ? value
-      : parsed.prefix +
-        latest.toLocaleString("en-US", {
-          minimumFractionDigits: parsed.decimals,
-          maximumFractionDigits: parsed.decimals,
-          useGrouping: parsed.grouped,
-        }) +
-        parsed.suffix;
-  });
-
-  const target = parsed?.target;
   useEffect(() => {
-    if (!inView || reduce || target === undefined) return;
-    count.jump(0);
-    count.set(target);
-  }, [inView, reduce, target, count]);
+    const el = ref.current;
+    const parsed = parse(value);
+    if (!el || !parsed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / COUNT_MS);
+        // Fast out of the gate, settling onto the number.
+        const count = parsed.target * (1 - (1 - t) ** 4);
+        el.textContent =
+          t === 1
+            ? value
+            : parsed.prefix +
+              count.toLocaleString("en-US", {
+                minimumFractionDigits: parsed.decimals,
+                maximumFractionDigits: parsed.decimals,
+                useGrouping: parsed.grouped,
+              }) +
+              parsed.suffix;
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    });
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      el.textContent = value;
+    };
+  }, [value]);
 
   return (
     <span ref={ref} className={className}>

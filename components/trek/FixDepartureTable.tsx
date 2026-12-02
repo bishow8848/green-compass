@@ -335,7 +335,7 @@ function PriceModal({ departures, onClose }: { departures: Departure[]; onClose:
             whileTap={{ scale: 0.95 }}
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-600"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -511,7 +511,7 @@ function ContactModal({ departures, onClose }: { departures: Departure[]; onClos
   }
 
   const fieldClass = (field: string) =>
-    `w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 ${
+    `w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:ring-2 ${
       fieldErrors[field]
         ? "border-red-400 focus:border-red-400 focus:ring-red-100"
         : "border-slate-200 focus:border-teal-400 focus:ring-teal-100"
@@ -539,7 +539,7 @@ function ContactModal({ departures, onClose }: { departures: Departure[]; onClos
             whileTap={{ scale: 0.95 }}
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-600"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -694,7 +694,7 @@ function ContactModal({ departures, onClose }: { departures: Departure[]; onClos
                   "Send Message"
                 )}
               </m.button>
-              <p className="text-center text-xs text-slate-400">We usually reply within 24 hours.</p>
+              <p className="text-center text-xs text-slate-500">We usually reply within 24 hours.</p>
             </form>
           )}
         </div>
@@ -714,7 +714,7 @@ function DepositTooltip({ minPrice }: { minPrice: number }) {
       ref={ref}
       onMouseEnter={() => ref.current && setRect(ref.current.getBoundingClientRect())}
       onMouseLeave={() => setRect(null)}
-      className="inline-flex shrink-0 cursor-help items-center rounded-full text-slate-400 transition-colors hover:text-teal-600"
+      className="inline-flex shrink-0 cursor-help items-center rounded-full text-slate-500 transition-colors hover:text-teal-600"
     >
       <Info className="h-3.5 w-3.5" />
       <AnimatePresence>
@@ -859,7 +859,7 @@ export function FixDepartureTable({
                   whileTap={{ scale: 0.95 }}
                   type="button"
                   onClick={resetToDefault}
-                  className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-400 underline-offset-2 hover:text-teal-600 hover:underline"
+                  className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-500 underline-offset-2 hover:text-teal-600 hover:underline"
                 >
                   Reset
                 </m.button>
@@ -900,7 +900,7 @@ export function FixDepartureTable({
               })}
             </div>
 
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               {selectedYear != null
                 ? selectedMonth != null
                   ? `Showing fixed departures in ${MONTHS.find((mo) => mo.index === selectedMonth)?.label} ${selectedYear}`
@@ -920,7 +920,7 @@ export function FixDepartureTable({
         >
           <Calendar className="mx-auto h-10 w-10 text-slate-300" />
           <p className="mt-3 text-sm font-medium text-slate-600">No fixed departures found</p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             {selectedYear != null
               ? `There are no fixed departures for ${selectedYear}${selectedMonth != null ? ` · ${MONTHS.find((mo) => mo.index === selectedMonth)?.label}` : ""}.`
               : "Please check back later or contact us for custom dates."}
@@ -974,8 +974,8 @@ export function FixDepartureTable({
                 {/* Status — green checkmark confirming it's a fix departure */}
                 <div>
                   <span className="inline-flex items-center gap-1.5" title="Fixed Departures">
-                    <CheckCircle className="h-6 w-6" style={{ color: "#16a34a" }} />
-                    <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "#16a34a" }}>
+                    <CheckCircle className="h-6 w-6" style={{ color: "#16a34a" }} aria-hidden="true" />
+                    <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "#15803d" }}>
                       Confirmed
                     </span>
                   </span>

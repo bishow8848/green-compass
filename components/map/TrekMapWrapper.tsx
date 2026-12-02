@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ComponentType } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
+import { onRouteMapWanted } from "@/lib/route-map-demand";
 import { MapPlaceholder } from "./MapPlaceholder";
 
 interface Props {
@@ -26,10 +27,13 @@ type MapProps = Omit<Props, "routeDataUrl" | "placeholderImage" | "placeholderCo
 
 /** The still gives way even if the map never reports that it has drawn. */
 const READY_TIMEOUT_MS = 12000;
+/** How far below the screen the map starts loading: a screen or so, so it is ready on arrival. */
+const NEAR = "1000px 0px";
 
 /**
  * The interactive route map. Mapbox GL is heavy and browser-only, so it is
- * fetched after the page has hydrated, together with the route line it draws. The HTML the server sends holds a
+ * fetched once the reader is getting near it, together with the route line it
+ * draws. The HTML the server sends holds a
  * still of the route in its place (MapPlaceholder), and the still stays on
  * top until the live map has drawn its first frame, so a reader never looks
  * at an empty box.
@@ -40,8 +44,24 @@ export function TrekMapWrapper({ routeDataUrl, placeholderImage, placeholderComp
   const [ready, setReady] = useState(false);
   const [stillGone, setStillGone] = useState(false);
   const markReady = useCallback(() => setReady(true), []);
+  const stillRef = useRef<HTMLDivElement | null>(null);
+  const [wanted, setWanted] = useState(false);
 
   useEffect(() => {
+    const el = stillRef.current;
+    if (!el) return;
+    const want = () => setWanted(true);
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && want(), { rootMargin: NEAR });
+    observer.observe(el);
+    const unsubscribe = onRouteMapWanted(want);
+    return () => {
+      observer.disconnect();
+      unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!wanted) return;
     let active = true;
     // Without its route the map still opens, and joins up the waypoints instead.
     const routeLine = routeDataUrl
@@ -55,7 +75,7 @@ export function TrekMapWrapper({ routeDataUrl, placeholderImage, placeholderComp
     return () => {
       active = false;
     };
-  }, [routeDataUrl]);
+  }, [wanted, routeDataUrl]);
 
   useEffect(() => {
     if (!TrekMap || ready) return;
@@ -70,7 +90,7 @@ export function TrekMapWrapper({ routeDataUrl, placeholderImage, placeholderComp
       alt={mapProps.title}
     />
   );
-  if (!TrekMap) return still;
+  if (!TrekMap) return <div ref={stillRef}>{still}</div>;
 
   return (
     <div className="relative">

@@ -1,8 +1,3 @@
-"use client";
-
-import * as m from "framer-motion/m";
-import { EASE_OUT } from "./presets";
-
 /**
  * Animates its content between collapsed and its natural height.
  *
@@ -20,19 +15,13 @@ export function Collapse({
   children: React.ReactNode;
 }) {
   return (
-    <m.div
-      initial={false}
-      animate={open ? "open" : "closed"}
-      variants={{
-        open: { height: "auto", opacity: 1 },
-        closed: { height: 0, opacity: 0 },
-      }}
-      transition={{ duration: 0.3, ease: EASE_OUT }}
+    <div
       inert={!open}
-      className={className}
-      style={{ overflow: "hidden" }}
+      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+      } ${className ?? ""}`}
     >
-      {children}
-    </m.div>
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
   );
 }

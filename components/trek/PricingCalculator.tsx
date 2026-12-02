@@ -185,7 +185,7 @@ function GroupPricingModal({
             onClick={onClose}
             whileTap={{ scale: 0.85, rotate: 90 }}
             transition={SPRING_SNAPPY}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-600"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -328,10 +328,10 @@ export function PricingCalculator({
         <div className="grid grid-cols-2 gap-3">
           {/* Traveler count */}
           <div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-              <Users className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+              <Users className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} aria-hidden="true" />
               Travelers
-            </label>
+            </p>
             <div
               className="mt-1 flex items-center justify-between rounded-lg border px-2 py-1.5"
               style={{ borderColor: "var(--color-border)", backgroundColor: "var(--color-surface-alt)" }}
@@ -343,6 +343,7 @@ export function PricingCalculator({
                   setTravelers(Math.max(1, travelers - 1));
                 }}
                 disabled={travelers <= 1}
+                aria-label="Fewer travelers"
                 whileTap={travelers <= 1 ? undefined : { scale: 0.82 }}
                 transition={SPRING_SNAPPY}
                 className="flex h-6 w-6 items-center justify-center rounded-md border bg-white text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
@@ -363,6 +364,7 @@ export function PricingCalculator({
                   setTravelers(Math.min(maxGroupSize, travelers + 1));
                 }}
                 disabled={travelers >= maxGroupSize}
+                aria-label="More travelers"
                 whileTap={travelers >= maxGroupSize ? undefined : { scale: 0.82 }}
                 transition={SPRING_SNAPPY}
                 className="flex h-6 w-6 items-center justify-center rounded-md border bg-white text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
@@ -375,12 +377,13 @@ export function PricingCalculator({
 
           {/* Start Date */}
           <div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+            <label htmlFor="trip-start-date" className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
               <Calendar className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
               Start Date
             </label>
             <div className="mt-1">
               <input
+                id="trip-start-date"
                 type="date"
                 value={startDate}
                 min={new Date().toISOString().split("T")[0]}
@@ -502,6 +505,7 @@ export function PricingCalculator({
                         setAddonQtys((prev) => prev.map((q, idx) => (idx === i ? Math.max(0, q - 1) : q)))
                       }
                       disabled={(addonQtys[i] || 0) <= 0}
+                      aria-label={`Fewer: ${addon.title}`}
                       className="flex h-6 w-6 items-center justify-center rounded-md border bg-white text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
                       style={{ borderColor: "var(--color-border)" }}
                     >
@@ -515,6 +519,7 @@ export function PricingCalculator({
                       whileTap={{ scale: 0.82 }}
                       transition={SPRING_SNAPPY}
                       onClick={() => setAddonQtys((prev) => prev.map((q, idx) => (idx === i ? q + 1 : q)))}
+                      aria-label={`More: ${addon.title}`}
                       className="flex h-6 w-6 items-center justify-center rounded-md border bg-white text-slate-500 hover:bg-slate-100"
                       style={{ borderColor: "var(--color-border)" }}
                     >

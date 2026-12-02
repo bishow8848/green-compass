@@ -4,13 +4,13 @@ import { Clock, Gauge, Mountain, Calendar, Tag, MapPin } from "lucide-react";
 import { Users, ArrowRight } from "lucide-react";
 
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getLegacyRedirectMap, normalizeLegacyPath } from "@/lib/legacy-redirects";
 import { Check, Star, ChevronDown, Search, X as XIcon } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
+import { HeroPhoto } from "@/components/layout/HeroPhoto";
 import { TrekMapWrapper } from "@/components/map/TrekMapWrapper";
 import { PricingCalculator } from "@/components/trek/PricingCalculator";
 import { AltitudeProfile } from "@/components/trek/AltitudeProfile";
@@ -526,13 +526,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         {/* Background image with a slow push-in */}
         <KenBurns zoom="in">
           {trek.heroImage ? (
-            <Image
+            <HeroPhoto
               src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,w_1920,q_auto,f_auto/${trek.heroImage}`}
+              publicId={trek.heroImage}
               alt={`${trek.title} in Nepal`}
-              fill
-              sizes="100vw"
-              preload
-              className="object-cover"
             />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-secondary-dark via-primary-dark/30 to-gray-900" />

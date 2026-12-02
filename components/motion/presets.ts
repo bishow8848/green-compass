@@ -6,6 +6,8 @@
 
 /** Entrances: fast out of the gate, long gentle settle. */
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+/** EASE_OUT for CSS and the Web Animations API. */
+export const EASE_OUT_CSS = `cubic-bezier(${EASE_OUT.join(", ")})`;
 /** Exits and anything leaving the screen. */
 export const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
 
@@ -33,26 +35,26 @@ export const DISTANCE = 24;
  */
 export type RevealFrom = "bottom" | "top" | "left" | "right" | "scale" | "pop" | "draw" | "grow" | "none";
 
-/** The resting-hidden offset for each direction. */
-export function hiddenOffset(from: RevealFrom, distance: number) {
+/** The resting-hidden transform for each direction. */
+export function hiddenTransform(from: RevealFrom, distance: number): string | undefined {
   switch (from) {
     case "bottom":
-      return { y: distance };
+      return `translateY(${distance}px)`;
     case "top":
-      return { y: -distance };
+      return `translateY(${-distance}px)`;
     case "left":
-      return { x: -distance };
+      return `translateX(${-distance}px)`;
     case "right":
-      return { x: distance };
+      return `translateX(${distance}px)`;
     case "scale":
-      return { scale: 0.94 };
+      return "scale(0.94)";
     case "pop":
-      return { scale: 0.5 };
+      return "scale(0.5)";
     case "draw":
-      return { scaleY: 0 };
+      return "scaleY(0)";
     case "grow":
-      return { scaleX: 0 };
+      return "scaleX(0)";
     case "none":
-      return {};
+      return undefined;
   }
 }

@@ -77,11 +77,10 @@ export function AboutUsSection({
   const resolvedContent = content && content.length > 0 ? content : defaultContent;
   const resolvedStats = stats && stats.length > 0 ? stats : defaultStats;
   // Use the selected trek's hero image as the background on the right side
-  const resolvedImage = trekHeroImage
-    ? `${CLOUDINARY_BASE}c_fill,w_1000,h_1200,q_auto,f_auto/${trekHeroImage}`
-    : image
-      ? `${CLOUDINARY_BASE}c_fill,w_1000,h_1200,q_auto,f_auto/${image}`
-      : null;
+  const photo = trekHeroImage || image;
+  const photoUrl = (width: number) => `${CLOUDINARY_BASE}c_fill,w_${width},h_${width * 1.2},q_auto,f_auto/${photo}`;
+  const resolvedImage = photo ? photoUrl(1000) : null;
+  const srcSet = photo ? [500, 750, 1000].map((width) => `${photoUrl(width)} ${width}w`).join(", ") : undefined;
   const resolvedHeading = heading || "Nepal's Premier Trekking & Adventure Company";
   const resolvedSubheading = subheading || "Who We Are";
   const resolvedTrekTitle = trekTitle || "Mardi Himal Trek";
@@ -184,16 +183,22 @@ export function AboutUsSection({
           <Reveal
             from="right"
             duration={0.8}
-            className="relative min-h-[420px] overflow-hidden rounded-3xl border border-border bg-cover bg-center shadow-xl sm:min-h-[520px] lg:min-h-0"
-            style={
-              resolvedImage
-                ? { backgroundImage: `url(${resolvedImage})` }
-                : undefined
-            }
-            role="img"
-            aria-label="Green Compass Treks trekking adventure in Nepal"
+            className="relative min-h-[420px] overflow-hidden rounded-3xl border border-border shadow-xl sm:min-h-[520px] lg:min-h-0"
           >
-            {!resolvedImage && (
+            {resolvedImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={resolvedImage}
+                srcSet={srcSet}
+                sizes="(min-width: 80rem) 592px, (min-width: 64rem) 46vw, 95vw"
+                alt="Green Compass Treks trekking adventure in Nepal"
+                width={1000}
+                height={1200}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            ) : (
               <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-secondary/10 to-accent/20" aria-hidden="true" />
             )}
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
-import Image from "next/image";
+import { HeroPhoto } from "@/components/layout/HeroPhoto";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getLegacyRedirectMap, normalizeLegacyPath } from "@/lib/legacy-redirects";
@@ -376,14 +376,7 @@ export default async function BlogPostPage({
         {/* Background image or gradient fallback */}
       {heroImageUrl ? (
           <KenBurns>
-            <Image
-              src={heroImageUrl}
-              alt={`${post.title} — Green Compass Treks`}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-            />
+            <HeroPhoto src={heroImageUrl} publicId={post.heroImage} alt={`${post.title} — Green Compass Treks`} />
           </KenBurns>
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-secondary-dark via-primary-dark/20 to-gray-900" />

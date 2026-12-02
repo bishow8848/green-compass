@@ -453,11 +453,13 @@ async function main() {
     const publishAt = nepalDateToPublishAt(p.date)!;
     const ahead = !isLive(p);
     const existing = await prisma.blogPost.findUnique({ where: { slug: p.slug }, select: { status: true } });
-    // A retired trip guide stays a draft: its URL redirects to the product page.
     const retired = Boolean(RETIRED_GUIDES[p.slug]);
+    // A retired trip guide was deleted from the database and its URL redirects
+    // to the product page: it is not created again.
+    if (retired && !existing) continue;
     if (!existing) {
       await prisma.blogPost.create({
-        data: { ...data, slug: p.slug, publishedDate: publishAt, status: retired ? "draft" : ahead ? "scheduled" : "published" },
+        data: { ...data, slug: p.slug, publishedDate: publishAt, status: ahead ? "scheduled" : "published" },
       });
       created++;
       if (ahead) scheduled++;

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { FileDown, Loader2 } from "lucide-react";
-import { downloadPagePdf, type PdfOptions } from "@/lib/page-pdf";
+import type { PdfOptions } from "@/lib/page-pdf";
+import { wantRouteMap } from "@/lib/route-map-demand";
 
 /**
  * Admin-only: saves this tour page as a PDF to send to a customer. The page
@@ -14,11 +15,18 @@ export function SharePdfButton(pdf: PdfOptions) {
   const { data: session } = useSession();
   const [status, setStatus] = useState<"idle" | "busy" | "failed">("idle");
 
-  if ((session?.user as any)?.role !== "admin") return null;
+  const isAdmin = (session?.user as any)?.role === "admin";
+  // The PDF shows the route map, which otherwise only loads when scrolled near.
+  useEffect(() => {
+    if (isAdmin) wantRouteMap();
+  }, [isAdmin]);
+
+  if (!isAdmin) return null;
 
   async function share() {
     setStatus("busy");
     try {
+      const { downloadPagePdf } = await import("@/lib/page-pdf");
       await downloadPagePdf(pdf);
       setStatus("idle");
     } catch (error) {

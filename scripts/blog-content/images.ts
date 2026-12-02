@@ -104,8 +104,56 @@ export const FREE = {
 export const trekImage = (slug: string, name: string) => `mardi-treks/${slug}/${slug}-${name}`;
 
 /** Every blog-only image ID, for the validator. */
+/**
+ * Product photographs that articles use and no live product lists any more:
+ * the products that carried them were deleted (scripts/delete-archived.mts) or
+ * changed their gallery. The files are still in Cloudinary — do not delete
+ * them there, published articles show them.
+ */
+const FROM_FORMER_PRODUCTS = [
+  "mardi-treks/annapurna-base-camp-trek/annapurna-base-camp-trek-00-annapurna-base-camp-perspective",
+  "mardi-treks/annapurna-base-camp-trek/annapurna-base-camp-trek-01-abc-deurali-on-the-annapurna-base-camp-trek-nepal-2016",
+  "mardi-treks/annapurna-base-camp-trek/annapurna-base-camp-trek-02-annapurna-base-camp-2008",
+  "mardi-treks/annapurna-base-camp-trek/annapurna-base-camp-trek-03-ghandruk-jhinudanda-54-modi-khola-dorf-2013-gje",
+  "mardi-treks/annapurna-base-camp-trek/annapurna-base-camp-trek-04-jhinudanda-landruk-18-modi-khola-bruecke-2013-gje",
+  "mardi-treks/annapurna-base-camp-trek/annapurna-base-camp-trek-05-beautiful-flower-and-mt-machhapuchchhre",
+  "mardi-treks/bardia-national-park-tour-4-days/bardia-national-park-tour-4-days-00-grassland-of-bardia-national-park",
+  "mardi-treks/bardia-national-park-tour-4-days/bardia-national-park-tour-4-days-06-tiger-bardiya",
+  "mardi-treks/jomsom-muktinath-trek/jomsom-muktinath-trek-00-way-to-muktinath-from-jomsom-nepal",
+  "mardi-treks/kathmandu-valley-tour/kathmandu-valley-tour-04-mountain-scene-from-nagarkot-nepal-flickr-thapa-laxman",
+  "mardi-treks/kathmandu-valley-tour/kathmandu-valley-tour-06-sunrise-at-nagarkot-nepal-3",
+  "mardi-treks/khopra-danda-trek/khopra-danda-trek-00-ghorepani-poon-hill-trek",
+  "mardi-treks/khopra-danda-trek/khopra-danda-trek-05-ghandruk-terrace-farming",
+  "mardi-treks/khori-himal-trek/khori-himal-trek-00-sikles-village",
+  "mardi-treks/khori-himal-trek/khori-himal-trek-01-sikles-sunrise",
+  "mardi-treks/khori-himal-trek/khori-himal-trek-02-lamjung-kailas-from-kori",
+  "mardi-treks/lower-mustang-trek/lower-mustang-trek-00-bus-stand-jomsom-village-wlv-0671",
+  "mardi-treks/lower-mustang-trek/lower-mustang-trek-02-muktinath-valley-entrance-nepal",
+  "mardi-treks/lower-mustang-trek/lower-mustang-trek-06-farming-in-kagbeni-nepal",
+  "mardi-treks/mardi-himal-trek-with-annapurna-base-camp/mardi-himal-trek-with-annapurna-base-camp-05-dense-rhododendron-forests-with-background-of-machapuchare-m",
+  "mardi-treks/mardi-himal-trek/mardi-himal-trek-00-high-camp-of-mardi-himal-trek-08",
+  "mardi-treks/mardi-himal-trek/mardi-himal-trek-01-golden-hour-view-from-badal-dada-in-mardi-himal-trek",
+  "mardi-treks/mardi-himal-trek/mardi-himal-trek-02-sunrise-from-mardi",
+  "mardi-treks/mardi-himal-trek/mardi-himal-trek-04-bus-journey-from-kathmandu-to-pokhara-nepal-feb-2013-8595055",
+  "mardi-treks/mardi-himal-trek/mardi-himal-trek-06-pokhara-phewa-lake-2-nepal",
+  "mardi-treks/mohare-danda-trek/mohare-danda-trek-00-annapurna-i-annapurna-south-and-himchuli-from-ghorepani-poon",
+  "mardi-treks/poonhill-trek/poonhill-trek-00-landscape-view-of-poon-hill",
+  "mardi-treks/poonhill-trek/poonhill-trek-02-annapurna-i-annapurna-south-and-himchuli-from-ghorepani-poon",
+  "mardi-treks/poonhill-trek/poonhill-trek-03-160315-019-view-from-poon-hill",
+  "mardi-treks/poonhill-trek/poonhill-trek-04-ghorepaani-ghandruk-trail-1",
+  "mardi-treks/poonhill-trek/poonhill-trek-05-ghorepaani-ghandruk-trail-2",
+  "mardi-treks/poonhill-trek/poonhill-trek-06-banthanti-tadapani-ghorepaani-1",
+  "mardi-treks/short-annapurna-circuit-trek/short-annapurna-circuit-trek-00-upper-pisang-manang-annapurna-consercvation-area-nepal",
+  "mardi-treks/short-annapurna-circuit-trek/short-annapurna-circuit-trek-03-thorong-la-muktinath-valley-himalaya-nepal",
+  "mardi-treks/upper-mustang-trek/upper-mustang-trek-00-choprang-gompa-lo-manthang-15377480134",
+  "mardi-treks/upper-mustang-trek/upper-mustang-trek-02-health-post-at-jomsom-village-wlv-0704",
+  "mardi-treks/upper-mustang-trek/upper-mustang-trek-03-chhoser-upper-mustang-1",
+  "mardi-treks/upper-mustang-trek/upper-mustang-trek-05-lomanthang-1",
+];
+
 export const BLOG_IMAGES: string[] = [
   ...Object.values(DASHAIN),
   ...Object.values(FESTIVALS),
   ...Object.values(FREE),
+  ...FROM_FORMER_PRODUCTS,
 ];

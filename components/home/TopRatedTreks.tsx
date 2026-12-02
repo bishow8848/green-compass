@@ -112,6 +112,8 @@ export async function TopRatedTreks({
                         width={500}
                         height={375}
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        loading="lazy"
+                        decoding="async"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-surface-alt">
@@ -136,7 +138,7 @@ export async function TopRatedTreks({
                       <span className="rounded-full bg-surface-alt px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">
                         {trek.difficulty}
                       </span>
-                      <span className="ml-auto flex items-center gap-1 text-[10px] font-bold text-amber-500">
+                      <span className="ml-auto flex items-center gap-1 text-[10px] font-bold text-amber-700">
                         <Star className="h-4 w-4 fill-amber-400" />
                         {trek.avgRating}
                       </span>

@@ -9,10 +9,10 @@
  *
  * Treks and multi-day tours used to have a second, "complete package" page at
  * "<slug>-package". Those pages duplicated the trip and split its searches, so
- * they are archived and redirect to the city-to-city page
- * (scripts/retire-packages-and-guides.mts). The suffix is kept here because
- * the archived rows, and the scripts that pair a trip with its old package,
- * still use it. `subtitle` carries the label shown on the page and its cards.
+ * they were archived, redirected to the city-to-city page
+ * (scripts/retire-packages-and-guides.mts) and then deleted
+ * (scripts/delete-archived.mts). The suffix is kept here because the redirects,
+ * and the scripts that pair a trip with its old package, still use it. `subtitle` carries the label shown on the page and its cards.
  */
 
 export const PACKAGE_SLUG_SUFFIX = "-package";

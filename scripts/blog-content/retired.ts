@@ -4,15 +4,16 @@
  * A "<Trip>: The Complete Guide" article covered the same route, cost and
  * inclusions as the trip's own page, under the same name, and Google ranked the
  * article instead of the page that can be booked. Each one listed here is kept
- * in the files and in the database as a draft, and its URL redirects
- * permanently to the product page on the right (scripts/retire-packages-and-guides.mts).
+ * in the files only — its database row has been deleted
+ * (scripts/delete-archived.mts) — and its URL redirects permanently to the
+ * product page on the right (scripts/retire-packages-and-guides.mts).
  *
  *   - `[[post:<retired>|text]]` renders as a link to the product page
  *   - a retired guide is never published, never listed under a product's
  *     "Trekking Guides & Articles" and never offered as further reading
  *
- * To bring one back, delete its line, publish it in the admin and remove its
- * redirect.
+ * To bring one back, delete its line, run scripts/apply-blog-content.mts and
+ * remove its redirect.
  */
 export const RETIRED_GUIDES: Record<string, string> = {
   "everest-base-camp-trek-complete-guide": "everest-base-camp-trek",

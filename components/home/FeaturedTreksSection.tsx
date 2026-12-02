@@ -27,7 +27,7 @@ export function FeaturedTreksSection({
   if (treks.length === 0) return null;
 
   return (
-    <section className="bg-background py-16 [content-visibility:auto] [contain-intrinsic-size:auto_800px] sm:py-20">
+    <section className="bg-background py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center">
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{heading || "Featured Treks"}</h2>

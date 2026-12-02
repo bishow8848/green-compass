@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const subscribe = () => () => undefined;
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Starts a little inside the viewport so the movement is seen, not missed. */
 export const REVEAL_VIEWPORT = { once: true, margin: "0px 0px -40px 0px" } as const;
@@ -44,13 +43,21 @@ export function useReveal<T extends HTMLElement>() {
   const [fromServer] = useState(() => hydrating || bootWindowOpen);
   const [armed, setArmed] = useState(false);
 
-  useIsomorphicLayoutEffect(() => {
+  useEffect(() => {
     if (!fromServer) return;
     const el = ref.current;
     if (!el) return;
-    // display:none (and collapsed) elements report a zero rect, so they stay
-    // visible — an observer never fires for them and they would stay hidden.
-    if (el.getBoundingClientRect().top >= window.innerHeight) setArmed(true);
+    // Where it is, from an observer: reading its position here would lay the
+    // page out in the middle of hydration. display:none (and collapsed)
+    // elements report a zero rect, so they stay visible — an observer never
+    // fires for them and they would stay hidden.
+    const observer = new IntersectionObserver(([entry]) => {
+      observer.disconnect();
+      const viewport = entry.rootBounds?.height ?? window.innerHeight;
+      if (entry.boundingClientRect.top >= viewport) setArmed(true);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [fromServer]);
 
   return {

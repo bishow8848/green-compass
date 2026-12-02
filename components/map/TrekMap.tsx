@@ -126,8 +126,9 @@ export function TrekMap({
         )}
       </div>
 
-      {/* Controls overlay */}
-      <div className="absolute right-3 top-3 z-10 flex gap-2" data-pdf-hide="">
+      {/* Controls overlay. The live map has its own full-screen button in this
+          corner (MapContent), so this one is for the image-only map. */}
+      <div className={`absolute right-3 top-3 z-10 flex gap-2 ${imageOnly ? "" : "hidden"}`} data-pdf-hide="">
         <button
           onClick={() => {
             if (isExpanded && onClose) {

@@ -367,7 +367,7 @@ export default async function AboutPage() {
                           <Clock className="h-3.5 w-3.5" />
                           {member.experience ? `${member.experience} Year${member.experience === "1" ? "" : "s"} Experience` : "1+ Year Experience"}
                         </span>
-                        <span className="text-xs font-medium uppercase tracking-[0.08em] text-primary/70">{member.label || "Expert"}</span>
+                        <span className="text-xs font-medium uppercase tracking-[0.08em] text-primary">{member.label || "Expert"}</span>
                       </div>
                     </div>
                   </Link>

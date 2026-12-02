@@ -385,7 +385,7 @@ async function trips() {
   for (const [slug, data] of updates) writes.push(() => prisma.trek.update({ where: { slug }, data }));
 
   // Khopra Danda
-  for (const slug of ["khopra-danda-trek", "khopra-danda-trek-package"]) {
+  for (const slug of ["khopra-danda-trek"]) {
     const trek = await prisma.trek.findUnique({
       where: { slug },
       select: { id: true, overview: true, metaDescription: true, customSections: true, sectionData: true, maxAltitude: true, itinerary: true, faqs: true },
@@ -499,7 +499,6 @@ async function team() {
 
 /** Khopra's length and heights where articles quoted the old ones. */
 const POST_TEXT: [string, string, string][] = [
-  ["mardi-himal-trek-complete-guide", `Khopra Danda</a></td><td>13</td><td>4,020 m</td>`, `Khopra Danda</a></td><td>9</td><td>4,660 m</td>`],
   ["short-treks-from-pokhara", `Khopra Danda</a></td><td>9</td><td>4,020 m</td>`, `Khopra Danda</a></td><td>9</td><td>4,660 m</td>`],
   ["off-the-beaten-path-treks-in-nepal", `Khopra Danda</a>, 13 days</strong>`, `Khopra Danda</a>, 9 days</strong>`],
 ];

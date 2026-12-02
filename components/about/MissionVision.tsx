@@ -87,13 +87,13 @@ export function MissionVision({ badge, heading, missionLabel, visionLabel, missi
               <StaggerItem
                 as="span"
                 from="pop"
-                className={`text-5xl font-bold leading-none ${
+                // Decoration, drawn from the attribute: it is not text to be read.
+                data-numeral={panel.index}
+                className={`text-5xl font-bold leading-none before:content-[attr(data-numeral)] ${
                   panel.accent ? "text-primary/25" : "text-secondary/25"
                 }`}
                 aria-hidden="true"
-              >
-                {panel.index}
-              </StaggerItem>
+              />
 
               <StaggerItem
                 as="span"
