@@ -516,6 +516,9 @@ export function Header({
       >
         <Link
           href="/"
+          // On the home page, prefetching it from itself is a wasted download
+          // and parse during page load; elsewhere it prefetches as usual.
+          prefetch={pathname === "/" ? false : undefined}
           className={`flex shrink-0 items-center gap-2 focus-visible:outline-none ${showExpanded ? "lg:row-span-2 lg:py-2" : ""}`}
         >
           {logoContent}
@@ -565,7 +568,7 @@ export function Header({
           className="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 py-3"
           style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
         >
-          <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-2 focus-visible:outline-none">
+          <Link href="/" prefetch={pathname === "/" ? false : undefined} onClick={() => setIsMenuOpen(false)} className="flex items-center gap-2 focus-visible:outline-none">
             {siteLogo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
