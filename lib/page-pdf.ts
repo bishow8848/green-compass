@@ -32,12 +32,20 @@ const PAGE_LEAD = 8;
 const KEEP_TOGETHER = "data-pdf-keep";
 /** Window width (CSS px) a narrower screen's export is laid out for: a desktop's, with every breakpoint on. */
 const DESKTOP_WIDTH = 1280;
+/** How far (CSS px) a break may move to land in a gap that nothing drawn crosses (settleOnRender). */
+const SETTLE = 12;
+/** Rows per CSS px the capture is rendered at to find that gap. */
+const PROBE_SCALE = 2;
 
 interface Box {
   top: number;
   bottom: number;
   /** The extent of a block marked KEEP_TOGETHER. */
   keep?: boolean;
+  /** A line of text or a picture: what a break never cuts through while there is any other choice. */
+  atom?: boolean;
+  /** A heading together with the start of what it introduces (KEEP_WITH_HEADING). */
+  heading?: boolean;
 }
 
 interface LinkBox {
@@ -113,7 +121,6 @@ export async function downloadPagePdf(options: PdfOptions, root: HTMLElement = d
   const pageHeight = area.height / mm; // CSS px of page content per A4 page
   // Blank space after the last thing on the page would only add a blank page.
   const contentEnd = Math.min(height, Math.ceil(ink.reduce((end, box) => Math.max(end, box.bottom), 0)));
-  const starts = pageStarts(boxes, ink, contentEnd, pageHeight);
   const scale = Math.min(3, RENDER_WIDTH / width);
 
   const canvas = document.createElement("canvas");
@@ -125,6 +132,8 @@ export async function downloadPagePdf(options: PdfOptions, root: HTMLElement = d
   // Safari draws images inside an SVG only once they have been drawn before.
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   await new Promise((resolve) => setTimeout(resolve, 100));
+
+  const starts = pageStarts(boxes, ink, contentEnd, pageHeight, settleOnRender(image, width, contentEnd));
 
   const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
   starts.forEach((start, i) => {
@@ -502,7 +511,7 @@ function measure(root: HTMLElement, width: number) {
       range.selectNodeContents(node);
       for (const line of range.getClientRects()) {
         if (!line.height) continue;
-        const box = { top: line.top - origin.top, bottom: line.bottom - origin.top };
+        const box = { top: line.top - origin.top, bottom: line.bottom - origin.top, atom: true };
         boxes.push(box);
         ink.push(box);
         inline.push(line);
@@ -515,14 +524,15 @@ function measure(root: HTMLElement, width: number) {
     if (rect.width && rect.height) {
       const top = rect.top - origin.top;
       const style = getComputedStyle(node);
+      const picture = node instanceof HTMLImageElement || node instanceof SVGSVGElement || node instanceof HTMLCanvasElement || node instanceof HTMLVideoElement;
       // A card's shadow falls below it: a break right under the card would
       // carry a sliver of shadow over to the next page.
-      const box = { top, bottom: top + rect.height + shadowBelow(style) };
+      const box = { top, bottom: top + rect.height + shadowBelow(style), ...(picture && { atom: true }) };
       boxes.push(box);
       if (paints(node, style)) ink.push(box);
       // A heading stays on the same page as the start of what it introduces.
       if (/^H[1-4]$/.test(node.tagName)) {
-        boxes.push({ top, bottom: top + rect.height + KEEP_WITH_HEADING });
+        boxes.push({ top, bottom: top + rect.height + KEEP_WITH_HEADING, heading: true });
       }
 
       const x = rect.left - origin.left;
@@ -612,16 +622,30 @@ function inOneRow(element: Element) {
 
 /**
  * Where each PDF page begins. A page ends at the lowest point in its bottom
- * half that doesn't cut through anything — a line of text, an image, a card —
- * and is cut at the page edge only when no such point exists. A block kept
- * together that would run over the edge starts the next page instead, if it
- * fits on one. The next page then begins just above the first thing on it.
+ * half that doesn't cut through anything — a paragraph, an image, a card — and
+ * a block kept together that would run over the edge starts the next page
+ * instead, if it fits on one. Where the bottom half holds no such point (a run
+ * of short FAQ answers, or a long itinerary day, each one a paragraph or a
+ * heading still within reach of its text), the page ends between two lines
+ * instead, after a heading's opening lines if it can, and through a line only
+ * when one line or picture fills the whole half. The next page then begins
+ * just above the first thing on it, and each break is settled into the gap it
+ * falls in on the rendered capture (settleOnRender).
  */
-function pageStarts(boxes: Box[], ink: Box[], total: number, pageHeight: number): number[] {
+function pageStarts(
+  boxes: Box[],
+  ink: Box[],
+  total: number,
+  pageHeight: number,
+  settle: (at: number, lowest: number, highest: number) => number
+): number[] {
   // Anything taller than this is cut wherever it falls: keeping it whole
   // would leave pages half empty.
   const solid = boxes.filter((box) => box.bottom - box.top < (box.keep ? pageHeight - PAGE_LEAD : pageHeight * 0.4));
   const loose = solid.filter((box) => !box.keep);
+  const fits = (box: Box) => box.bottom - box.top < pageHeight - PAGE_LEAD;
+  const linesAndHeadings = boxes.filter((box) => (box.atom || box.heading) && fits(box));
+  const lines = linesAndHeadings.filter((box) => box.atom);
   const starts = [0];
 
   for (let top = 0; top + pageHeight < total; ) {
@@ -638,8 +662,14 @@ function pageStarts(boxes: Box[], ink: Box[], total: number, pageHeight: number)
     // Starting in the top half, a block kept together leaves no clear point
     // below its start, so the page ends there, however much room that leaves.
     const kept = solid.find((box) => box.keep && box.top > top && box.top < limit && box.bottom > limit);
-    const cut = lowestClearPoint(solid) ?? kept?.top ?? lowestClearPoint(loose) ?? limit;
-    top = startAfter(cut, ink);
+    const cut =
+      lowestClearPoint(solid) ??
+      kept?.top ??
+      lowestClearPoint(loose) ??
+      lowestClearPoint(linesAndHeadings) ??
+      lowestClearPoint(lines) ??
+      limit;
+    top = settle(startAfter(cut, ink), top + 1, limit);
     starts.push(top);
   }
   return starts;
@@ -657,6 +687,65 @@ function startAfter(cut: number, ink: Box[]): number {
     if (box.top >= cut) first = Math.min(first, box.top);
   }
   return first === Infinity ? cut : Math.max(cut, first - PAGE_LEAD);
+}
+
+/**
+ * Moves a break to the nearest point within SETTLE px that nothing drawn
+ * crosses, judged on the rendered capture itself. Breaks are chosen from
+ * positions measured on the page, and the capture, laid out again inside the
+ * SVG, can sit a pixel or two off them: enough for a break in the narrow gap
+ * between two lines to shave the bottom off one. A point is clear when the
+ * rendered rows just above and below it all match one another, which no line
+ * of text, picture or rule allows. `lowest` and `highest` bound where the
+ * break may go: the page it ends must still fit its sheet.
+ */
+function settleOnRender(image: HTMLImageElement, width: number, height: number) {
+  const span = 2 * SETTLE + 4;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width * PROBE_SCALE);
+  canvas.height = span * PROBE_SCALE;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+
+  return (at: number, lowest: number, highest: number): number => {
+    const from = Math.max(0, Math.floor(at - SETTLE - 2));
+    const to = Math.min(height, from + span);
+    const rows = Math.round((to - from) * PROBE_SCALE);
+    if (!context || rows < 4) return at;
+
+    let data: Uint8ClampedArray;
+    try {
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, from, width, to - from, 0, 0, canvas.width, rows);
+      data = context.getImageData(0, 0, canvas.width, rows).data;
+    } catch {
+      return at;
+    }
+
+    // still[r]: rendered row r matches the row above it.
+    const rowLength = canvas.width * 4;
+    const still = new Uint8Array(rows);
+    for (let r = 1; r < rows; r++) {
+      still[r] = 1;
+      for (let i = r * rowLength, j = i - rowLength, end = i + rowLength; i < end; i += 4, j += 4) {
+        if (Math.abs(data[i] - data[j]) + Math.abs(data[i + 1] - data[j + 1]) + Math.abs(data[i + 2] - data[j + 2]) > 24) {
+          still[r] = 0;
+          break;
+        }
+      }
+    }
+    const clear = (y: number) => {
+      const r = Math.round((y - from) * PROBE_SCALE);
+      return r >= 2 && r + 1 < rows && still[r - 1] === 1 && still[r] === 1 && still[r + 1] === 1;
+    };
+
+    if (clear(at)) return at;
+    for (let d = 1 / PROBE_SCALE; d <= SETTLE; d += 1 / PROBE_SCALE) {
+      if (at - d >= lowest && clear(at - d)) return at - d;
+      if (at + d <= highest && clear(at + d)) return at + d;
+    }
+    return at;
+  };
 }
 
 async function loadSvg(svg: SVGElement): Promise<HTMLImageElement> {

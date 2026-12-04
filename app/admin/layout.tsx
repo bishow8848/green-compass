@@ -11,6 +11,7 @@ export const nav = [
   { label: "Treks", href: "/admin/treks", icon: "List" },
   { label: "PDF Builder", href: "/admin/pdf-builder", icon: "FileDown" },
   { label: "Categories", href: "/admin/categories", icon: "FolderKanban" },
+  { label: "Regions", href: "/admin/regions", icon: "MapPin" },
   { label: "Blog Posts", href: "/admin/blog", icon: "FileText" },
   { label: "Authors", href: "/admin/authors", icon: "Users" },
   { label: "Reviews", href: "/admin/reviews", icon: "MessageSquare" },

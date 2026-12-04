@@ -3,6 +3,7 @@ import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import { Header } from "@/components/layout/Header";
+import { getLiveRegionPages, regionMenuLinks } from "@/lib/region-pages";
 import { Footer } from "@/components/layout/Footer";
 import { SessionProvider } from "@/components/layout/SessionProvider";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
@@ -76,7 +77,6 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${siteName}`,
     },
     description: defaultDescription,
-    keywords: settings?.defaultKeywords || undefined,
     openGraph: {
       title: defaultTitle,
       description: defaultDescription,
@@ -122,11 +122,13 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // Fetch independent data in parallel — cuts cold-start latency by ~3×
-  const [categories, settingsData, pageContent] = await Promise.all([
+  const [categories, settingsData, pageContent, regionPages] = await Promise.all([
     getNavCategories(),
     getChromeSettings(),
     // Only the footer section is used — for the Organization's contact details.
     getPageContent().catch(() => null),
+    // The menu links to every live region page (Admin → Regions).
+    getLiveRegionPages().catch(() => []),
   ]);
 
   const navigation = (() => {
@@ -195,6 +197,7 @@ export default async function RootLayout({
               siteLogo={settingsData?.logo || null}
               navigation={navigation}
               menuCategories={menuCategories}
+              menuHubs={regionMenuLinks(regionPages)}
               topBarContent={settingsData?.topBarContent ? sanitizeInlineHtml(settingsData.topBarContent) : null}
             />
             {/* ── Global Structured Data ── */}

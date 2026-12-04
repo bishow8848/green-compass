@@ -111,6 +111,17 @@ model CategoryRegion {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
+  // Region page (/<category>/<slug>), written in Admin → Regions.
+  // A page with no written content is served noindex (lib/region-pages.ts).
+  pageEnabled     Boolean @default(true)
+  heading         String? // <h1>; the region name when empty
+  intro           String? // one or two sentences under the heading
+  content         String? // rich text HTML
+  faqs            String? // JSON array of { question, answer }
+  heroImage       String? // Cloudinary public ID
+  metaTitle       String?
+  metaDescription String?
+
   category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   treks    Trek[]
 

@@ -13,6 +13,14 @@ import { sanitizeRichText } from "@/lib/sanitize";
 import { demoteH1 } from "@/lib/headings";
 import { Calendar, Clock, Mountain } from "lucide-react";
 
+/** The listing's <h1>, aimed at the search people make; the category name otherwise. */
+const CATEGORY_H1: Record<string, string> = {
+  treks: "Nepal Trekking Packages",
+  tours: "Nepal Tour Packages",
+  climbing: "Peak Climbing in Nepal",
+  activities: "Adventure Activities in Nepal",
+};
+
 // Category listing is cached for 1 day and refreshed on-demand after CMS edits (revalidatePath)
 export const revalidate = 86400;
 
@@ -384,11 +392,14 @@ export default async function CategoryListingPage({
     difficultyCounts[t.difficulty] = (difficultyCounts[t.difficulty] || 0) + 1;
   }
 
-  const regions = Object.entries(regionCounts).map(([value, count]) => ({
-    value,
-    label: value.charAt(0).toUpperCase() + value.slice(1),
-    count,
-  }));
+  // Largest region first, so the filter opens on the regions most people want.
+  const regions = Object.entries(regionCounts)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([value, count]) => ({
+      value,
+      label: value.charAt(0).toUpperCase() + value.slice(1),
+      count,
+    }));
 
   const difficulties = Object.entries(difficultyCounts).map(([value, count]) => ({
     value,
@@ -410,13 +421,16 @@ export default async function CategoryListingPage({
     { value: "2000+", label: "$2,000+" },
   ];
 
-  const ratingOptions = [
-    { value: "5", label: "5 stars" },
-    { value: "4", label: "4 stars & up" },
-    { value: "3", label: "3 stars & up" },
-    { value: "2", label: "2 stars & up" },
-    { value: "1", label: "1 star & up" },
-  ];
+  // The rating filter appears only once some trip has guest reviews to filter by.
+  const ratingOptions = treks.some((t) => t.avgRating !== null)
+    ? [
+        { value: "5", label: "5 stars" },
+        { value: "4", label: "4 stars & up" },
+        { value: "3", label: "3 stars & up" },
+        { value: "2", label: "2 stars & up" },
+        { value: "1", label: "1 star & up" },
+      ]
+    : [];
 
   const categoryDescription = seoDescription(
     category.metaDescription,
@@ -472,7 +486,7 @@ export default async function CategoryListingPage({
       <section className="border-b border-border bg-background py-14 sm:py-18">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-            {category.name}
+            {CATEGORY_H1[catSlug] || category.name}
           </h1>
           <nav aria-label="Breadcrumb" className="mb-3 mt-6 flex items-center justify-center gap-2 text-sm text-text-muted">
             <Link href="/" className="transition-colors hover:text-primary">Home</Link>

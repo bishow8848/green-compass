@@ -4,6 +4,7 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { savePageContent } from "./actions";
+import { LICENCE_FIELDS } from "@/lib/licences";
 import { Plus, Trash2, Save, Loader2, GripVertical, Bold, Italic, List, ListOrdered, Heading2 } from "lucide-react";
 import { ImageUpload, type ImageUploadHandle } from "@/components/admin/trek-sections/ImageUpload";
 import { FeaturedTrekSelector } from "@/components/admin/FeaturedTrekSelector";
@@ -235,6 +236,7 @@ export function PageManagerForm({
     card3Title: "Recognitions",
     recognitions: defaultRecognitions,
     bottomLinks: defaultBottomLinks,
+    licences: { companyRegistration: "", tourismLicence: "", ntbRegistration: "", taanMembership: "" },
   };
 
   const [footer, setFooter] = useState({ ...footerDefaults, ...(pc.footer || {}) });
@@ -371,6 +373,7 @@ export function PageManagerForm({
     fd.set("footer_address", footer.address);
     fd.set("footer_social_links", JSON.stringify(footer.socialLinks));
     fd.set("footer_copyright", footer.copyright);
+    fd.set("footer_licences", JSON.stringify(footer.licences || {}));
     fd.set("footer_trusted_badge", footer.trustedBadge);
     fd.set("footer_associated_heading", footer.associatedHeading);
     fd.set("footer_partners", JSON.stringify(footer.partners.map((p: any, i: number) => ({
@@ -1310,6 +1313,23 @@ export function PageManagerForm({
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">Copyright Text</label>
                 <input value={footer.copyright} onChange={(e) => setFooterField("copyright", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+              </div>
+              {/* Shown in the footer, on the About page and in the structured
+                  data; a field left empty is not shown (lib/licences.ts). */}
+              <div>
+                <p className="mb-2 text-xs font-medium text-slate-500">Licences &amp; registration numbers</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {LICENCE_FIELDS.map((field) => (
+                    <div key={field.key}>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">{field.label} <span className="text-slate-400">({field.issuer})</span></label>
+                      <input
+                        value={(footer.licences as Record<string, string> | undefined)?.[field.key] ?? ""}
+                        onChange={(e) => setFooterField("licences", { ...(footer.licences || {}), [field.key]: e.target.value })}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </section>

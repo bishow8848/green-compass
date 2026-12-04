@@ -72,6 +72,20 @@ interface FixDepartureTableProps {
   showSortFilter?: boolean;
   heading?: string;
   description?: string;
+  /**
+   * When set, the table opens on every departure in the next this-many months
+   * rather than on the first month that has one. A trip page uses it: on
+   * 3 December the old default listed December alone, which read as a trip
+   * with no departures after the month was out.
+   */
+  upcomingMonths?: number;
+}
+
+/** "YYYY-MM-DD", this many months after the given ISO date. */
+function monthsAfter(iso: string, months: number): string {
+  const d = new Date(`${iso}T00:00:00`);
+  d.setMonth(d.getMonth() + months);
+  return toISODate(d);
 }
 
 // ─── Constants ───────────────────────────────────────────────────────
@@ -157,7 +171,9 @@ function generateDepartures(
   year: number | null,
   month: number | null,
   todayISO: string,
-  yearRange: number[]
+  yearRange: number[],
+  /** With no year chosen: only departures before this date. */
+  untilISO?: string
 ): Departure[] {
   const departures: Departure[] = [];
   // Guard against the same trek + same date being listed twice (e.g. a custom
@@ -179,6 +195,7 @@ function generateDepartures(
     const pushDeparture = (startDate: string, source: string) => {
       // Skip today and past departures — only future dates are shown.
       if (startDate <= todayISO) return;
+      if (year == null && untilISO && startDate >= untilISO) return;
       const key = `${trek.id}::${startDate}`;
       if (seen.has(key)) return;
       seen.add(key);
@@ -751,12 +768,14 @@ export function FixDepartureTable({
   showSortFilter = true,
   heading,
   description,
+  upcomingMonths,
 }: FixDepartureTableProps) {
   const todayISO = useMemo(() => todayISOString(), []);
   const yearRange = useMemo(() => getYearRange(), []);
+  const untilISO = useMemo(() => (upcomingMonths ? monthsAfter(todayISO, upcomingMonths) : undefined), [todayISO, upcomingMonths]);
   const defaultSelection = useMemo(
-    () => computeDefaultSelection(treks, todayISO, yearRange),
-    [treks, todayISO, yearRange]
+    () => (upcomingMonths ? { year: null, month: null } : computeDefaultSelection(treks, todayISO, yearRange)),
+    [treks, todayISO, yearRange, upcomingMonths]
   );
   const [selectedYear, setSelectedYear] = useState<number | null>(defaultSelection.year);
   const [selectedMonth, setSelectedMonth] = useState<number | null>(defaultSelection.month);
@@ -774,8 +793,8 @@ export function FixDepartureTable({
   }, [selectedYear]);
 
   const departures = useMemo(
-    () => generateDepartures(treks, selectedYear, selectedMonth, todayISO, yearRange),
-    [treks, selectedYear, selectedMonth, todayISO, yearRange]
+    () => generateDepartures(treks, selectedYear, selectedMonth, todayISO, yearRange, untilISO),
+    [treks, selectedYear, selectedMonth, todayISO, yearRange, untilISO]
   );
 
   // Group by date so each date appears only once, even when multiple treks
@@ -905,7 +924,9 @@ export function FixDepartureTable({
                 ? selectedMonth != null
                   ? `Showing fixed departures in ${MONTHS.find((mo) => mo.index === selectedMonth)?.label} ${selectedYear}`
                   : `Showing all fixed departures in ${selectedYear}`
-                : "Showing all fixed departures sorted by date"}
+                : upcomingMonths
+                  ? `Showing every departure in the next ${upcomingMonths} months; choose a year for later dates`
+                  : "Showing all fixed departures sorted by date"}
             </p>
           </div>
         </Reveal>

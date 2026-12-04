@@ -2,7 +2,7 @@
 
 /**
  * The map the home page hero dives into from its 3D globe: Nepal on Mapbox
- * satellite imagery, filling the hero, with the eight trekking regions drawn
+ * satellite imagery, filling the hero, with the twelve trekking regions drawn
  * and bordered. Pick a region (or zoom into one) and only that region stays
  * coloured, with just its treks drawn, each in its own colour; hovering a
  * route names the trek, clicking it opens the trek page. Another region is a
@@ -14,9 +14,11 @@
  * flies in, so the hand-over reads as one continuous zoom.
  *
  * Every screen gets the same slim label at the top saying which region is on
- * show, with a back arrow; regions are picked straight off the map. Narrower
- * screens run the map lighter (flat, no terrain, capped pixel density, lighter
- * tiles) to stay smooth on phones and tablets.
+ * show, with a back arrow; regions are picked straight off the map, and on
+ * phones and tablets also from a row of chips under the label (all twelve
+ * names do not fit on a phone-sized Nepal). Narrower screens run the map
+ * lighter (flat, no terrain, capped pixel density, lighter tiles) to stay
+ * smooth on phones and tablets.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -57,7 +59,7 @@ type MapRouteFeature = Omit<HeroRouteFeature, "properties"> & { properties: MapR
 /**
  * What the map is showing. "nepal": the country with every region. "region":
  * zoomed in, normally with one region picked (`selected`) — zoomed in over
- * ground outside the eight, nothing is picked and no treks are drawn.
+ * ground outside the regions, nothing is picked and no treks are drawn.
  */
 interface ViewState {
   level: "nepal" | "region";
@@ -116,21 +118,6 @@ const GLASS = "border border-white/60 bg-background/95 text-foreground shadow-lg
 /** Sea colour drawn on the globe until its satellite tiles arrive, so the map can show at once. */
 const OCEAN = "#123642";
 
-/**
- * The eight regions together, with a margin. Narrow screens frame this as
- * "the country" instead of all of Nepal: the far west holds no trekking
- * region, and leaving it just off screen makes the regions about 40% bigger —
- * enough for every name to fit, and for the small eastern regions to tap.
- */
-const REGIONS_BOUNDS: [[number, number], [number, number]] = (() => {
-  const m = 0.25;
-  const west = Math.min(...TREK_REGIONS.map((r) => r.bounds[0][0]));
-  const south = Math.min(...TREK_REGIONS.map((r) => r.bounds[0][1]));
-  const east = Math.max(...TREK_REGIONS.map((r) => r.bounds[1][0]));
-  const north = Math.max(...TREK_REGIONS.map((r) => r.bounds[1][1]));
-  return [[west - m, south - m], [east + m, north + m]];
-})();
-
 function ringArea(ring: Array<[number, number]>) {
   let area = 0;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -153,46 +140,38 @@ const OUTSIDE_NEPAL = (() => {
   };
 })();
 
-/** Region names for the map. Where labels collide, the region with more treks wins. */
 /**
- * Where each name sits beside its point on phones and tablets, placed by
- * hand: there the regions are small and all eight names must show (regions
- * are picked straight off the map), so they cannot be left to automatic
- * placement, which drops names it cannot fit. These keep clear of each other
- * down to a 360px-wide screen. "right" puts the name to the left of its point
- * (its right edge at the point), "top" below it, "bottom" above it.
- */
-const PHONE_ANCHOR: Record<TrekRegionSlug, "center" | "right" | "top" | "bottom"> = {
-  dolpo: "right",
-  mustang: "center",
-  annapurna: "center",
-  manaslu: "center",
-  langtang: "center",
-  everest: "right",
-  makalu: "top",
-  kanchenjunga: "bottom",
-};
-
-/**
- * Phones and tablets only: Manaslu's name moves up to the north of its region,
- * by the Manaslu massif itself. From the middle of the district it would sit
- * on Langtang's name.
+ * Phones and tablets only: a few names move to the north of their region, so
+ * more of them fit on the small country view. From the middle of its district
+ * each would collide with a neighbour's name and be left out.
  */
 const PHONE_LABEL_AT: Partial<Record<TrekRegionSlug, [number, number]>> = {
   // Just inside the Tibet border above the massif: only the name sits here, nothing is tested against it.
   manaslu: [84.84, 28.7],
+  // Same for Makalu, clear of Everest's name below it and Langtang's to the west.
+  makalu: [87.4, 28.05],
+  // Upper Dolpo, between Far West's name and Mustang's.
+  dolpo: [83.1, 29.45],
 };
 
+/** Region names for the map. Where labels collide, the region with more treks wins. */
 function labelData(counts: Map<string, number>, lite: boolean) {
   return {
     type: "FeatureCollection" as const,
     features: TREK_REGIONS.map((r) => ({
       type: "Feature" as const,
-      properties: { slug: r.slug, short: r.short.toUpperCase(), rank: -(counts.get(r.slug) ?? 0), anchor: PHONE_ANCHOR[r.slug] },
+      properties: { slug: r.slug, short: r.short.toUpperCase(), rank: -(counts.get(r.slug) ?? 0) },
       geometry: { type: "Point" as const, coordinates: (lite && PHONE_LABEL_AT[r.slug]) || r.label },
     })),
   };
 }
+
+/**
+ * The regions west to east, for the chips phones and tablets pick from: twelve
+ * names cannot all fit on a phone-sized Nepal, so there the map shows the ones
+ * that fit and the chips hold the rest.
+ */
+const REGIONS_WEST_TO_EAST = [...TREK_REGIONS].sort((a, b) => a.label[0] - b.label[0]);
 
 /** Gives every trek its own colour within its region (in list order, so neighbours in the list differ too). */
 function colourTreks(features: HeroRouteFeature[]): MapRouteFeature[] {
@@ -356,27 +335,14 @@ function buildStyle(token: string, lite: boolean, fitZ: number): maplibregl.Styl
           "text-font": LABEL_FONT,
           "text-size": 12,
           "text-letter-spacing": lite ? 0.04 : 0.12,
-          ...(lite
-            ? {
-                // Hand-placed (PHONE_ANCHOR) and always shown: every name is needed to pick by.
-                "text-anchor": ["get", "anchor"],
-                "text-offset": [
-                  "match", ["get", "anchor"],
-                  "top", ["literal", [0, 0.9]],
-                  "bottom", ["literal", [0, -0.9]],
-                  "right", ["literal", [-0.5, 0]],
-                  ["literal", [0, 0]],
-                ],
-                "text-allow-overlap": true,
-                "text-ignore-placement": true,
-              }
-            : {
-                // Small neighbours (Everest, Makalu, Kanchenjunga) shift around their point to make room.
-                "text-variable-anchor": ["center", "bottom", "top", "left", "right"],
-                "text-radial-offset": 0.5,
-                "symbol-sort-key": ["get", "rank"],
-                "text-padding": 2,
-              }),
+          // Small neighbours (Rolwaling, Everest, Makalu, Kanchenjunga) shift around their point to make
+          // room; a name that still does not fit waits for a closer zoom (phones pick from the chips meanwhile).
+          // Never "left" (the name trailing east of its point) on phones and tablets: Nepal fills the screen
+          // edge to edge there, and Kanchenjunga's name would run off it.
+          "text-variable-anchor": lite ? ["center", "top", "bottom", "right"] : ["center", "bottom", "top", "left", "right"],
+          "text-radial-offset": 0.5,
+          "symbol-sort-key": ["get", "rank"],
+          "text-padding": 2,
         },
         paint: { "text-color": "#ffffff", "text-halo-color": "rgba(6,20,15,0.85)", "text-halo-width": 1.6 },
       },
@@ -396,14 +362,15 @@ function belowFold(el: HTMLElement): number {
 
 /**
  * Room kept clear when framing Nepal or a region: the label and close button
- * along the top, the hero's zoom buttons (wide screens only), and the fold.
+ * along the top (with the region chips under them on narrow screens), the
+ * hero's zoom buttons (wide screens only), and the fold.
  */
 function viewPadding(el: HTMLElement): { top: number; bottom: number; left: number; right: number } {
   const fold = belowFold(el);
   // Narrow screens hide the hero's zoom buttons while the map is up (pinch does it), so no room is kept for them.
   return el.clientWidth >= WIDE_PX
     ? { top: 96, bottom: 40 + fold, left: 48, right: 128 }
-    : { top: 84, bottom: 28 + fold, left: 28, right: 28 };
+    : { top: 124, bottom: 28 + fold, left: 28, right: 28 };
 }
 
 // Web Mercator, as fractions of the world (0–1), for framing without asking the map.
@@ -466,6 +433,7 @@ export default function HeroNepalMap({ entry, standby, apiRef, onReady, onFail, 
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
   // Callbacks read through a ref, so a new identity never rebuilds the map.
   const calls = useRef({ onReady, onFail, onExit, onLevelChange, push: router.push });
   useEffect(() => {
@@ -514,7 +482,7 @@ export default function HeroNepalMap({ entry, standby, apiRef, onReady, onFail, 
     const lite = window.matchMedia(`(max-width: ${WIDE_PX - 1}px), (pointer: coarse)`).matches;
     // Where Nepal fits on this screen, worked out before the map exists so its
     // projection can be set once, in the style, and never again.
-    const nepalCamera = () => fitCamera(el, el.clientWidth < WIDE_PX ? REGIONS_BOUNDS : NEPAL_BOUNDS, viewPadding(el));
+    const nepalCamera = () => fitCamera(el, NEPAL_BOUNDS, viewPadding(el));
     const initialFitZ = nepalCamera().zoom;
 
     // Born already in the 3D globe's place, so the first tiles it asks for are the ones it opens on.
@@ -1011,6 +979,14 @@ export default function HeroNepalMap({ entry, standby, apiRef, onReady, onFail, 
     return () => window.removeEventListener("keydown", onKey);
   }, [chooser]);
 
+  // Keeps the picked region's chip in view (phones and tablets), scrolling the row only, never the page.
+  useEffect(() => {
+    const row = chipsRef.current;
+    const chip = view.selected ? row?.querySelector<HTMLElement>(`[data-region="${view.selected}"]`) : null;
+    if (!row || !chip) return;
+    row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: "smooth" });
+  }, [view.selected]);
+
   const counts = useMemo(() => regionCounts(routes), [routes]);
   const shownCount = view.selected ? (counts.get(view.selected) ?? 0) : 0;
 
@@ -1166,6 +1142,37 @@ export default function HeroNepalMap({ entry, standby, apiRef, onReady, onFail, 
           <X className="h-4 w-4" />
           <span className="hidden sm:inline">Close map</span>
         </button>
+      </div>
+
+      {/* Phones and tablets: every region a tap away, west to east. Not all twelve names fit on the map there. */}
+      <div
+        ref={chipsRef}
+        role="group"
+        aria-label="Trekking regions"
+        className={cn(
+          "absolute inset-x-0 top-[68px] z-10 flex gap-1.5 overflow-x-auto overscroll-x-contain px-3 pb-1 [scrollbar-width:none] sm:top-[72px] sm:px-4 lg:hidden [&::-webkit-scrollbar]:hidden",
+          chrome
+        )}
+      >
+        {REGIONS_WEST_TO_EAST.map((r) => {
+          const on = view.selected === r.slug;
+          return (
+            <button
+              key={r.slug}
+              type="button"
+              data-region={r.slug}
+              aria-pressed={on}
+              onClick={() => actions.current?.selectRegion(r.slug)}
+              className={cn(
+                "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors",
+                on ? "border border-transparent bg-[#06140f]/95 text-white shadow-lg" : GLASS
+              )}
+            >
+              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: r.color }} aria-hidden="true" />
+              {r.short}
+            </button>
+          );
+        })}
       </div>
 
     </div>

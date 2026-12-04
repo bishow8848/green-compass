@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { invalidateCachePattern, cacheKeys, nextCacheTag } from "@/lib/redis";
+import { invalidateCache, invalidateCachePattern, cacheKeys, nextCacheTag } from "@/lib/redis";
 import { stampChangedSections } from "@/lib/page-content-dates";
 
 export async function savePageContent(formData: FormData) {
@@ -299,6 +299,8 @@ export async function savePageContent(formData: FormData) {
       card3Title: formData.get("footer_card3_title") as string || "Recognitions",
       recognitions: JSON.parse(formData.get("footer_recognitions") as string || "[]"),
       bottomLinks: JSON.parse(formData.get("footer_bottom_links") as string || "[]"),
+      // Registration and licence numbers (lib/licences.ts).
+      licences: JSON.parse(formData.get("footer_licences") as string || "{}"),
     };
   }
 
@@ -344,10 +346,14 @@ export async function savePageContent(formData: FormData) {
   await invalidateCachePattern(cacheKeys.pattern.site);
   await invalidateCachePattern(cacheKeys.pattern.blog);
   await invalidateCachePattern(cacheKeys.pattern.team);
+  // The footer (badges, links, contact cards) reads pageContent through a
+  // cache of its own, which would otherwise keep showing the old footer.
+  await invalidateCache(cacheKeys.footerSettings);
   // Redis and Next's Data Cache are separate layers. Expire the shared
   // page-content entry immediately so the redirected request blocks on the
   // freshly saved database value instead of receiving an older cached value.
   updateTag(nextCacheTag(cacheKeys.pageContent));
+  updateTag(nextCacheTag(cacheKeys.footerSettings));
   if (hasHomeFields) updateTag(nextCacheTag(cacheKeys.homeSettings));
   revalidatePath("/about");
   revalidatePath("/contact");

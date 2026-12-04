@@ -6,12 +6,6 @@ import { auth } from "@/lib/auth";
 import { invalidateCache, cacheKeys, nextCacheTag } from "@/lib/redis";
 import { deleteFile } from "@/lib/cloudinary";
 
-interface RegionInput {
-  id?: string;
-  name: string;
-  categoryId: string;
-}
-
 export async function updateNavigationSettings(formData: FormData) {
   const session = await auth();
   if (!session || (session.user as any).role !== "admin") throw new Error("Unauthorized");
@@ -109,48 +103,4 @@ async function saveRegionOrder(raw: FormDataEntryValue | null): Promise<boolean>
 
   await prisma.$transaction(updates);
   return true;
-}
-
-export async function saveCategoryRegions(regions: RegionInput[]) {
-  const session = await auth();
-  if (!session || (session.user as any).role !== "admin") throw new Error("Unauthorized");
-
-  // Get existing region IDs for the affected categories
-  const categoryIds = [...new Set(regions.map((r) => r.categoryId))];
-
-  // Delete regions that are no longer in the list
-  const incomingIds = regions.filter((r) => r.id).map((r) => r.id!);
-  await prisma.categoryRegion.deleteMany({
-    where: {
-      categoryId: { in: categoryIds },
-      id: { notIn: incomingIds },
-    },
-  });
-
-  // Upsert regions
-  for (let i = 0; i < regions.length; i++) {
-    const r = regions[i];
-    if (r.id) {
-      await prisma.categoryRegion.update({
-        where: { id: r.id },
-        data: { name: r.name, slug: r.name.toLowerCase().replace(/\s+/g, "-"), sortOrder: i },
-      });
-    } else {
-      await prisma.categoryRegion.create({
-        data: {
-          name: r.name,
-          slug: r.name.toLowerCase().replace(/\s+/g, "-"),
-          categoryId: r.categoryId,
-          sortOrder: i,
-        },
-      });
-    }
-  }
-
-  // Only the regions cache is stale — invalidate that single key instead of the
-  // full layout:* pattern (which would wipe site-settings unnecessarily).
-  await invalidateCache(cacheKeys.allRegions);
-  updateTag(nextCacheTag(cacheKeys.allRegions));
-  revalidatePath("/admin/navigation");
-  revalidatePath("/");
 }

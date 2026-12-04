@@ -54,9 +54,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: socialTitle },
     description: seoDescriptionText,
-    keywords:
-      homeSeo.keywords ||
-      "Mardi Himal Trek, Annapurna region trek, trekking company in Nepal, Pokhara trekking company, guided trekking in Nepal",
     alternates: { canonical: SITE_URL },
     openGraph: {
       title: socialTitle,

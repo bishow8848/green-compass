@@ -57,6 +57,7 @@ export function Header({
   siteLogo,
   navigation,
   menuCategories,
+  menuHubs,
   topBarContent,
 }: {
   categories?: CategoryNav[];
@@ -64,6 +65,12 @@ export function Header({
   navigation?: { label: string; href: string }[];
   /** Slugs of the categories whose nav item opens a dropdown. */
   menuCategories?: string[];
+  /**
+   * Region hub pages by category slug (lib/region-pages.ts). Rendered on
+   * the server in the mobile menu, so every page links to them before the
+   * dropdown's trip list has loaded.
+   */
+  menuHubs?: Record<string, { label: string; href: string }[]>;
   topBarContent?: string | null;
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -406,6 +413,7 @@ export function Header({
       label={megaItem.label}
       href={megaItem.href}
       groups={megaGroups}
+      hubs={menuHubs?.[slugOf(megaItem.href)]}
       activeRegion={megaRegions[megaItem.href] ?? null}
       onRegionChange={(region) =>
         setMegaRegions((prev) => ({ ...prev, [megaItem.href]: region }))
@@ -662,10 +670,35 @@ export function Header({
                     <Collapse open={isOpen}>
                       <div>
                         <div className="ml-4 mt-1 space-y-0.5 border-l border-slate-100 py-1 pl-3">
+                          {/* Until the trip list loads, real links rather than a
+                              "Loading…" placeholder: the region hubs and the
+                              whole category. They are in the server HTML, so
+                              search engines find them on every page. */}
                           {!menu && (
-                            <p className="px-3 py-2.5 text-[14px] text-slate-500" role="status">
-                              {menuFailed ? "The list could not be loaded. Tap the section name to see every trip." : "Loading…"}
-                            </p>
+                            <>
+                              {(menuHubs?.[slugOf(item.href)] ?? []).map((hub) => (
+                                <Link
+                                  key={hub.href}
+                                  href={hub.href}
+                                  onClick={() => setIsMenuOpen(false)}
+                                  className="block rounded-lg px-3 py-2.5 text-[14px] font-semibold text-slate-700 transition-colors hover:bg-surface-alt hover:text-primary"
+                                >
+                                  {hub.label}
+                                </Link>
+                              ))}
+                              <Link
+                                href={item.href}
+                                onClick={() => setIsMenuOpen(false)}
+                                className="block rounded-lg px-3 py-2.5 text-[14px] font-semibold text-primary transition-colors hover:bg-surface-alt"
+                              >
+                                All {item.label.toLowerCase()}
+                              </Link>
+                              {menuFailed && (
+                                <p className="px-3 py-2.5 text-[13px] text-slate-500" role="status">
+                                  The trip list could not be loaded.
+                                </p>
+                              )}
+                            </>
                           )}
                           {groupedTreks.map((group) => {
                             const regionKey = `${item.href}:${group.region}`;

@@ -9,7 +9,9 @@ import { Calendar, Clock, ArrowLeft, ArrowRight, Mountain } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
 import { SearchBar } from "@/components/search/SearchBar";
-import { demoteH1, injectHeadingIds } from "@/lib/headings";
+import { demoteH1, injectHeadingIds, parseHeadings } from "@/lib/headings";
+import { linkAuthorities } from "@/lib/authority-links";
+import { articleModified } from "@/lib/article-dates";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { extractFaqsFromHtml } from "@/lib/faq-block";
 import { getBlogRelations } from "@/lib/blog-related";
@@ -144,7 +146,6 @@ export async function generateMetadata({
   return {
     title: { absolute: title },
     description,
-    keywords: post.keywords || undefined,
     alternates: { canonical: `${SITE_URL}/blog/${slug}` },
     openGraph: {
       title,
@@ -154,7 +155,7 @@ export async function generateMetadata({
       locale: OG_LOCALE,
       type: "article",
       publishedTime: post.publishedDate ? new Date(post.publishedDate).toISOString() : undefined,
-      modifiedTime: post.updatedAt ? new Date(post.updatedAt).toISOString() : undefined,
+      modifiedTime: articleModified(post.publishedDate, post.updatedAt),
       authors: [post.author || "Green Compass Treks"],
       images: ogImages(socialImageUrl, post.title),
     },
@@ -235,6 +236,11 @@ export default async function BlogPostPage({
   }
 
   const readTime = readTimeMinutes(post.content);
+  // The article's own h2 sections, with the ids injectHeadingIds gives them.
+  const toc = parseHeadings(demoteH1(body)).filter((h) => h.level === 2);
+  const authorPhoto = post.authorRef?.avatar
+    ? `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,g_face,w_80,h_80,q_auto,f_auto/${post.authorRef.avatar}`
+    : null;
   const tags = parseTags(post.tags);
 
   const faqs: { question: string; answer: string }[] = (() => {
@@ -330,7 +336,7 @@ export default async function BlogPostPage({
               ...(authorProfiles.length > 0 ? { sameAs: authorProfiles } : {}),
             },
             datePublished: post.publishedDate,
-            dateModified: post.updatedAt || post.publishedDate,
+            dateModified: articleModified(post.publishedDate, post.updatedAt),
             image: articleImages,
             url: `${SITE_URL}/blog/${slug}`,
             inLanguage: "en",
@@ -437,9 +443,13 @@ export default async function BlogPostPage({
                 href={`/author/${post.authorSlug}`}
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-white/90"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white/80 backdrop-blur-sm">
-                  {post.author?.charAt(0)?.toUpperCase() || "?"}
-                </span>
+                {authorPhoto ? (
+                  <img src={authorPhoto} alt="" width={28} height={28} decoding="async" className="h-7 w-7 rounded-full object-cover" />
+                ) : (
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white/80 backdrop-blur-sm">
+                    {post.author?.charAt(0)?.toUpperCase() || "?"}
+                  </span>
+                )}
                 {post.author}
               </Link>
             ) : (
@@ -473,7 +483,27 @@ export default async function BlogPostPage({
           <div className="flex min-w-0 flex-col space-y-0 lg:col-span-2">
             {/* Content */}
             <Reveal as="article" className="blog-content">
-              <RichTextContent html={sanitizeRichText(injectHeadingIds(demoteH1(body)))} />
+              {/* Jump links to the article's sections, in the server HTML (the
+                  sidebar's contents are built in the browser, so search
+                  engines never saw them). Only on articles long enough to
+                  need one. */}
+              {toc.length >= 4 && (
+                <nav aria-labelledby="article-toc-heading" className="mb-8 rounded-2xl border border-border bg-surface-alt p-5 sm:p-6">
+                  <p id="article-toc-heading" className="mb-3 text-sm font-bold uppercase tracking-wider text-secondary">
+                    In this article
+                  </p>
+                  <ol className="list-decimal space-y-1.5 pl-5 text-sm marker:text-text-muted">
+                    {toc.map((h) => (
+                      <li key={h.id}>
+                        <a href={`#${h.id}`} className="text-foreground transition-colors hover:text-primary">
+                          {h.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
+              <RichTextContent html={sanitizeRichText(injectHeadingIds(demoteH1(linkAuthorities(body))))} />
             </Reveal>
 
             {/* FAQs (like the trek detail page). This and the sections below
@@ -549,9 +579,13 @@ export default async function BlogPostPage({
                 <div className="flex items-center gap-3">
                   {post.authorSlug ? (
                     <Link href={`/author/${post.authorSlug}`} className="flex items-center gap-3 group">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                        {post.author?.charAt(0)?.toUpperCase() || "?"}
-                      </span>
+                      {authorPhoto ? (
+                        <img src={authorPhoto} alt={post.author} width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 rounded-full object-cover" />
+                      ) : (
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                          {post.author?.charAt(0)?.toUpperCase() || "?"}
+                        </span>
+                      )}
                       <div>
                         <p className="text-sm font-semibold text-foreground transition-colors group-hover:text-primary">{post.author}</p>
                         {post.authorRef?.role && <p className="text-xs text-text-muted">{post.authorRef.role}</p>}

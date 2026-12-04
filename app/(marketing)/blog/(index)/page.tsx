@@ -42,7 +42,6 @@ export async function generateMetadata({
   return {
     title: { absolute: socialTitle },
     description,
-    keywords: seo?.keywords || undefined,
     alternates: { canonical },
     openGraph: {
       title: socialTitle,

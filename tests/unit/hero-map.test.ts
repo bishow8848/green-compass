@@ -117,13 +117,26 @@ describe("trek regions", () => {
     expect(regionAt(87.0947, 27.8436)).toBe("makalu"); // Makalu Base Camp
     expect(regionAt(87.9333, 27.6667)).toBe("kanchenjunga"); // Ghunsa
     expect(regionAt(82.94, 29.2)).toBe("dolpo"); // Phoksundo Lake
+    expect(regionAt(86.4269, 27.8806)).toBe("rolwaling"); // Na
+    expect(regionAt(86.477, 27.855)).toBe("rolwaling"); // Tsho Rolpa
+    expect(regionAt(83.453, 28.74)).toBe("dhaulagiri"); // Dhaulagiri Base Camp
+    expect(regionAt(83.067, 28.49)).toBe("dhaulagiri"); // Dhorpatan
+    expect(regionAt(82.089, 29.523)).toBe("far-west"); // Rara Lake
+    expect(regionAt(81.82, 29.97)).toBe("far-west"); // Simikot
+    expect(regionAt(87.928, 26.91)).toBe("eastern"); // Ilam
     expect(regionAt(85.324, 27.717)).toBeNull(); // Kathmandu
+    expect(regionAt(80.583, 28.7)).toBeNull(); // Dhangadhi, in the plains
   });
 
   it("reads the CMS's region names", () => {
     expect(regionSlugForName("Annapurna Region")).toBe("annapurna");
     expect(regionSlugForName("Kangchenjunga Region")).toBe("kanchenjunga");
+    expect(regionSlugForName("Rolwaling Region")).toBe("rolwaling");
+    expect(regionSlugForName("Dhaulagiri Region")).toBe("dhaulagiri");
+    expect(regionSlugForName("Far West Nepal")).toBe("far-west");
+    expect(regionSlugForName("Eastern Nepal")).toBe("eastern");
     expect(regionSlugForName("Remote Region")).toBeNull();
+    expect(regionSlugForName("Nepal")).toBeNull();
     expect(regionSlugForName(null)).toBeNull();
   });
 });

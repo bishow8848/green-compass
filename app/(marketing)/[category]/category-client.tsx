@@ -228,7 +228,7 @@ function FilterControls({
         </FilterSection>
       </div>
 
-      <div className="py-4">
+      {ratingOptions.length > 0 && <div className="py-4">
         <FilterSection title="Review Rating" filterKey="rating" isActive={!!selected.rating}>
           {ratingOptions.map((r) => (
             <m.button
@@ -247,7 +247,7 @@ function FilterControls({
             </m.button>
           ))}
         </FilterSection>
-      </div>
+      </div>}
 
       {!hideActions && <FilterActions onApply={onApply} onClear={onClear} />}
     </div>

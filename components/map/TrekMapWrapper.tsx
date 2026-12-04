@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
+import { flushSync } from "react-dom";
 import { onRouteMapWanted } from "@/lib/route-map-demand";
+import type { PdfCaptureEvent } from "@/lib/page-pdf";
 import { MapPlaceholder } from "./MapPlaceholder";
 
 interface Props {
@@ -29,6 +31,8 @@ type MapProps = Omit<Props, "routeDataUrl" | "placeholderImage" | "placeholderCo
 const READY_TIMEOUT_MS = 12000;
 /** How far below the screen the map starts loading: a screen or so, so it is ready on arrival. */
 const NEAR = "1000px 0px";
+/** How long a PDF export waits for a map that had not drawn yet before printing the still instead. */
+const CAPTURE_WAIT_MS = 20000;
 
 /**
  * The interactive route map. Mapbox GL is heavy and browser-only, so it is
@@ -37,13 +41,29 @@ const NEAR = "1000px 0px";
  * still of the route in its place (MapPlaceholder), and the still stays on
  * top until the live map has drawn its first frame, so a reader never looks
  * at an empty box.
+ *
+ * "Share as PDF" (lib/page-pdf.ts) prints the live map from a still it takes
+ * of itself (MapContent), which only a map already drawn can do. When the
+ * export starts before then (the admin clicked before the map had loaded, or
+ * it never scrolled near), this loads the map, waits for it to draw and asks
+ * it for that still; if it cannot draw, the PDF gets the server's still of
+ * the route rather than an empty panel.
  */
 export function TrekMapWrapper({ routeDataUrl, placeholderImage, placeholderCompactImage, ...mapProps }: Props) {
   const [TrekMap, setTrekMap] = useState<ComponentType<MapProps> | null>(null);
   const [route, setRoute] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [stillGone, setStillGone] = useState(false);
-  const markReady = useCallback(() => setReady(true), []);
+  // Shows the still in a PDF export (it is otherwise left out of one) when the live map could not draw.
+  const [printStill, setPrintStill] = useState(false);
+  // Read by the PDF export, outside React's render.
+  const readyRef = useRef(false);
+  const readyWaiters = useRef<Array<() => void>>([]);
+  const markReady = useCallback(() => {
+    readyRef.current = true;
+    readyWaiters.current.splice(0).forEach((wake) => wake());
+    setReady(true);
+  }, []);
   const stillRef = useRef<HTMLDivElement | null>(null);
   const [wanted, setWanted] = useState(false);
 
@@ -78,6 +98,48 @@ export function TrekMapWrapper({ routeDataUrl, placeholderImage, placeholderComp
   }, [wanted, routeDataUrl]);
 
   useEffect(() => {
+    /** Resolves true once the map has drawn (or given up), false if that takes longer than the export waits. */
+    const drawn = () =>
+      new Promise<boolean>((resolve) => {
+        if (readyRef.current) return resolve(true);
+        const timer = window.setTimeout(() => resolve(false), CAPTURE_WAIT_MS);
+        readyWaiters.current.push(() => {
+          window.clearTimeout(timer);
+          resolve(true);
+        });
+      });
+    const liveMap = () => stillRef.current?.querySelector(".maplibregl-map");
+
+    async function standIn(): Promise<() => void> {
+      setWanted(true);
+      if ((await drawn()) && liveMap()) {
+        // Mounted and drawn now, so it can take its still: ask it as the export would have.
+        const pending: Array<Promise<() => void>> = [];
+        const detail: PdfCaptureEvent["detail"] = { waitUntil: (still) => pending.push(still) };
+        window.dispatchEvent(new CustomEvent("pdf-capture", { detail }));
+        // Nothing answers when the map failed to start (no WebGL, say): it has no still to give.
+        if (pending.length > 0) {
+          try {
+            const restores = await Promise.all(pending);
+            return () => restores.forEach((restore) => restore());
+          } catch (error) {
+            console.warn("PDF export: the map took no still of itself:", error);
+          }
+        }
+      }
+      flushSync(() => setPrintStill(true));
+      return () => setPrintStill(false);
+    }
+
+    function onCapture(event: PdfCaptureEvent) {
+      // A map already on the page stands in for itself (MapContent).
+      if (!liveMap()) event.detail.waitUntil(standIn());
+    }
+    window.addEventListener("pdf-capture", onCapture);
+    return () => window.removeEventListener("pdf-capture", onCapture);
+  }, []);
+
+  useEffect(() => {
     if (!TrekMap || ready) return;
     const timer = window.setTimeout(markReady, READY_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
@@ -90,16 +152,17 @@ export function TrekMapWrapper({ routeDataUrl, placeholderImage, placeholderComp
       alt={mapProps.title}
     />
   );
+  // The same element in both states, so the observer above and the PDF export keep finding the map.
   if (!TrekMap) return <div ref={stillRef}>{still}</div>;
 
   return (
-    <div className="relative">
+    <div ref={stillRef} className="relative">
       <TrekMap {...mapProps} geoJsonData={route} onReady={markReady} />
-      {!stillGone && (
+      {(!stillGone || printStill) && (
         <div
           aria-hidden="true"
-          data-pdf-hide=""
-          className={`pointer-events-none absolute inset-0 z-[5] transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
+          data-pdf-hide={printStill ? undefined : ""}
+          className={`pointer-events-none absolute inset-0 z-[5] transition-opacity duration-500 ${ready && !printStill ? "opacity-0" : "opacity-100"}`}
           onTransitionEnd={() => ready && setStillGone(true)}
         >
           {still}

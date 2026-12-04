@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL, seoImageUrl } from "@/lib/seo";
+import { getLiveRegionPages } from "@/lib/region-pages";
+import { articleModified } from "@/lib/article-dates";
 
 const baseUrl = SITE_URL;
 
@@ -12,7 +14,7 @@ const baseUrl = SITE_URL;
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [categories, treks, blogPosts, homeSettings, pageSettings, pages, teamMembers, authors] = await Promise.all([
+  const [categories, treks, blogPosts, homeSettings, pageSettings, pages, teamMembers, authors, regionPages] = await Promise.all([
     prisma.category.findMany({
       where: { status: "published" },
       select: { slug: true, heroImage: true, updatedAt: true },
@@ -28,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
     prisma.blogPost.findMany({
       where: { status: "published" },
-      select: { slug: true, heroImage: true, ogImage: true, updatedAt: true },
+      select: { slug: true, heroImage: true, ogImage: true, publishedDate: true, updatedAt: true },
     }),
     prisma.homePageSettings.findUnique({
       where: { id: "home-settings" },
@@ -53,6 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       where: { blogPosts: { some: { status: "published" } } },
       select: { slug: true, avatar: true, updatedAt: true },
     }),
+    getLiveRegionPages(),
   ]);
 
   const pageContent = (() => {
@@ -74,7 +77,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const times = dates.filter((date): date is Date => !!date).map((date) => date.getTime());
     return times.length > 0 ? new Date(Math.max(...times)) : undefined;
   };
-  const blogDate = latest([sectionDate("blog"), ...blogPosts.map((post) => post.updatedAt)]);
+  // An article's date moves only with a real edit (lib/article-dates.ts).
+  const postDate = (post: { publishedDate: Date; updatedAt: Date }) => {
+    const iso = articleModified(post.publishedDate, post.updatedAt);
+    return iso ? new Date(iso) : undefined;
+  };
+  const blogDate = latest([sectionDate("blog"), ...blogPosts.map(postDate)]);
 
   // Static pages
   const staticRoutes = [
@@ -101,7 +109,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: sectionDate("contact"),
+      // The page prints the footer's contact details too, so either one
+      // changing changes the page.
+      lastModified: latest([sectionDate("contact"), sectionDate("footer")]),
       changeFrequency: "monthly" as const,
       priority: 0.5,
       images: [seoImageUrl(pageContent?.contact?.hero?.backgroundImage)].filter(Boolean) as string[],
@@ -129,10 +139,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     images: [seoImageUrl(trek.heroImage)].filter(Boolean) as string[],
   }));
 
+  // Region pages (/treks/everest-region, /activities/rafting-in-nepal …):
+  // only those with a written guide, the rest are served noindex
+  // (lib/region-pages.ts). Dated by the newest change to the region or a trip.
+  const hubRoutes = regionPages
+    .filter((page) => page.indexable)
+    .map((page) => ({
+      url: `${baseUrl}/${page.categorySlug}/${page.slug}`,
+      lastModified: new Date(page.updatedAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+      images: [seoImageUrl(page.heroImage)].filter(Boolean) as string[],
+    }));
+
   // Blog routes
   const blogRoutes = blogPosts.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: post.updatedAt,
+    lastModified: postDate(post),
     changeFrequency: "monthly" as const,
     priority: 0.6,
     images: [seoImageUrl(post.ogImage || post.heroImage)].filter(Boolean) as string[],
@@ -176,6 +199,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticRoutes,
     ...categoryRoutes,
+    ...hubRoutes,
     ...trekRoutes,
     ...blogRoutes,
     ...pageRoutes,

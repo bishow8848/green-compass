@@ -119,7 +119,7 @@ export function waypointLines(raw: string | null | undefined): Position[][] {
     .filter((c) => c.length >= 2);
 }
 
-/** The CMS's region when it names one of the eight, else wherever most of the route runs. */
+/** The CMS's region when it names one of the twelve, else wherever most of the route runs. */
 function regionOf(name: string | null, lines: Position[][]): TrekRegionSlug | null {
   const named = regionSlugForName(name);
   if (named) return named;

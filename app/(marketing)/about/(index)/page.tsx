@@ -17,6 +17,7 @@ import { ProcessSteps } from "@/components/about/ProcessSteps";
 import { FounderMessage } from "@/components/about/FounderMessage";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
+import { publishedLicences } from "@/lib/licences";
 import { SITE_URL, OG_LOCALE, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 
 const ReviewCarousel = dynamic(
@@ -75,7 +76,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: brandedTitle(title),
     description,
-    keywords: seo?.keywords || undefined,
     alternates: { canonical: `${SITE_URL}/about` },
     openGraph: {
       title: brandedTitle(title).absolute,
@@ -174,6 +174,8 @@ export default async function AboutPage() {
   const homeAboutStats = homeAboutData.stats || null;
   const homeAboutPrimaryCta = homeAboutData.primaryCta || null;
   const homeAboutSecondaryCta = homeAboutData.secondaryCta || null;
+
+  const licences = publishedLicences(pc?.footer?.licences);
 
   // Reviews heading/description
   const reviewsHeading = hs?.reviewsHeading;
@@ -387,6 +389,26 @@ export default async function AboutPage() {
         founderImage={founder.founderImage}
         badge={founder.badge}
       />
+
+      {/* ── Licences and registration, once entered in the admin ── */}
+      {licences.length > 0 && (
+        <section className="py-12 sm:py-16" aria-labelledby="licences-heading">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <h2 id="licences-heading" className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Licences and registration
+            </h2>
+            <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {licences.map((licence) => (
+                <div key={licence.key} className="rounded-2xl border border-border bg-surface p-5">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-text-muted">{licence.label}</dt>
+                  <dd className="mt-1 text-lg font-bold text-foreground">{licence.value}</dd>
+                  <dd className="mt-1 text-xs text-text-muted">{licence.issuer}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      )}
 
       {/* ── Reviews Carousel (reuses Home page data) ── */}
       <ReviewCarousel

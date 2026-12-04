@@ -100,7 +100,7 @@ export function PdfEditor({ draft, edit, coverChoices, similarTreks }: Props) {
         )}
       </Panel>
 
-      <Panel title="Sections" hint="Click a section to edit it. The eye shows or leaves it out of the PDF; the arrows move it.">
+      <Panel title="Sections" hint="Click a section to edit it. The eye shows or leaves it out of the PDF; the arrows move it; the bin deletes it.">
         <div className="space-y-2">
           {draft.sections.map((section, index) => (
             <SectionRow
@@ -113,7 +113,9 @@ export function PdfEditor({ draft, edit, coverChoices, similarTreks }: Props) {
               canMoveUp={index > 0}
               canMoveDown={index < draft.sections.length - 1}
               onRemove={
-                section.kind === "custom"
+                // The trip's own sections only hide (the eye), except the map, which can go
+                // too; Reset brings a deleted map back.
+                section.kind === "custom" || section.kind === "map"
                   ? () => edit((d) => ({ ...d, sections: d.sections.filter((s) => s.id !== section.id) }))
                   : undefined
               }

@@ -225,8 +225,9 @@ export const cacheKeys = {
   treksListAll: "treks:list-all",
   /** One trek's route line, fetched by its map after the page has loaded. */
   trekRoute: (slug: string) => `trek:route:${slug}`,
-  /** Every trek's route at overview detail, for the home page hero map. */
-  heroMapRoutes: "treks:hero-map:v2",
+  /** Every trek's route at overview detail, for the home page hero map.
+   *  v3: twelve regions (Rolwaling, Dhaulagiri, Far West, Eastern added). */
+  heroMapRoutes: "treks:hero-map:v3",
 
   // Blog
   blogPosts: "blog:list",

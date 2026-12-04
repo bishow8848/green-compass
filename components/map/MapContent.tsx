@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -107,7 +107,23 @@ export default function MapContent({
   itinerary,
   onReady,
 }: MapContentProps) {
-  const mapContainer = useRef<HTMLDivElement>(null);
+  // The element maplibre draws into. Created once and never rendered by
+  // React: full screen moves the map into a portal on <body>, and a container
+  // React rendered in each place would be a new, empty element every time it
+  // switched, leaving the map behind in the detached one (a black panel both
+  // in full screen and after leaving it). This one element is carried to
+  // whichever slot is showing instead, with its map and WebGL canvas intact.
+  const [mapContainer] = useState(() => {
+    const el = document.createElement("div");
+    el.className = "h-full w-full bg-black";
+    return el;
+  });
+  const mountMap = useCallback(
+    (slot: HTMLDivElement | null) => {
+      if (slot && mapContainer.parentElement !== slot) slot.appendChild(mapContainer);
+    },
+    [mapContainer]
+  );
   // Read through a ref so a new callback identity never rebuilds the map.
   const onReadyRef = useRef(onReady);
   useEffect(() => {
@@ -123,7 +139,7 @@ export default function MapContent({
   const mounted = useSyncExternalStore(subscribeToClient, () => true, () => false);
 
   useEffect(() => {
-    if (!mapContainer.current || map.current) return;
+    if (map.current) return;
 
     if (!token) return;
 
@@ -274,7 +290,7 @@ export default function MapContent({
       };
 
       const newMap = new maplibregl.Map({
-        container: mapContainer.current,
+        container: mapContainer,
         style,
         center: [83.9, 28.5],
         zoom: 8,
@@ -490,7 +506,7 @@ export default function MapContent({
       map.current?.remove();
       map.current = null;
     };
-  }, [geoJsonUrl, waypoints, itinerary]);
+  }, [geoJsonUrl, waypoints, itinerary, mapContainer]);
 
   // A map that cannot start shows its message; nothing should cover it.
   useEffect(() => {
@@ -570,7 +586,7 @@ export default function MapContent({
     );
   }
 
-  const mapBody = <div ref={mapContainer} className="h-full w-full bg-black" />;
+  const mapBody = <div ref={mountMap} className="h-full w-full" />;
 
   if (isFullscreen && mounted) {
     return createPortal(

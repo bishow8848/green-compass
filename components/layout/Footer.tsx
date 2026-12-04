@@ -12,6 +12,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
+import { publishedLicences } from "@/lib/licences";
 
 const CLOUDINARY_BASE = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/`;
 
@@ -133,6 +134,7 @@ export async function Footer() {
   const card3Title: string = footer.card3Title || "Recognitions";
   const recognitions: BadgeItem[] = footer.recognitions || [];
   const bottomLinks: { label: string; href: string }[] = footer.bottomLinks || [];
+  const licences = publishedLicences(footer.licences);
 
   return (
     <footer
@@ -630,7 +632,22 @@ export async function Footer() {
             className="mt-8 flex flex-col items-center gap-4 border-t pt-5 text-center text-xs sm:flex-row sm:justify-between sm:text-left"
             style={{ borderColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.65)" }}
           >
-            <span>{copyright}</span>
+            <div className="flex flex-col gap-1.5">
+              <span>{copyright}</span>
+              {/* Registration and licence numbers, once entered in the admin. */}
+              {licences.length > 0 && (
+                <span>
+                  {licences.map((licence, i) => (
+                    <React.Fragment key={licence.key}>
+                      {i > 0 && " · "}
+                      <span title={licence.issuer}>
+                        {licence.label} {licence.value}
+                      </span>
+                    </React.Fragment>
+                  ))}
+                </span>
+              )}
+            </div>
             <div className="flex flex-wrap items-center justify-center gap-5 sm:justify-end">
               {bottomLinks.map((link: any, i: number) => (
                 <React.Fragment key={i}>

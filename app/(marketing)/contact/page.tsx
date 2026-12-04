@@ -36,7 +36,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: brandedTitle(title),
     description,
-    keywords: seo?.keywords || undefined,
     alternates: { canonical: `${SITE_URL}/contact` },
     openGraph: {
       title: brandedTitle(title).absolute,

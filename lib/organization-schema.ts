@@ -1,6 +1,7 @@
 import type { PageContent } from "@/lib/page-content";
 import type { getChromeSettings } from "@/lib/nav-menu";
 import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/seo";
+import { publishedLicences, type Licences } from "@/lib/licences";
 
 type ChromeSettings = Awaited<ReturnType<typeof getChromeSettings>>;
 
@@ -67,7 +68,15 @@ export function buildOrganizationSchema(settingsData: ChromeSettings, pageConten
     address?: string;
     socialLinks?: { url?: string }[];
     representative?: { phone?: string };
+    licences?: Licences;
   };
+  // Registration and licence numbers, once entered in the admin.
+  const identifiers = publishedLicences(footer.licences).map((licence) => ({
+    "@type": "PropertyValue",
+    name: licence.label.replace(/ No\.$/, " number"),
+    value: licence.value,
+    description: licence.issuer,
+  }));
   const telephone = [settingsData?.phone, footer.representative?.phone].find(isRealPhone);
   const email = settingsData?.email || footer.email;
   const address = settingsData?.address || footer.address;
@@ -89,6 +98,7 @@ export function buildOrganizationSchema(settingsData: ChromeSettings, pageConten
     ...(telephone ? { telephone } : {}),
     ...(email ? { email } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
+    ...(identifiers.length > 0 ? { identifier: identifiers } : {}),
     ...((telephone || email)
       ? {
           contactPoint: {

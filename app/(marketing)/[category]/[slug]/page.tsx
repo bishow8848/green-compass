@@ -1,7 +1,7 @@
 import React from "react";
 import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
-import { Clock, Gauge, Mountain, Calendar, Tag, MapPin } from "lucide-react";
-import { Users, ArrowRight } from "lucide-react";
+import { Clock, Gauge, Mountain, Calendar, Flag, MapPin } from "lucide-react";
+import { Users } from "lucide-react";
 
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -29,12 +29,14 @@ import { ContactFormSection } from "@/components/home/ContactFormSection";
 import { SearchBar } from "@/components/search/SearchBar";
 
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
-import { CountUp, Disclosure, KenBurns, MotionAnchor, Reveal, ScrollProgress, Stagger, StaggerItem } from "@/components/motion";
+import { CountUp, Disclosure, KenBurns, Reveal, ScrollProgress, Stagger, StaggerItem } from "@/components/motion";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { slimRouteGeoJson } from "@/lib/route-geojson";
 import { OG_LOCALE, SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 import { routeMapAlt, staticRouteMapUrl } from "@/lib/static-map";
-import { splitOverview, tripFaqs, tripLead, tripName as nameOf } from "@/lib/trip-summary";
+import { nameInSentence, splitOverview, tripFaqs, tripLead, tripName as nameOf } from "@/lib/trip-summary";
+import { getLiveRegionPages, getRegionPage, regionPageForTrip } from "@/lib/region-pages";
+import { RegionHubPage, regionPageMetadata } from "./region-hub";
 
 export const revalidate = 604800; // Trek detail cached 7 days; refreshed on-demand after CMS edits
 
@@ -72,15 +74,23 @@ export async function generateStaticParams() {
     where: { status: "published", categoryId: { not: null } },
     select: { slug: true, category: { select: { slug: true } } },
   });
-  return treks.flatMap((trek) =>
-    trek.category ? [{ category: trek.category.slug, slug: trek.slug }] : []
-  );
+  return [
+    ...treks.flatMap((trek) =>
+      trek.category ? [{ category: trek.category.slug, slug: trek.slug }] : []
+    ),
+    // Region pages share this segment (./region-hub.tsx, lib/region-pages.ts).
+    ...(await getLiveRegionPages()).map((page) => ({ category: page.categorySlug, slug: page.slug })),
+  ];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ category: string; slug: string }> }): Promise<Metadata> {
   const { category: catSlug, slug } = await params;
   const trek = await getTrek(slug, catSlug);
-  if (!trek) return {};
+  if (!trek) {
+    // Not a trip: a region page, when the category has a region by this slug.
+    const region = await getRegionPage(catSlug, slug);
+    return region ? regionPageMetadata(region) : {};
+  }
   const title = trek.metaTitle || trek.title;
   // Brand only when it fits: see brandedTitle. Titles come from
   // scripts/apply-package-titles.mts ("<trip> – N Days: Itinerary & Cost").
@@ -178,6 +188,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const { category: catSlug, slug } = await params;
   const trek = await getTrek(slug, catSlug);
   if (!trek) {
+    // Not a trip: a region page, when the category has a region by this slug.
+    const region = await getRegionPage(catSlug, slug);
+    if (region) return <RegionHubPage page={region} />;
     // A retired trip (scripts/merge-duplicate-trek.mts) is redirected by
     // proxy.ts — but Vercel serves a cached page before the proxy runs, and a
     // background re-render of the old URL would cache a 404 in the redirect's
@@ -255,6 +268,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   };
   const maxAltitude = trek.maxAltitude || getMaxAltitude(itinerary);
   const avgRating = getAvgRating(reviews);
+  // The region's hub page, when it has one: the breadcrumb runs through it.
+  const regionHubForTrek = regionPageForTrip(await getLiveRegionPages(), trek);
 
   // Section headings name the trip ("Annapurna Base Camp Trek Itinerary: 5
   // Days"), which is what people search for, unless the admin has written a
@@ -421,7 +436,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
               { "@type": "ListItem", position: 2, name: trek.category?.name || "Treks", item: `${SITE_URL}/${catSlug}` },
-              { "@type": "ListItem", position: 3, name: trek.title, item: `${SITE_URL}/${catSlug}/${slug}` },
+              ...(regionHubForTrek
+                ? [{ "@type": "ListItem", position: 3, name: regionHubForTrek.name, item: `${SITE_URL}/${catSlug}/${regionHubForTrek.slug}` }]
+                : []),
+              { "@type": "ListItem", position: regionHubForTrek ? 4 : 3, name: trek.title, item: `${SITE_URL}/${catSlug}/${slug}` },
             ],
           }),
         }}
@@ -577,6 +595,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <span>/</span>
                 <Link href={`/${catSlug}`} className="transition-colors hover:text-white">{trek.category?.name || "All"}</Link>
                 <span>/</span>
+                {regionHubForTrek && (
+                  <>
+                    <Link href={`/${catSlug}/${regionHubForTrek.slug}`} className="transition-colors hover:text-white">{regionHubForTrek.name}</Link>
+                    <span>/</span>
+                  </>
+                )}
                 <span style={{ color: "#ffffff" }}>{trek.title}</span>
               </StaggerItem>
 
@@ -597,17 +621,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <div className="grid gap-12 lg:grid-cols-3 pdf:block">
           {/* ── MAIN CONTENT ── */}
           <div className="min-w-0 flex flex-col space-y-0 lg:col-span-2">
-            {/* Pricing calculator at the top on mobile (hidden on desktop) */}
-            <div className="lg:hidden mb-8" data-pdf-hide="">
-              <PricingCalculator
-                trekSlug={trek.slug}
-                basePrice={trek.price}
-                duration={trek.duration}
-                pricingTiers={pricingTiers}
-                addons={addons}
-                maxGroupSize={trek.maxGroupSize}
-              />
-            </div>
             {/* Sections rendered in saved order */}
             {(() => {
               const sectionMap: Record<string, () => React.ReactNode> = {};
@@ -699,17 +712,19 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       </div>
     </StaggerItem>
 
+    {/* Start and end, not the price: the price is in the summary below, the
+        price table and the booking box, and a fourth copy here was one too many. */}
     <StaggerItem className="flex items-center gap-4 p-6" style={{ borderColor: "var(--color-border)" }}>
-      <Tag className="h-6 w-6 shrink-0" style={{ color: "var(--color-primary)" }} />
+      <Flag className="h-6 w-6 shrink-0" style={{ color: "var(--color-primary)" }} />
       <div>
         <span
           className="block text-xs font-semibold uppercase tracking-wider"
           style={{ color: "var(--color-primary)" }}
         >
-          Min Price
+          Start / End
         </span>
         <span className="text-xl font-bold" style={{ color: "var(--color-secondary)" }}>
-          {minPrice > 0 ? `$${minPrice.toLocaleString()}` : "\u2014"}
+          {trek.subtitle || "\u2014"}
         </span>
       </div>
     </StaggerItem>
@@ -997,13 +1012,14 @@ sectionMap["inEx"] = () => {
   <Reveal as="p" delay={0.06} className="mb-8 text-sm" style={{ color: "var(--color-text-muted)" }}>{sectionData.pricing?.description || "Per-person pricing based on group size."}</Reveal>
   {/* In the PDF export this is a plain table: square, with ruled columns. */}
   <Stagger gap={0.06} className="overflow-hidden rounded-2xl border pdf:rounded-none" style={{ borderColor: "var(--color-border)" }}>
-    <div className="hidden sm:grid sm:grid-cols-[1fr_auto_auto] pdf:grid-cols-[1fr_220px]!" style={{ backgroundColor: "var(--color-surface-alt)" }}>
+    {/* A plain table: the booking box beside it is the one place to book, so
+        the rows no longer carry a "Book Now" button each. */}
+    <div className="hidden sm:grid sm:grid-cols-[1fr_auto] pdf:grid-cols-[1fr_220px]!" style={{ backgroundColor: "var(--color-surface-alt)" }}>
       <span className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider pdf:border-r pdf:border-border pdf:py-2.5 pdf:text-sm pdf:normal-case pdf:tracking-normal" style={{ color: "var(--color-secondary)" }}>Group Size</span>
       <span className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider pdf:py-2.5 pdf:text-sm pdf:normal-case pdf:tracking-normal" style={{ color: "var(--color-secondary)" }}>Price Per Person</span>
-      <span className="w-28 px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--color-secondary)" }} data-pdf-hide=""></span>
     </div>
     {pricingTiers.map((tier: any, i: number) => (
-      <StaggerItem key={i} from="left" distance={16} className="flex flex-col gap-2 border-t px-5 py-4 sm:grid sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-0 pdf:grid-cols-[1fr_220px]! pdf:items-stretch! pdf:p-0!" style={{ borderColor: "var(--color-border)" }}>
+      <StaggerItem key={i} from="left" distance={16} className="flex flex-col gap-2 border-t px-5 py-4 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-0 pdf:grid-cols-[1fr_220px]! pdf:items-stretch! pdf:p-0!" style={{ borderColor: "var(--color-border)" }}>
         <div className="flex items-center justify-between sm:block pdf:border-r pdf:border-border pdf:px-5 pdf:py-2.5">
           <span className="flex items-center gap-1.5 text-sm sm:gap-1.5" style={{ color: "var(--color-text)" }}>
             <Users className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--color-primary)" }} data-pdf-hide="" />
@@ -1022,16 +1038,6 @@ sectionMap["inEx"] = () => {
               ${tier.pricePerPerson.toLocaleString()}
             </span>
           </span>
-        </div>
-        <div className="flex justify-end sm:pr-5" data-pdf-hide="">
-          <MotionAnchor
-            href={`/book/${slug}?travelers=${tier.groupSize.split('-').pop()?.trim() || tier.groupSize}`}
-            className="group inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
-            style={{ backgroundColor: "var(--color-primary)" }}
-          >
-            Book Now
-            <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-          </MotionAnchor>
         </div>
       </StaggerItem>
     ))}
@@ -1052,6 +1058,7 @@ sectionMap["fixedDepartures"] = () => (fixedDepartureDays.length > 0 || customSt
         customDates: customStartDates,
       }]}
       showSortFilter
+      upcomingMonths={6}
       heading={sectionData.fixedDepartures?.heading || "Fixed Departures"}
       description={sectionData.fixedDepartures?.description}
     />
@@ -1153,6 +1160,13 @@ sectionMap["reviews"] = () => {
 
   return <section id="reviews" className="py-10 sm:py-12" data-pdf-hide="">
     <Reveal as="h2" className="mb-6 text-2xl font-bold" style={{ color: "var(--color-secondary)" }}>Guest Reviews</Reveal>
+    {/* Only reviews guests wrote themselves are shown (and marked up): no
+        placeholder stars or counts while a trip has none. */}
+    {approvedReviews.length === 0 && (
+      <p className="mb-6 text-sm leading-relaxed" style={{ color: "var(--color-text-muted)" }}>
+        No reviews of {nameInSentence(trek.title)} yet. If you travelled on it with us, you can write the first one below; every review is checked before it is published.
+      </p>
+    )}
 
     {avgRating > 0 && (
       <Reveal
@@ -1331,9 +1345,13 @@ sectionMap["gallery"] = () => trek.galleryImages?.length > 0 ? <div data-pdf-hid
               </section>
             )}
           </div>
-          {/* ── SIDEBAR ── */}
-          <div className="hidden lg:block lg:col-span-1" data-pdf-hide="">
-            <div className="sticky top-24 space-y-6">
+          {/* ── SIDEBAR ── One booking box for every screen: on mobile the
+              grid is a single column and the box moves above the content
+              (order-first); from lg it is the sticky right-hand column. It used
+              to be rendered twice, once per layout, which put two booking
+              widgets and two sets of prices into every trip page's HTML. */}
+          <div className="order-first min-w-0 lg:order-none lg:col-span-1" data-pdf-hide="">
+            <div className="space-y-6 lg:sticky lg:top-24">
               <Reveal from="right">
               <PricingCalculator
                 trekSlug={trek.slug}
