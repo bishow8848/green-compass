@@ -2,6 +2,8 @@ import Link from "next/link";
 import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
 import { Mountain, Clock, Star } from "lucide-react";
 import { Reveal } from "@/components/motion";
+import { priceRange } from "@/lib/pricing";
+import { CardPrice } from "@/components/trek/CardPrice";
 
 interface FeaturedTrek {
   id: string;
@@ -11,6 +13,7 @@ interface FeaturedTrek {
   difficulty: string;
   duration: number;
   price: number;
+  pricingTiers?: { pricePerPerson: number }[];
   category?: { slug: string } | null;
   reviews?: { rating: number }[];
 }
@@ -83,16 +86,13 @@ export function FeaturedTreksSection({
                         {trek.title}
                       </Link>
                     </h3>
-                    <div className="mt-auto pt-6 flex items-end justify-between">
+                    <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                       <div className="flex flex-col gap-1 text-xs text-text-muted font-medium">
                         <span className="flex items-center gap-1.5">
                           <Clock className="h-3.5 w-3.5" /> {trek.duration} Days
                         </span>
                       </div>
-                      <div className="flex flex-col items-end">
-                        <span className="text-[10px] uppercase tracking-widest text-text-muted font-bold">From</span>
-                        <span className="text-xl font-black text-foreground">${trek.price.toLocaleString()}</span>
-                      </div>
+                      <CardPrice {...priceRange(trek.price, trek.pricingTiers)} />
                     </div>
                   </div>
                 </article>

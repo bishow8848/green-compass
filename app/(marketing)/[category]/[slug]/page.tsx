@@ -39,6 +39,8 @@ import { getLiveRegionPages, getRegionPage, regionPageForTrip } from "@/lib/regi
 import { RegionHubPage, regionPageMetadata } from "./region-hub";
 import { getPageContent } from "@/lib/page-content";
 import { reviewProfiles } from "@/lib/review-profiles";
+import { offerValidity, tripShippingDetails } from "@/lib/pricing";
+import { TERMS_SLUG, getPublishedLegalSlugs, tripReturnPolicy } from "@/lib/legal-pages";
 import { ReviewProfileLinks, profileNames } from "@/components/trek/ReviewProfiles";
 
 export const revalidate = 604800; // Trek detail cached 7 days; refreshed on-demand after CMS edits
@@ -253,21 +255,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   const minPrice = getMinPrice(pricingTiers);
   const offerPrice = minPrice > 0 ? minPrice : trek.price;
-  const priceYear = new Date().getFullYear();
-  // One price, the lowest the trip is sold at — the "From $…" the page shows
-  // everywhere else — so a search result can print a price beside "In stock".
-  const offers = {
-    "@type": "Offer",
-    price: offerPrice,
-    priceCurrency: "USD",
-    // The prices are published for this season and the next (see the pricing heading).
-    priceValidUntil: `${priceYear + 1}-12-31`,
-    availability: "https://schema.org/InStock",
-    url: `${SITE_URL}/${catSlug}/${slug}`,
-    seller: {
-      "@id": `${SITE_URL}/#organization`,
-    },
-  };
+  // This season and the next, rolling on each January (lib/pricing.ts).
+  const validity = offerValidity();
+  const priceYear = validity.year;
   const maxAltitude = trek.maxAltitude || getMaxAltitude(itinerary);
   const avgRating = getAvgRating(reviews);
   // The region's hub page, when it has one: the breadcrumb runs through it.
@@ -330,7 +320,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       const ids = JSON.parse(rawSimilarIds);
       if (Array.isArray(ids) && ids.length > 0) {
         similarTreksPromise = getCachedOrFetch(
-          `treks:similar:${trek.id}`,
+          // v2: rows carry the tier prices for the card's price range.
+          `treks:similar:v2:${trek.id}`,
           () => prisma.trek.findMany({
             where: { id: { in: ids }, status: "published" },
             select: trekCardSelect,
@@ -341,13 +332,35 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     } catch {}
   }
 
-  const [homeSettingsForContact, similarTreks, pageContent] = await Promise.all([
+  const [homeSettingsForContact, similarTreks, pageContent, legalSlugs] = await Promise.all([
     homeSettingsPromise,
     similarTreksPromise,
     // For the review profiles (Tripadvisor, Google) linked from Guest Reviews.
     getPageContent().catch(() => null),
+    // Whether the terms are published, for the Offer's return-policy link.
+    getPublishedLegalSlugs().catch(() => [] as string[]),
   ]);
   const profiles = reviewProfiles(pageContent);
+
+  // One price, the lowest the trip is sold at — the "From $…" the page shows
+  // everywhere else — so a search result can print a price beside "In stock".
+  const offers = {
+    "@type": "Offer",
+    price: offerPrice,
+    priceCurrency: "USD",
+    validFrom: validity.validFrom,
+    priceValidUntil: validity.priceValidUntil,
+    availability: "https://schema.org/InStock",
+    url: `${SITE_URL}/${catSlug}/${slug}`,
+    seller: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+    // Nothing is posted, so no charge and no transit (see tripShippingDetails).
+    shippingDetails: tripShippingDetails(),
+    // Cancellations and refunds are in the terms; linked only while that page
+    // is published.
+    ...(legalSlugs.includes(TERMS_SLUG) ? { hasMerchantReturnPolicy: tripReturnPolicy() } : {}),
+  };
   const contactHeading = (homeSettingsForContact as any)?.contactHeading || "Ready for Your Himalayan Adventure?";
   const contactDescription = (homeSettingsForContact as any)?.contactDescription || null;
   const contactInfoCards: { title: string; description: string }[] = (homeSettingsForContact as any)?.contactInfoCards

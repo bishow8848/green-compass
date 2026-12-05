@@ -108,6 +108,7 @@ export default async function HomePage() {
         select: {
           id: true, slug: true, title: true, heroImage: true, difficulty: true,
           duration: true, price: true,
+          pricingTiers: { select: { pricePerPerson: true } },
           category: { select: { slug: true } },
           reviews: { where: { approved: true }, select: { rating: true } },
         },

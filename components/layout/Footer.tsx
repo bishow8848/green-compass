@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { publishedLicences } from "@/lib/licences";
+import { LEGAL_PAGES, getPublishedLegalSlugs } from "@/lib/legal-pages";
 
 const CLOUDINARY_BASE = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/`;
 
@@ -86,6 +87,8 @@ function BadgeLink({ item, className, style, children }: { item: BadgeItem; clas
 }
 
 export async function Footer() {
+  // Started first so it runs alongside the reads below.
+  const legalSlugsPromise = getPublishedLegalSlugs().catch(() => [] as string[]);
   const latestBlogs = await getCachedOrFetch(
     cacheKeys.footerLatestBlogs,
     () => prisma.blogPost.findMany({
@@ -135,7 +138,18 @@ export async function Footer() {
   const representative: { name?: string; title?: string; avatar?: string; phone?: string; whatsapp?: string } = footer.representative || {};
   const card3Title: string = footer.card3Title || "Recognitions";
   const recognitions: BadgeItem[] = footer.recognitions || [];
-  const bottomLinks: { label: string; href: string }[] = footer.bottomLinks || [];
+  // The admin's own links (Page Manager → Footer), then the published legal
+  // pages, unless the admin has already listed them.
+  const adminBottomLinks: { label: string; href: string }[] = footer.bottomLinks || [];
+  const legalSlugs = await legalSlugsPromise;
+  const listed = new Set(adminBottomLinks.map((link) => String(link.href || "").replace(/\/+$/, "")));
+  const bottomLinks = [
+    ...adminBottomLinks,
+    ...LEGAL_PAGES.filter((page) => legalSlugs.includes(page.slug) && !listed.has(`/${page.slug}`)).map((page) => ({
+      label: page.label,
+      href: `/${page.slug}`,
+    })),
+  ];
   const licences = publishedLicences(footer.licences);
 
   return (

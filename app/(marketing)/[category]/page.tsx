@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
-import Image from "next/image";
-import { HeroPhoto } from "@/components/layout/HeroPhoto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
 import { SITE_URL, OG_LOCALE, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 import { CategoryClient } from "./category-client";
+import { priceRange } from "@/lib/pricing";
+import { isLegalPage } from "@/lib/legal-pages";
+import { CmsPage, fallbackHeroImage } from "@/components/pages/CmsPage";
+import { getPageContent } from "@/lib/page-content";
 import { SearchBar } from "@/components/search/SearchBar";
-import { sanitizeRichText } from "@/lib/sanitize";
-import { demoteH1 } from "@/lib/headings";
-import { Calendar, Clock, Mountain } from "lucide-react";
 
 /** The listing's <h1>, aimed at the search people make; the category name otherwise. */
 const CATEGORY_H1: Record<string, string> = {
@@ -127,218 +125,16 @@ export default async function CategoryListingPage({
       CACHE_TTL.MODERATE
     );
     if (!page) notFound();
-
-    const [latestPosts, homeSettings] = await Promise.all([
-      getCachedOrFetch(
-        cacheKeys.blogPosts,
-        () => prisma.blogPost.findMany({
-          where: { status: "published" },
-          orderBy: { publishedDate: "desc" },
-          take: 3,
-          select: {
-            slug: true,
-            title: true,
-            excerpt: true,
-            publishedDate: true,
-            heroImage: true,
-          },
-        }),
-        CACHE_TTL.MODERATE
-      ),
-      getCachedOrFetch(
-        cacheKeys.homeFeaturedSelection,
-        () => prisma.homePageSettings.findUnique({
-          where: { id: "home-settings" },
-          select: { featuredSectionTrekIds: true },
-        }),
-        CACHE_TTL.MODERATE
-      ),
-    ]);
-
-    const featuredIds: string[] = (() => {
-      try {
-        const parsed = JSON.parse(homeSettings?.featuredSectionTrekIds || "[]");
-        return Array.isArray(parsed) ? parsed.slice(0, 3) : [];
-      } catch {
-        return [];
-      }
-    })();
-
-    const featuredTreks = featuredIds.length > 0
-      ? await getCachedOrFetch(
-          `featured:section:${catSlug}`,
-          () => prisma.trek.findMany({
-            where: { id: { in: featuredIds }, status: "published" },
-            select: {
-              id: true,
-              slug: true,
-              title: true,
-              heroImage: true,
-              duration: true,
-              category: { select: { slug: true } },
-            },
-          }),
-          CACHE_TTL.MODERATE
-        )
-      : [];
-
-    const heroImageUrl = seoImageUrl(page.heroImage, "c_fill,w_1600,q_auto,f_auto");
-    const pageDescription = seoDescription(
-      page.metaDescription || page.heroDescription,
-      `${page.title} from Green Compass Treks, your local Nepal trekking and travel company.`
-    );
-
+    // Every page from Admin → Pages: the site's hero, then the text with its
+    // contents alongside (components/pages/CmsPage.tsx). The legal pages also
+    // print the date they last changed.
+    const pageContent = page.heroImage ? null : await getPageContent().catch(() => null);
     return (
-      <>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd({
-              "@context": "https://schema.org",
-              "@graph": [
-                {
-                  "@type": "BreadcrumbList",
-                  itemListElement: [
-                    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-                    { "@type": "ListItem", position: 2, name: page.title, item: `${SITE_URL}/${page.slug}` },
-                  ],
-                },
-                {
-                  "@type": "WebPage",
-                  "@id": `${SITE_URL}/${page.slug}#page`,
-                  url: `${SITE_URL}/${page.slug}`,
-                  name: page.title,
-                  description: pageDescription,
-                  isPartOf: { "@id": `${SITE_URL}/#website` },
-                },
-              ],
-            }),
-          }}
-        />
-        <section className="relative isolate flex min-h-[clamp(460px,72vh,760px)] flex-col overflow-hidden">
-          {heroImageUrl ? (
-            <HeroPhoto src={heroImageUrl} publicId={page.heroImage} alt={page.title} />
-          ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-secondary-dark via-primary-dark/20 to-gray-900" />
-          )}
-          <div className="absolute inset-0 z-[1] bg-gradient-to-b from-black/5 via-black/35 to-black/90" />
-          <div className="relative z-10 mt-auto w-full">
-            <div className="mx-auto max-w-screen-2xl px-4 pb-[clamp(48px,7vw,84px)] sm:px-6 lg:px-8">
-              <h1 className="max-w-4xl text-[clamp(36px,5.5vw,64px)] font-bold leading-[1.06] tracking-tight text-white">
-                {page.title}
-              </h1>
-              {page.heroDescription && (
-                <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
-                  {page.heroDescription}
-                </p>
-              )}
-              <nav aria-label="Breadcrumb" className="mb-3 mt-7 flex items-center gap-2 text-sm text-white/60">
-                <Link href="/" className="hover:text-white">Home</Link>
-                <span>/</span>
-                <span className="truncate text-white/85">{page.title}</span>
-              </nav>
-              <div className="w-full max-w-xl">
-                <SearchBar />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <div className="mx-auto max-w-screen-2xl px-4 py-12 pb-24 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-3">
-            <article
-              className="prose-custom rich-text lg:col-span-2"
-              dangerouslySetInnerHTML={{ __html: sanitizeRichText(demoteH1(page.content)) }}
-            />
-
-            <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-              {latestPosts.length > 0 && (
-                <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-                  <div className="border-b border-border bg-surface-alt px-5 py-4">
-                    <h2 className="text-xs font-black uppercase tracking-[0.2em] text-foreground">
-                      Latest Articles
-                    </h2>
-                  </div>
-                  <div className="divide-y divide-border">
-                    {latestPosts.map((post) => (
-                      <Link
-                        key={post.slug}
-                        href={`/blog/${post.slug}`}
-                        className="group flex gap-3 px-5 py-4 transition-colors hover:bg-surface-alt"
-                      >
-                        {post.heroImage ? (
-                          <Image
-                            src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,w_160,h_120,q_auto,f_auto/${post.heroImage}`}
-                            alt=""
-                            width={80}
-                            height={64}
-                            className="h-16 w-20 shrink-0 rounded-lg object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                            <Mountain className="h-5 w-5 text-primary" />
-                          </div>
-                        )}
-                        <div className="min-w-0">
-                          <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary">
-                            {post.title}
-                          </p>
-                          <p className="mt-1 flex items-center gap-1 text-[11px] text-text-muted">
-                            <Calendar className="h-3 w-3" />
-                            {new Date(post.publishedDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                          </p>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {featuredTreks.length > 0 && (
-                <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-                  <div className="border-b border-border bg-surface-alt px-5 py-4">
-                    <h2 className="text-xs font-black uppercase tracking-[0.2em] text-foreground">
-                      Featured Treks
-                    </h2>
-                  </div>
-                  <div className="divide-y divide-border">
-                    {featuredTreks.map((trek) => (
-                      <Link
-                        key={trek.id}
-                        href={`/${trek.category?.slug || "treks"}/${trek.slug}`}
-                        className="group flex gap-3 px-5 py-4 transition-colors hover:bg-surface-alt"
-                      >
-                        {trek.heroImage ? (
-                          <Image
-                            src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,w_160,h_120,q_auto,f_auto/${trek.heroImage}`}
-                            alt=""
-                            width={80}
-                            height={64}
-                            className="h-16 w-20 shrink-0 rounded-lg object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                            <Mountain className="h-5 w-5 text-primary" />
-                          </div>
-                        )}
-                        <div className="min-w-0">
-                          <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary">
-                            {trek.title}
-                          </p>
-                          <p className="mt-1 flex items-center gap-1 text-[11px] text-text-muted">
-                            <Clock className="h-3 w-3" />
-                            {trek.duration} days
-                          </p>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </aside>
-          </div>
-        </div>
-      </>
+      <CmsPage
+        page={page}
+        heroImage={page.heroImage || fallbackHeroImage(pageContent)}
+        showUpdated={isLegalPage(page.slug)}
+      />
     );
   }
 
@@ -358,6 +154,7 @@ export default async function CategoryListingPage({
         difficulty: true,
         duration: true,
         price: true,
+        pricingTiers: { select: { pricePerPerson: true } },
         region: true,
         reviews: { where: { approved: true }, select: { rating: true } },
       },
@@ -378,6 +175,8 @@ export default async function CategoryListingPage({
     difficulty: t.difficulty,
     duration: t.duration,
     price: t.price,
+    // Only the top of the range crosses to the client, not every tier.
+    maxPrice: priceRange(t.price, t.pricingTiers).max,
     region: t.region,
     avgRating: (() => {
       const avg = avgRating(t.reviews);

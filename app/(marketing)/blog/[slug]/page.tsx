@@ -9,7 +9,7 @@ import { Calendar, Clock, ArrowLeft, ArrowRight, Mountain } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
 import { SearchBar } from "@/components/search/SearchBar";
-import { demoteH1, injectHeadingIds, parseHeadings } from "@/lib/headings";
+import { demoteH1, injectHeadingIds, sectionContents } from "@/lib/headings";
 import { linkAuthorities } from "@/lib/authority-links";
 import { articleModified } from "@/lib/article-dates";
 import { sanitizeRichText } from "@/lib/sanitize";
@@ -51,7 +51,8 @@ async function getRelatedTreks(slugs: string[]) {
   // Keyed by the slug list, so a changed list never reads a stale entry; the
   // treks* prefix is cleared whenever a trek is edited.
   const rows = await getCachedOrFetch(
-    `treks:cards:${slugs.join(",")}`,
+    // v2: rows carry the tier prices for the card's price range.
+    `treks:cards:v2:${slugs.join(",")}`,
     () => prisma.trek.findMany({
       where: { slug: { in: slugs }, status: "published", categoryId: { not: null } },
       select: trekCardSelect,
@@ -237,7 +238,7 @@ export default async function BlogPostPage({
 
   const readTime = readTimeMinutes(post.content);
   // The article's own h2 sections, with the ids injectHeadingIds gives them.
-  const toc = parseHeadings(demoteH1(body)).filter((h) => h.level === 2);
+  const toc = sectionContents(demoteH1(body));
   const authorPhoto = post.authorRef?.avatar
     ? `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,g_face,w_80,h_80,q_auto,f_auto/${post.authorRef.avatar}`
     : null;
@@ -256,6 +257,17 @@ export default async function BlogPostPage({
   const inlineFaqs = extractFaqsFromHtml(post.content || "");
   // Combined for SEO schema — inline blocks first, then the legacy bottom-of-page field
   const allFaqs = [...inlineFaqs, ...faqs];
+
+  // The contents panel, built here so its links are in the page's HTML: the
+  // article's sections, then the page sections below it, in page order. The
+  // ids are the ones those sections carry (see CardSection and data-toc).
+  const tocItems = [
+    ...toc,
+    ...(faqs.length > 0 ? [{ id: "blog-faq-section", title: "Frequently Asked Questions" }] : []),
+    { id: "blog-contact", title: "Contact Us" },
+    ...(relatedTreks.length > 0 ? [{ id: "blog-related-treks", title: "Related Treks" }] : []),
+    ...(relatedPosts.length > 0 ? [{ id: "blog-keep-reading", title: "Keep Reading" }] : []),
+  ];
 
   // The author's own profiles; empty until the admin adds some.
   const authorProfiles: string[] = (() => {
@@ -476,33 +488,15 @@ export default async function BlogPostPage({
 
       {/* ── Article with sidebar (matching product page layout) ── */}
       <div className="mx-auto max-w-screen-2xl px-3 sm:px-4 lg:px-6 py-8 pb-24">
-        <div className="grid gap-12 lg:grid-cols-3">
+        {/* Reversed below lg, so the contents come before the article on
+            phones and sit in the right-hand column on desktop. */}
+        <div className="flex flex-col-reverse gap-8 lg:grid lg:grid-cols-3 lg:gap-12">
           {/* ── MAIN CONTENT ──
               min-w-0 lets the grid column shrink below a wide table, so the
               table scrolls inside its wrapper instead of widening the page. */}
           <div className="flex min-w-0 flex-col space-y-0 lg:col-span-2">
             {/* Content */}
             <Reveal as="article" className="blog-content">
-              {/* Jump links to the article's sections, in the server HTML (the
-                  sidebar's contents are built in the browser, so search
-                  engines never saw them). Only on articles long enough to
-                  need one. */}
-              {toc.length >= 4 && (
-                <nav aria-labelledby="article-toc-heading" className="mb-8 rounded-2xl border border-border bg-surface-alt p-5 sm:p-6">
-                  <p id="article-toc-heading" className="mb-3 text-sm font-bold uppercase tracking-wider text-secondary">
-                    In this article
-                  </p>
-                  <ol className="list-decimal space-y-1.5 pl-5 text-sm marker:text-text-muted">
-                    {toc.map((h) => (
-                      <li key={h.id}>
-                        <a href={`#${h.id}`} className="text-foreground transition-colors hover:text-primary">
-                          {h.text}
-                        </a>
-                      </li>
-                    ))}
-                  </ol>
-                </nav>
-              )}
               <RichTextContent html={sanitizeRichText(injectHeadingIds(demoteH1(linkAuthorities(body))))} />
             </Reveal>
 
@@ -616,15 +610,12 @@ export default async function BlogPostPage({
           </div>
 
           {/* ── SIDEBAR ──
-              NOTE: no "hidden" here anymore. BlogSidebar renders on every
-              breakpoint and internally decides what to show:
-              - below lg: a fixed hamburger button + slide-in panel
-              - lg and up: the docked sidebar panel
-              Wrapping it in "hidden lg:block" previously unmounted the
-              whole component (hamburger included) on mobile. */}
+              The contents panel shows on every breakpoint (above the article
+              on phones, docked on the right from lg), and phones also get a
+              floating button that opens it as a drawer once scrolled down. */}
           <div className="lg:col-span-1">
             <div className="lg:sticky lg:top-24 space-y-6">
-              <BlogSidebar />
+              <BlogSidebar tocItems={tocItems} />
             </div>
           </div>
         </div>

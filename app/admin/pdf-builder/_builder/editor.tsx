@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Check, ChevronDown, Eye, EyeOff, ImageOff, Plus, Trash2, X } from "lucide-react";
 import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
-import { newCustomSection, newDay, sectionLabel, type PdfPackage, type PdfSection } from "@/lib/pdf-package";
+import { DEFAULT_CURRENCY, formatPrice, newCustomSection, newDay, sectionLabel, type PdfPackage, type PdfSection } from "@/lib/pdf-package";
 import type { CoverChoice, SimilarTrek } from "./builder";
 
 const RichTextEditor = dynamic(
@@ -19,6 +19,15 @@ type Change<K extends PdfSection["kind"]> = (recipe: (section: Extract<PdfSectio
 
 const INPUT = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-100";
 const SMALL_INPUT = "w-full rounded border border-slate-200 bg-white px-2 py-1.5 text-sm focus:border-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-100";
+
+/** One-click picks for the Currency field, which takes anything typed too. */
+const COMMON_CURRENCIES = [
+  { symbol: "$", name: "USD" },
+  { symbol: "₹", name: "INR" },
+  { symbol: "A$", name: "AUD" },
+  { symbol: "€", name: "EUR" },
+  { symbol: "£", name: "GBP" },
+];
 
 interface Props {
   draft: PdfPackage;
@@ -38,6 +47,11 @@ export function PdfEditor({ draft, edit, coverChoices, similarTreks }: Props) {
     edit((d) => ({ ...d, customer: { ...d.customer, [field]: value } }));
   const changeSection = (id: string): ChangeAny => (recipe) =>
     edit((d) => ({ ...d, sections: d.sections.map((section) => (section.id === id ? recipe(section) : section)) }));
+
+  // The similar treks' cards keep the site's dollar prices whatever the price tables say.
+  const pricesNotInDollars = draft.sections.some(
+    (section) => (section.kind === "pricing" || section.kind === "addons") && section.visible && section.currency.trim() !== DEFAULT_CURRENCY
+  );
 
   function addSection() {
     const section = newCustomSection();
@@ -120,7 +134,7 @@ export function PdfEditor({ draft, edit, coverChoices, similarTreks }: Props) {
                   : undefined
               }
             >
-              <SectionFields section={section} change={changeSection(section.id)} similarTreks={similarTreks} />
+              <SectionFields section={section} change={changeSection(section.id)} similarTreks={similarTreks} pricesNotInDollars={pricesNotInDollars} />
             </SectionRow>
           ))}
         </div>
@@ -130,7 +144,17 @@ export function PdfEditor({ draft, edit, coverChoices, similarTreks }: Props) {
   );
 }
 
-function SectionFields({ section, change, similarTreks }: { section: PdfSection; change: ChangeAny; similarTreks: SimilarTrek[] }) {
+function SectionFields({
+  section,
+  change,
+  similarTreks,
+  pricesNotInDollars,
+}: {
+  section: PdfSection;
+  change: ChangeAny;
+  similarTreks: SimilarTrek[];
+  pricesNotInDollars: boolean;
+}) {
   const heading = (
     <Field label="Heading">
       <input
@@ -233,7 +257,10 @@ function SectionFields({ section, change, similarTreks }: { section: PdfSection;
         <>
           {heading}
           {description}
-          <Note>The package&apos;s own similar treks: {similarTreks.map(({ trek }) => trek.title).join(", ")}.</Note>
+          <Note>
+            The package&apos;s own similar treks: {similarTreks.map(({ trek }) => trek.title).join(", ")}.
+            {pricesNotInDollars && " Their cards show the site's US dollar prices, whatever currency Pricing and Add-ons use."}
+          </Note>
         </>
       );
   }
@@ -300,11 +327,12 @@ function TiersFields({ section, change }: { section: Extract<PdfSection, { kind:
   const setTiers = (recipe: (tiers: typeof section.tiers) => typeof section.tiers) => change((s) => ({ ...s, tiers: recipe(s.tiers) }));
   return (
     <div className="space-y-2">
+      <CurrencyField currency={section.currency} onChange={(currency) => change((s) => ({ ...s, currency }))} />
       <p className="text-xs font-medium text-slate-500">Group size (pax) and price per person. The PDF also shows each price 10% higher, crossed out, as the page does.</p>
       {section.tiers.map((tier, i) => (
         <div key={i} className="flex items-center gap-2">
           <input value={tier.groupSize} onChange={(e) => setTiers((tiers) => at(tiers, i, { groupSize: e.target.value }))} placeholder="e.g. 1-2" className={SMALL_INPUT} />
-          <Price value={tier.pricePerPerson} onChange={(price) => setTiers((tiers) => at(tiers, i, { pricePerPerson: price }))} />
+          <Price value={tier.pricePerPerson} currency={section.currency} onChange={(price) => setTiers((tiers) => at(tiers, i, { pricePerPerson: price }))} />
           <RemoveButton onClick={() => setTiers((tiers) => without(tiers, i))} />
         </div>
       ))}
@@ -317,6 +345,7 @@ function AddonsFields({ section, change }: { section: Extract<PdfSection, { kind
   const setItems = (recipe: (items: typeof section.items) => typeof section.items) => change((s) => ({ ...s, items: recipe(s.items) }));
   return (
     <div className="space-y-2">
+      <CurrencyField currency={section.currency} onChange={(currency) => change((s) => ({ ...s, currency }))} />
       {section.items.map((addon, i) => (
         <div key={i} className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/50 p-2.5">
           <div className="flex items-center gap-2">
@@ -324,7 +353,7 @@ function AddonsFields({ section, change }: { section: Extract<PdfSection, { kind
             <RemoveButton onClick={() => setItems((items) => without(items, i))} />
           </div>
           <div className="flex items-center gap-2">
-            <Price value={addon.pricePerUnit} onChange={(price) => setItems((items) => at(items, i, { pricePerUnit: price }))} />
+            <Price value={addon.pricePerUnit} currency={section.currency} onChange={(price) => setItems((items) => at(items, i, { pricePerUnit: price }))} />
             <span className="text-sm text-slate-400">per</span>
             <input value={addon.unit} onChange={(e) => setItems((items) => at(items, i, { unit: e.target.value }))} placeholder="person" className={SMALL_INPUT} />
           </div>
@@ -450,17 +479,58 @@ function Rich({ content, onChange }: { content: string; onChange: (html: string)
   return <RichTextEditor content={content} onChange={onChange} hideStatusBar keepRemovedImages />;
 }
 
-function Price({ value, onChange }: { value: number; onChange: (price: number) => void }) {
+/**
+ * One price table's currency: typed (a symbol or a code), or one of the
+ * common ones picked. It changes only how that table's prices are labelled.
+ */
+function CurrencyField({ currency, onChange }: { currency: string; onChange: (currency: string) => void }) {
+  const current = currency.trim();
   return (
-    <div className="relative w-32 shrink-0">
-      <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-sm text-slate-400">$</span>
+    <div className="space-y-1.5 rounded-lg border border-slate-200 bg-slate-50/50 p-2.5">
+      <span className="block text-xs font-medium text-slate-500">Currency</span>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <input
+          value={currency}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={DEFAULT_CURRENCY}
+          aria-label="Currency: a symbol or a code"
+          className={`${SMALL_INPUT} w-20!`}
+        />
+        {COMMON_CURRENCIES.map(({ symbol, name }) => (
+          <button
+            key={name}
+            type="button"
+            onClick={() => onChange(symbol)}
+            aria-pressed={current === symbol}
+            className={`rounded border px-2 py-1 text-xs font-medium transition-colors ${
+              current === symbol ? "border-teal-300 bg-teal-50 text-teal-700" : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700"
+            }`}
+          >
+            {symbol} {name}
+          </button>
+        ))}
+      </div>
+      <p className="text-[11px] text-slate-500">
+        Shows as <span className="font-semibold text-slate-700">{formatPrice(1200, currency)}</span>. Amounts aren&apos;t converted: type each price
+        below in this currency.
+      </p>
+    </div>
+  );
+}
+
+/** A price field led by its table's currency, which can be a symbol or a code. */
+function Price({ value, currency, onChange }: { value: number; currency: string; onChange: (price: number) => void }) {
+  const label = currency.trim();
+  return (
+    <div className="flex w-36 shrink-0 items-center rounded border border-slate-200 bg-white focus-within:border-teal-300 focus-within:ring-2 focus-within:ring-teal-100">
+      {label && <span className="pointer-events-none max-w-16 shrink-0 truncate pl-2.5 text-sm text-slate-400">{label}</span>}
       <input
         type="number"
         min={0}
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
-        aria-label="Price in US dollars"
-        className={`${SMALL_INPUT} pl-6`}
+        aria-label={label ? `Price in ${label}` : "Price"}
+        className="w-full min-w-0 bg-transparent px-2 py-1.5 text-sm focus:outline-none"
       />
     </div>
   );

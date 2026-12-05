@@ -57,8 +57,9 @@ export type PdfSection =
   // Drawn from the itinerary's elevations, under a heading of its own.
   | (SectionBase & { kind: "altitude" })
   | (SectionBase & { kind: "inEx"; inclusions: string; exclusions: string })
-  | (SectionBase & { kind: "pricing"; tiers: PdfTier[] })
-  | (SectionBase & { kind: "addons"; items: PdfAddon[] })
+  // Each price table has its own currency (see formatPrice).
+  | (SectionBase & { kind: "pricing"; tiers: PdfTier[]; currency: string })
+  | (SectionBase & { kind: "addons"; items: PdfAddon[]; currency: string })
   // The trip's own route, which the builder doesn't change.
   | (SectionBase & { kind: "map" })
   | (SectionBase & { kind: "faqs"; items: PdfFaq[] })
@@ -75,6 +76,25 @@ export interface PdfPackage {
   /** Who the PDF is for. Each line shows only when filled in. */
   customer: { name: string; dates: string; note: string };
   sections: PdfSection[];
+}
+
+/** The site's own prices are in US dollars. */
+export const DEFAULT_CURRENCY = "$";
+
+/**
+ * A price as the PDF shows it: "$1,200", "₹1,200", "A$1,200" or, after a
+ * code or an abbreviation, with a space: "INR 1,200", "Rs. 1,200". The
+ * figures are grouped the same in every browser locale.
+ *
+ * `currency` is what the admin typed for that price table: a symbol or a
+ * code. Only the label changes: the amounts are never converted, so the
+ * admin types them in that currency.
+ */
+export function formatPrice(amount: number, currency: string): string {
+  const figures = (amount || 0).toLocaleString("en-US");
+  const label = currency.trim();
+  if (!label) return figures;
+  return /[\p{L}.]$/u.test(label) ? `${label} ${figures}` : `${label}${figures}`;
 }
 
 /** Heading of the custom section scripts/apply-blog-content.mts writes (GUIDES_HEADING in scripts/blog-content/build.ts), which the PDF leaves out. */
@@ -179,6 +199,7 @@ export function packageFromTrip(
     heading: pricing.heading,
     description: pricing.description || "Per-person pricing based on group size.",
     tiers,
+    currency: DEFAULT_CURRENCY,
   });
   add({
     id: "addons",
@@ -187,6 +208,7 @@ export function packageFromTrip(
     heading: addons.heading,
     description: addons.description || "Optional extras to enhance your experience.",
     items: addonItems,
+    currency: DEFAULT_CURRENCY,
   });
   if (hasRoute) {
     add({

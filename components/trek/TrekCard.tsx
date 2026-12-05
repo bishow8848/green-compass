@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Clock, Mountain } from "lucide-react";
 import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
+import { priceRange } from "@/lib/pricing";
+import { CardPrice } from "@/components/trek/CardPrice";
 
 /** The trek fields a card shows — query with this select so the shapes match. */
 export const trekCardSelect = {
@@ -11,6 +13,7 @@ export const trekCardSelect = {
   difficulty: true,
   duration: true,
   price: true,
+  pricingTiers: { select: { pricePerPerson: true } },
   category: { select: { slug: true } },
 } as const;
 
@@ -22,6 +25,8 @@ export type TrekCardData = {
   difficulty: string;
   duration: number;
   price: number;
+  /** Optional: rows cached before the tiers were selected have none. */
+  pricingTiers?: { pricePerPerson: number }[];
   category: { slug: string } | null;
 };
 
@@ -61,16 +66,13 @@ export function TrekCard({ trek, href }: { trek: TrekCardData; href: string }) {
             {trek.title}
           </Link>
         </h3>
-        <div className="mt-auto pt-6 flex items-end justify-between">
+        <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex flex-col gap-1 text-xs text-text-muted font-medium">
             <span className="flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" /> {trek.duration} Days
             </span>
           </div>
-          <div className="flex flex-col items-end">
-            <span className="text-[10px] uppercase tracking-widest text-text-muted font-bold">From</span>
-            <span className="text-xl font-black text-foreground">${trek.price.toLocaleString()}</span>
-          </div>
+          <CardPrice {...priceRange(trek.price, trek.pricingTiers)} />
         </div>
       </div>
     </article>

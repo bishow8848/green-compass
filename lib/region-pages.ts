@@ -36,7 +36,8 @@ export type RegionPageData = RegionPageSummary & {
 };
 
 export const REGION_LIST_KEY = "treks:region-pages:v1";
-export const regionPageKey = (categorySlug: string, slug: string) => `treks:region-page:v1:${categorySlug}:${slug}`;
+// v2: trip rows carry the tier prices for the card's price range.
+export const regionPageKey = (categorySlug: string, slug: string) => `treks:region-page:v2:${categorySlug}:${slug}`;
 
 type TripRow = { regionId: string | null; region: string | null; categoryId: string | null; updatedAt: Date };
 

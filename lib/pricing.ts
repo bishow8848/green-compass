@@ -14,6 +14,70 @@ export type PricingTierLike = {
   pricePerPerson: number;
 };
 
+/**
+ * The per-person price range a trip card shows: the lowest group tier (the
+ * headline "From" price) up to the highest, which is the solo price. Falls back
+ * to `basePrice` alone when there are no tiers — including rows read from a
+ * cache written before the tiers were selected.
+ */
+export function priceRange(
+  basePrice: number,
+  tiers: { pricePerPerson: number }[] | null | undefined
+): { min: number; max: number } {
+  const prices = (tiers ?? []).map((tier) => tier.pricePerPerson).filter((price) => price > 0);
+  if (prices.length === 0) return { min: basePrice, max: basePrice };
+  return { min: Math.min(...prices), max: Math.max(...prices) };
+}
+
+/** "$1,160 – $1,520", or just "$1,160" when every tier costs the same. */
+export function formatPriceRange({ min, max }: { min: number; max: number }): string {
+  return max > min ? `$${min.toLocaleString()} – $${max.toLocaleString()}` : `$${min.toLocaleString()}`;
+}
+
+/** The calendar year in Nepal, where the prices are set (UTC+05:45, no daylight saving). */
+function nepalYear(now: Date): number {
+  return Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", year: "numeric" }).format(now));
+}
+
+/**
+ * When the published prices are valid, for the trip pages' Offer markup and
+ * the pricing heading ("… Cost 2026–2027"): from the start of this year to the
+ * end of next year. Worked out from the date at every render, so both dates
+ * move on by a year each January without anyone touching them, and the end
+ * date is always at least twelve months away — never in the past, even on a
+ * page that has been cached for a while.
+ */
+export function offerValidity(now: Date = new Date()) {
+  const year = nepalYear(now);
+  return {
+    year,
+    /** A date and time with Nepal's offset, as Google recommends for validFrom. */
+    validFrom: `${year}-01-01T00:00:00+05:45`,
+    /** schema.org types priceValidUntil as a Date, so it carries no time. */
+    priceValidUntil: `${year + 1}-12-31`,
+  };
+}
+
+/**
+ * Offer.shippingDetails for a trip. Nothing is posted: a trek, tour or
+ * activity is delivered in person, in Nepal. So the values that are true are
+ * no charge, Nepal as the destination, a booking confirmed within a day (the
+ * contact page promises a reply within 24 hours) and nothing in transit.
+ * Google's merchant listings ask for this field even for services.
+ */
+export function tripShippingDetails() {
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "USD" },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: "NP" },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+      transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+    },
+  };
+}
+
 /** Parses tier labels like "5-7", "15-100" or "1" into a numeric range. */
 export function parseTierRange(label: string): { min: number; max: number } {
   const range = label.match(/(\d+)\s*-\s*(\d+)/);

@@ -3,7 +3,7 @@
 import { memo, type ReactNode, type Ref } from "react";
 import { MapPin } from "lucide-react";
 import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
-import { elevationMetres, type PdfPackage, type PdfSection } from "@/lib/pdf-package";
+import { elevationMetres, formatPrice, type PdfPackage, type PdfSection } from "@/lib/pdf-package";
 import { AltitudeProfile } from "@/components/trek/AltitudeProfile";
 import { TrekMapWrapper } from "@/components/map/TrekMapWrapper";
 import { TrekCard, type TrekCardData } from "@/components/trek/TrekCard";
@@ -171,7 +171,7 @@ export function PackageDocument({ pkg, route, similarTreks, ref }: Props) {
                 <div key={i} className="grid grid-cols-[1fr_220px] border-t border-border">
                   <span className="border-r border-border px-5 py-2.5 text-sm" style={TEXT}>{tier.groupSize} pax</span>
                   <span className="px-5 py-2.5 text-right text-sm whitespace-nowrap" style={MUTED}>
-                    <span className="font-semibold" style={PRIMARY}>{dollars(tier.pricePerPerson)}</span>
+                    <span className="font-semibold" style={PRIMARY}>{formatPrice(tier.pricePerPerson, section.currency)}</span>
                   </span>
                 </div>
               ))}
@@ -196,7 +196,7 @@ export function PackageDocument({ pkg, route, similarTreks, ref }: Props) {
                   <span className="border-r border-border px-5 py-2.5 text-sm font-semibold" style={SECONDARY}>{addon.title}</span>
                   <span className="border-r border-border px-5 py-2.5 text-sm" style={MUTED}>{addon.description || "—"}</span>
                   <span className="px-5 py-2.5 text-right text-sm" style={MUTED}>
-                    <span className="font-bold" style={PRIMARY}>{dollars(addon.pricePerUnit)}</span> / {addon.unit || "person"}
+                    <span className="font-bold" style={PRIMARY}>{formatPrice(addon.pricePerUnit, section.currency)}</span> / {addon.unit || "person"}
                   </span>
                 </div>
               ))}
@@ -346,11 +346,6 @@ function Dot({ children }: { children: ReactNode }) {
 const RouteMap = memo(function RouteMap({ route }: { route: PdfRoute }) {
   return <TrekMapWrapper {...route} />;
 });
-
-/** "$1,200", the same in every browser locale. */
-function dollars(amount: number): string {
-  return `$${(amount || 0).toLocaleString("en-US")}`;
-}
 
 /** Whether rich text has anything to show: an empty editor still holds "<p></p>". */
 function hasText(html: string): boolean {

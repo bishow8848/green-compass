@@ -213,7 +213,8 @@ export const cacheKeys = {
   trekAvailability: (slug: string, date: string) =>
     `trek:${slug}:availability:${date}`,
   featuredTreks: "treks:featured",
-  featuredSectionTreks: "treks:featured-section",
+  // v2: rows carry the tier prices for the card's price range.
+  featuredSectionTreks: "treks:featured-section:v2",
   /** Full search shape — MUST include `id` + `heroImage` (home & about pages
    *  resolve the About-Us section's selected trek from this). Keep ONLY
    *  consumers that need those fields on this key. */
@@ -263,7 +264,8 @@ export const cacheKeys = {
   homeContactSettings: "home:contact-settings",
   homeFeaturedSelection: "home:featured-selection",
   latestReviews: "home:latest-reviews",
-  topRatedTreks: "home:top-rated-treks",
+  // v2: rows carry the tier prices for the card's price range.
+  topRatedTreks: "home:top-rated-treks:v2",
   // v2: rows carry `readTime`; earlier entries have no such field.
   latestBlogPosts: "home:latest-blog-posts:v2",
   homeSeo: "home:seo",
@@ -271,13 +273,16 @@ export const cacheKeys = {
 
   // Category listing
   categoryBySlug: (slug: string) => `category:${slug}`,
-  categoryTreksAll: (catId: string) => `category:${catId}:treks-all`,
+  // v2: rows carry the tier prices for the card's price range.
+  categoryTreksAll: (catId: string) => `category:${catId}:treks-all:v2`,
 
   // Pages
   // v3 starts every consumer on the same parsed page-content shape. Earlier
   // entries could contain either that shape or the raw SiteSetting row.
   pageContent: "site:page-content:v3",
   pageBySlug: (slug: string) => `site:page:${slug}`,
+  /** Which legal pages (lib/legal-pages.ts) are published. Under site:, so a page save clears it. */
+  legalPages: "site:legal-pages",
 
   // Team
   teamMember: (slug: string) => `team:${slug}`,

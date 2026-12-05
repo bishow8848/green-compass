@@ -18,6 +18,7 @@ import * as m from "framer-motion/m";
 import { Reveal } from "@/components/motion";
 import { SPRING_SNAPPY } from "@/components/motion/presets";
 import { MobileFilterSheet } from "@/components/filters/MobileFilterSheet";
+import { CardPrice } from "@/components/trek/CardPrice";
 
 interface TrekCard {
   id: string;
@@ -27,6 +28,8 @@ interface TrekCard {
   difficulty: string;
   duration: number;
   price: number;
+  /** The solo price: the top of the card's price range. */
+  maxPrice: number;
   region: string | null;
   avgRating: number | null;
 }
@@ -597,16 +600,13 @@ function CategoryView({
                             {trek.title}
                           </Link>
                         </h3>
-                        <div className="mt-auto pt-6 flex items-end justify-between">
+                        <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                           <div className="flex flex-col gap-1 text-xs text-text-muted font-medium">
                             <span className="flex items-center gap-1.5">
                               <Clock className="h-3.5 w-3.5" /> {trek.duration} Days
                             </span>
                           </div>
-                          <div className="flex flex-col items-end">
-                            <span className="text-[10px] uppercase tracking-widest text-text-muted font-bold">From</span>
-                            <span className="text-xl font-black text-foreground">${trek.price.toLocaleString()}</span>
-                          </div>
+                          <CardPrice min={trek.price} max={trek.maxPrice} />
                         </div>
                       </div>
                     </article>
