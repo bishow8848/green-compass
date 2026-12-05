@@ -219,8 +219,8 @@ export function PageManagerForm({
     address: "Lakeside, Pokhara, Nepal",
     socialLinks: defaultSocialLinks,
     copyright: `© ${new Date().getFullYear()} Green Compass Treks. All rights reserved.`,
-    trustedBadge: "Trusted & Certified",
-    associatedHeading: "We're Associated With",
+    trustedBadge: "",
+    associatedHeading: "",
     partners: defaultPartners,
     activitiesHeading: "Activities",
     companyHeading: "Company",
@@ -1339,12 +1339,12 @@ export function PageManagerForm({
             <h3 className="text-sm font-bold text-slate-900 mb-4">Section Labels</h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">Trusted Badge</label>
-                <input value={footer.trustedBadge} onChange={(e) => setFooterField("trustedBadge", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                <label className="block text-xs font-medium text-slate-500 mb-1">Trusted Badge <span className="font-normal text-slate-400">(small line above the partner logos; leave empty to hide)</span></label>
+                <input value={footer.trustedBadge} onChange={(e) => setFooterField("trustedBadge", e.target.value)} placeholder="e.g. Trusted & Certified" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">Associated Heading</label>
-                <input value={footer.associatedHeading} onChange={(e) => setFooterField("associatedHeading", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                <label className="block text-xs font-medium text-slate-500 mb-1">Associated Heading <span className="font-normal text-slate-400">(heading above the partner logos; leave empty to hide)</span></label>
+                <input value={footer.associatedHeading} onChange={(e) => setFooterField("associatedHeading", e.target.value)} placeholder="e.g. We're Associated With" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">Activities Heading</label>

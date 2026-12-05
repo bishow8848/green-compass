@@ -2,6 +2,7 @@ import type { PageContent } from "@/lib/page-content";
 import type { getChromeSettings } from "@/lib/nav-menu";
 import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/seo";
 import { publishedLicences, type Licences } from "@/lib/licences";
+import { reviewProfiles } from "@/lib/review-profiles";
 
 type ChromeSettings = Awaited<ReturnType<typeof getChromeSettings>>;
 
@@ -69,6 +70,7 @@ export function buildOrganizationSchema(settingsData: ChromeSettings, pageConten
     socialLinks?: { url?: string }[];
     representative?: { phone?: string };
     licences?: Licences;
+    recognitions?: { href?: string }[];
   };
   // Registration and licence numbers, once entered in the admin.
   const identifiers = publishedLicences(footer.licences).map((licence) => ({
@@ -80,8 +82,15 @@ export function buildOrganizationSchema(settingsData: ChromeSettings, pageConten
   const telephone = [settingsData?.phone, footer.representative?.phone].find(isRealPhone);
   const email = settingsData?.email || footer.email;
   const address = settingsData?.address || footer.address;
+  // Social profiles, plus the review listings (Tripadvisor, Google Business
+  // Profile) and the award badges' proof pages: all pages about this company.
   const sameAs = [
-    ...new Set([...socialUrls, ...(footer.socialLinks ?? []).map((link) => link?.url?.trim() ?? "")]),
+    ...new Set([
+      ...socialUrls,
+      ...(footer.socialLinks ?? []).map((link) => link?.url?.trim() ?? ""),
+      ...reviewProfiles(pageContent).map((profile) => profile.href),
+      ...(footer.recognitions ?? []).map((badge) => badge?.href?.trim() ?? ""),
+    ]),
   ].filter(isProfileUrl);
 
   return {

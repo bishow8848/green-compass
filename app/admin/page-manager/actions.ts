@@ -282,8 +282,9 @@ export async function savePageContent(formData: FormData) {
       address: formData.get("footer_address") as string,
       socialLinks: JSON.parse(formData.get("footer_social_links") as string || "[]"),
       copyright: formData.get("footer_copyright") as string,
-      trustedBadge: formData.get("footer_trusted_badge") as string || "Trusted & Certified",
-      associatedHeading: formData.get("footer_associated_heading") as string || "We're Associated With",
+      // Empty hides the line in the footer, so it is saved as typed.
+      trustedBadge: ((formData.get("footer_trusted_badge") as string | null) ?? "").trim(),
+      associatedHeading: ((formData.get("footer_associated_heading") as string | null) ?? "").trim(),
       partners: JSON.parse(formData.get("footer_partners") as string || "[]"),
       activitiesHeading: formData.get("footer_activities_heading") as string || "Activities",
       companyHeading: formData.get("footer_company_heading") as string || "Company",

@@ -12,6 +12,8 @@ import { BelowFold } from "@/components/layout/BelowFold";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { OG_LOCALE, SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 import { getPageContent, requirePageSection } from "@/lib/page-content";
+import { reviewProfiles } from "@/lib/review-profiles";
+import { ReviewProfilesSection } from "@/components/trek/ReviewProfiles";
 
 const ReviewCarousel = dynamic(
   () => import("@/components/home/ReviewCarousel").then((m) => ({ default: m.ReviewCarousel })),
@@ -155,6 +157,8 @@ export default async function HomePage() {
     searchTreksPromise,
     latestReviewsPromise,
   ]);
+
+  const profiles = reviewProfiles(pageContent);
 
   featuredSectionTreks.sort((a, b) => featuredSectionIds.indexOf(a.id) - featuredSectionIds.indexOf(b.id));
 
@@ -343,14 +347,23 @@ export default async function HomePage() {
         />
       </BelowFold>
 
-      {/* Reviews Carousel */}
-      <BelowFold phone={800} wide={795}>
-        <ReviewCarousel
-          reviews={JSON.parse(JSON.stringify(latestReviews))}
-          heading={reviewsHeading}
-          description={reviewsDescription}
-        />
-      </BelowFold>
+      {/* Reviews: guests' own reviews once there are any; until then, links
+          to the company's reviews on Tripadvisor and Google. */}
+      {latestReviews.length > 0 ? (
+        <BelowFold phone={800} wide={795}>
+          <ReviewCarousel
+            reviews={JSON.parse(JSON.stringify(latestReviews))}
+            heading={reviewsHeading}
+            description={reviewsDescription}
+          />
+        </BelowFold>
+      ) : (
+        profiles.length > 0 && (
+          <BelowFold phone={330} wide={300}>
+            <ReviewProfilesSection profiles={profiles} heading={reviewsHeading} />
+          </BelowFold>
+        )
+      )}
 
       {/* FAQ Section */}
       {faqEnabled !== false && resolvedFaqs?.length > 0 && (

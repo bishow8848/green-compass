@@ -55,6 +55,10 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // AVIF first: a trip page's hero (its LCP element) is 28 KB as AVIF
+    // against 79 KB as WebP at the same visual quality on a phone. Browsers
+    // without AVIF get WebP. Each format is encoded once per size and cached.
+    formats: ["image/avif", "image/webp"],
     // 60: hero photos (components/layout/HeroPhoto.tsx).
     qualities: [60, 75],
     remotePatterns: [

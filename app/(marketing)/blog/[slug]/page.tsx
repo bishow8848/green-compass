@@ -184,11 +184,11 @@ export default async function BlogPostPage({
   );
 
   if (!post) {
-    // A trip guide folded into its product page (scripts/blog-content/retired.ts)
-    // is redirected by proxy.ts — but a cached copy of the article is served
-    // before the proxy runs, and re-rendering the old URL in the background
-    // would cache a 404 in the redirect's place. Redirecting here too keeps
-    // the article's links and rankings flowing to the product page.
+    // A trip guide folded into its product page (scripts/blog-content/retired.ts),
+    // or a renamed post: the legacy redirect is applied here, not in proxy.ts,
+    // which skips blog URLs so they are served from the CDN without a round
+    // trip to the function region. This keeps the article's links and rankings
+    // flowing to its new address.
     const moved = (await getLegacyRedirectMap())[normalizeLegacyPath(`/blog/${slug}`)];
     if (moved) permanentRedirect(moved.newPath);
     notFound();

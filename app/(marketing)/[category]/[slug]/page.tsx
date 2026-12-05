@@ -37,6 +37,9 @@ import { routeMapAlt, staticRouteMapUrl } from "@/lib/static-map";
 import { nameInSentence, splitOverview, tripFaqs, tripLead, tripName as nameOf } from "@/lib/trip-summary";
 import { getLiveRegionPages, getRegionPage, regionPageForTrip } from "@/lib/region-pages";
 import { RegionHubPage, regionPageMetadata } from "./region-hub";
+import { getPageContent } from "@/lib/page-content";
+import { reviewProfiles } from "@/lib/review-profiles";
+import { ReviewProfileLinks, profileNames } from "@/components/trek/ReviewProfiles";
 
 export const revalidate = 604800; // Trek detail cached 7 days; refreshed on-demand after CMS edits
 
@@ -191,11 +194,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     // Not a trip: a region page, when the category has a region by this slug.
     const region = await getRegionPage(catSlug, slug);
     if (region) return <RegionHubPage page={region} />;
-    // A retired trip (scripts/merge-duplicate-trek.mts) is redirected by
-    // proxy.ts — but Vercel serves a cached page before the proxy runs, and a
-    // background re-render of the old URL would cache a 404 in the redirect's
-    // place. Redirecting here too keeps the old URL's links and rankings
-    // flowing to the trip that replaced it.
+    // A retired trip (scripts/merge-duplicate-trek.mts): the legacy redirect
+    // is applied here, not in proxy.ts, which skips trip URLs so they are
+    // served from the CDN without a round trip to the function region. This
+    // keeps the old URL's links and rankings flowing to the trip that replaced it.
     const moved = (await getLegacyRedirectMap())[normalizeLegacyPath(`/${catSlug}/${slug}`)];
     if (moved) permanentRedirect(moved.newPath);
     notFound();
@@ -339,10 +341,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     } catch {}
   }
 
-  const [homeSettingsForContact, similarTreks] = await Promise.all([
+  const [homeSettingsForContact, similarTreks, pageContent] = await Promise.all([
     homeSettingsPromise,
     similarTreksPromise,
+    // For the review profiles (Tripadvisor, Google) linked from Guest Reviews.
+    getPageContent().catch(() => null),
   ]);
+  const profiles = reviewProfiles(pageContent);
   const contactHeading = (homeSettingsForContact as any)?.contactHeading || "Ready for Your Himalayan Adventure?";
   const contactDescription = (homeSettingsForContact as any)?.contactDescription || null;
   const contactInfoCards: { title: string; description: string }[] = (homeSettingsForContact as any)?.contactInfoCards
@@ -1164,9 +1169,12 @@ sectionMap["reviews"] = () => {
         placeholder stars or counts while a trip has none. */}
     {approvedReviews.length === 0 && (
       <p className="mb-6 text-sm leading-relaxed" style={{ color: "var(--color-text-muted)" }}>
-        No reviews of {nameInSentence(trek.title)} yet. If you travelled on it with us, you can write the first one below; every review is checked before it is published.
+        {profiles.length > 0
+          ? `No reviews of ${nameInSentence(trek.title)} on this site yet. Read what travellers say about Green Compass Treks on ${profileNames(profiles)}, and if you travelled on this trip with us, you can write the first review below; every review is checked before it is published.`
+          : `No reviews of ${nameInSentence(trek.title)} yet. If you travelled on it with us, you can write the first one below; every review is checked before it is published.`}
       </p>
     )}
+    {approvedReviews.length === 0 && <ReviewProfileLinks profiles={profiles} className="mb-8" />}
 
     {avgRating > 0 && (
       <Reveal
@@ -1226,6 +1234,7 @@ sectionMap["reviews"] = () => {
         variant="bare"
       />
     )}
+    {approvedReviews.length > 0 && <ReviewProfileLinks profiles={profiles} className="mt-6" />}
 
     <Reveal className="mt-8">
       <ReviewForm trekId={trek.id} />

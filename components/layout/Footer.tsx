@@ -120,8 +120,10 @@ export async function Footer() {
   const instagramUrl: string | undefined = socialLinks.find((link: any) => link.platform === "instagram" && link.url)?.url;
   const copyright = footer.copyright || `© ${new Date().getFullYear()} Green Compass Treks. All rights reserved.`;
 
-  const trustedBadge: string = footer.trustedBadge || "Trusted & Certified";
-  const associatedHeading: string = footer.associatedHeading || "We're Associated With";
+  // The two lines above the partner logos, written in Admin → Page Manager →
+  // Footer. Left empty, nothing is shown in their place.
+  const trustedBadge: string = typeof footer.trustedBadge === "string" ? footer.trustedBadge.trim() : "";
+  const associatedHeading: string = typeof footer.associatedHeading === "string" ? footer.associatedHeading.trim() : "";
   const partners: BadgeItem[] = footer.partners || [];
   const companyHeading: string = footer.companyHeading || "Company";
   const companyLinks: { label: string; href: string }[] = footer.companyLinks || [];
@@ -142,21 +144,30 @@ export async function Footer() {
       style={{ "--tall": "2140px", "--wide": "1350px" } as React.CSSProperties}
       data-pdf-hide=""
     >
-      {/* ── Partners Strip ── */}
+      {/* ── Partners Strip ── Left out when the admin has given it neither
+          labels nor partners, rather than leaving an empty band. */}
+      {(trustedBadge || associatedHeading || partners.length > 0) && (
       <div className="bg-background py-14 text-center sm:py-16">
-        <Stagger>
-          <StaggerItem
-            as="span"
-            className="mb-2 inline-block text-[11px] font-bold uppercase tracking-[0.28em]"
-            style={{ color: "var(--color-primary)" }}
-          >
-            {trustedBadge}
-          </StaggerItem>
-          {/* The footer's top heading: an h2, so it follows any page's outline. */}
-          <StaggerItem as="h2" className="mb-8 text-xl font-bold text-foreground">
-            {associatedHeading}
-          </StaggerItem>
-        </Stagger>
+        {(trustedBadge || associatedHeading) && (
+          <Stagger className="mb-8">
+            {trustedBadge && (
+              <StaggerItem
+                as="span"
+                className="mb-2 inline-block text-[11px] font-bold uppercase tracking-[0.28em]"
+                style={{ color: "var(--color-primary)" }}
+              >
+                {trustedBadge}
+              </StaggerItem>
+            )}
+            {/* The footer's top heading: an h2, so it follows any page's outline.
+                Never rendered empty: an empty heading reads as an untitled section. */}
+            {associatedHeading && (
+              <StaggerItem as="h2" className="text-xl font-bold text-foreground">
+                {associatedHeading}
+              </StaggerItem>
+            )}
+          </Stagger>
+        )}
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-5 px-4">
           {partners.map((partner, i) => {
             const partnerSrc = imgSrc(partner.src, 112);
@@ -193,6 +204,7 @@ export async function Footer() {
           })}
         </div>
       </div>
+      )}
 
       {/* ── Mountain Banner SVG ── */}
       <Reveal

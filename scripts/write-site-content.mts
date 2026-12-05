@@ -528,8 +528,9 @@ async function main() {
     phone: PHONE,
     email: EMAIL,
     address: ADDRESS,
-    trustedBadge: "Trusted & Certified",
-    associatedHeading: "Licensed & Certified By",
+    // Left to the admin (Page Manager → Footer); empty hides them.
+    trustedBadge: "",
+    associatedHeading: "",
     partners: [
       { name: "Nepal Tourism Board", src: ntbSrc },
       { name: "TAAN", src: "" },
