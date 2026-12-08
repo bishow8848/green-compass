@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Minus, Plus, Users, Calendar, Package, Tag, X } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import * as m from "framer-motion/m";
-import { getPriceForGroupSize, parseTierRange } from "@/lib/pricing";
+import { getPriceForGroupSize, parseTierRange, tierLabel } from "@/lib/pricing";
 import { MotionLink } from "@/components/motion";
 import { EASE_OUT, SPRING_SNAPPY, SPRING_SOFT } from "@/components/motion/presets";
 
@@ -221,7 +221,7 @@ function GroupPricingModal({
               >
                 <span className="flex items-center gap-1.5 text-slate-700">
                   <Users className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
-                  {tier.groupSize} pax
+                  {tierLabel(tier.groupSize)} pax
                 </span>
                 <span className="flex items-center gap-2">
                   <span className="font-semibold" style={{ color: "var(--color-primary)" }}>

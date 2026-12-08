@@ -8,6 +8,17 @@ import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import * as m from "framer-motion/m";
 
+/**
+ * Where to go after signing in: the page that sent the visitor here
+ * (/login?callbackUrl=/book/…), when it is a path on this site; otherwise the
+ * dashboard. Read at the moment of signing in, so the page needs no
+ * useSearchParams boundary.
+ */
+function returnPath(): string {
+  const target = new URLSearchParams(window.location.search).get("callbackUrl");
+  return target && /^\/(?![/\\])/.test(target) ? target : "/dashboard";
+}
+
 /** Sign-in form: credentials, the resend-verification prompt, and Google. */
 export function LoginForm() {
   const router = useRouter();
@@ -52,7 +63,7 @@ export function LoginForm() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push(returnPath());
       router.refresh();
     } catch {
       setError("An unexpected error occurred. Please try again.");
@@ -198,7 +209,7 @@ export function LoginForm() {
 
         <m.button
           whileTap={{ scale: 0.97 }}
-          onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+          onClick={() => signIn("google", { callbackUrl: returnPath() })}
           className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface"
         >
           <svg className="h-5 w-5" viewBox="0 0 24 24">

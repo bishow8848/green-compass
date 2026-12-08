@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { AnimatePresence } from "framer-motion";
 import * as m from "framer-motion/m";
 import { MotionLink, Reveal } from "@/components/motion";
+import { tierLabel } from "@/lib/pricing";
 import { EASE_OUT, SPRING_SNAPPY, SPRING_SOFT } from "@/components/motion/presets";
 
 /** Shared modal entrance: the backdrop fades, the panel springs up. */
@@ -398,7 +399,7 @@ function PriceModal({ departures, onClose }: { departures: Departure[]; onClose:
                       >
                         <span className="flex items-center gap-1.5 text-slate-700">
                           <Users className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
-                          {tier.groupSize} pax
+                          {tierLabel(tier.groupSize)} pax
                         </span>
                         <span className="flex items-center gap-2">
                           <span className="font-semibold" style={{ color: "var(--color-primary)" }}>

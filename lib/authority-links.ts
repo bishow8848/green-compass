@@ -7,10 +7,16 @@
  * the signals search engines read for trustworthy advice. Done when the page
  * renders, so every article, old and new, gets it without editing.
  *
+ * The trip pages pass their overview and custom sections through it too, with
+ * one shared set, so a body is linked once per page, not once per section. The
+ * protected areas a trip walks through link to the body that manages them
+ * (NTNC for the conservation areas) or to their UNESCO World Heritage listing.
+ *
  * Only the first mention of each body is linked, never inside an existing
  * link or a heading. The URLs were checked to load over HTTPS in December 2026;
  * IPPG and the Department of Immigration are left out because their sites
- * failed certificate checks then.
+ * failed certificate checks then. UNESCO's site answers scripts with a
+ * Cloudflare challenge but loads in a browser, and its list URLs are permanent.
  */
 
 type Authority = { url: string; patterns: RegExp[] };
@@ -22,16 +28,27 @@ const AUTHORITIES: Authority[] = [
   { url: "https://nepalmountaineering.org/", patterns: [/\bNepal Mountaineering Association\b/, /\bNMA\b/] },
   { url: "https://www.himalayanrescue.org/", patterns: [/\bHimalayan Rescue Association\b/] },
   { url: "https://dnpwc.gov.np/", patterns: [/\bDepartment of National Parks and Wildlife Conservation\b/] },
+  { url: "https://www.dhm.gov.np/", patterns: [/\bDepartment of Hydrology and Meteorology\b/] },
+  { url: "https://ntnc.org.np/", patterns: [/\bNational Trust for Nature Conservation\b/] },
+  { url: "https://ntnc.org.np/project/annapurna-conservation-area-project-acap", patterns: [/\bAnnapurna Conservation Area\b/] },
+  { url: "https://ntnc.org.np/project/manaslu-conservation-area-project-mcap", patterns: [/\bManaslu Conservation Area\b/] },
+  { url: "https://whc.unesco.org/en/list/120/", patterns: [/\bSagarmatha National Park\b/] },
+  { url: "https://whc.unesco.org/en/list/284/", patterns: [/\bChitwan National Park\b/] },
+  // The place, not "Lumbini Province" or the cricket team "Lumbini Lions".
+  { url: "https://whc.unesco.org/en/list/666/", patterns: [/\bLumbini\b(?!\s+[A-Z])/] },
 ];
 
 /** Elements whose text is never linked. */
 const SKIP = /^(?:a|h[1-6]|code|pre|script|style|button|summary)$/i;
 
-export function linkAuthorities(html: string): string {
+/**
+ * `done` holds the bodies already linked on the page: pass one set to every
+ * fragment of a page that is rendered in parts.
+ */
+export function linkAuthorities(html: string, done: Set<string> = new Set()): string {
   if (!html) return html;
   const tokens = html.split(/(<[^>]+>)/);
   const open: string[] = [];
-  const done = new Set<string>();
   // Bodies the article already links to somewhere are left as they are.
   for (const a of AUTHORITIES) if (html.includes(`href="${a.url}`) || html.includes(`href="${a.url.replace(/\/$/, "")}"`)) done.add(a.url);
 

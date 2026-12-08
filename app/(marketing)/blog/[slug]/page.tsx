@@ -11,6 +11,7 @@ import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
 import { SearchBar } from "@/components/search/SearchBar";
 import { demoteH1, injectHeadingIds, sectionContents } from "@/lib/headings";
 import { linkAuthorities } from "@/lib/authority-links";
+import { guideTrip, insertAfterIntro, tripBoxHtml } from "@/lib/blog-trip-box";
 import { articleModified } from "@/lib/article-dates";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { extractFaqsFromHtml } from "@/lib/faq-block";
@@ -226,6 +227,10 @@ export default async function BlogPostPage({
   // A link to an article still waiting for its publish date shows as plain
   // text until that article is live.
   const body = unlinkUnpublishedPosts(post.content || "", new Set(publishedSlugs));
+  // A guide about one trip links it after the introduction too, not only from
+  // the cards at the foot of the page (lib/blog-trip-box.ts).
+  const boxTrip = guideTrip(slug, relatedTreks);
+  const articleHtml = sanitizeRichText(injectHeadingIds(demoteH1(linkAuthorities(body))));
   let contactInfoCards: { title: string; description: string }[] = [];
   if (homeSettings?.contactInfoCards) {
     try {
@@ -313,7 +318,7 @@ export default async function BlogPostPage({
 
   return (
     <>
-      {/* BreadcrumbList + Article schema */}
+      {/* BreadcrumbList + BlogPosting schema */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -333,7 +338,8 @@ export default async function BlogPostPage({
         dangerouslySetInnerHTML={{
             __html: serializeJsonLd({
             "@context": "https://schema.org",
-            "@type": "Article",
+            // A blog post, the Article subtype Google lists for blogs.
+            "@type": "BlogPosting",
             headline: post.title,
             description: articleDescription,
             author: {
@@ -497,7 +503,7 @@ export default async function BlogPostPage({
           <div className="flex min-w-0 flex-col space-y-0 lg:col-span-2">
             {/* Content */}
             <Reveal as="article" className="blog-content">
-              <RichTextContent html={sanitizeRichText(injectHeadingIds(demoteH1(linkAuthorities(body))))} />
+              <RichTextContent html={boxTrip ? insertAfterIntro(articleHtml, tripBoxHtml(boxTrip)) : articleHtml} />
             </Reveal>
 
             {/* FAQs (like the trek detail page). This and the sections below

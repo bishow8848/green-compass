@@ -412,7 +412,7 @@ export const winterA: BlogContent[] = [
           },
           {
             figure: {
-              image: trekImage("poonhill-trek", "00-tea-house-in-tadapani-ghandruk-nepal-4402"),
+              image: trekImage("poonhill-trek-from-pokhara", "00-tea-house-in-tadapani-ghandruk-nepal-4402"),
               alt: "A two-storey blue and white teahouse lodge at Tadapani on the Poon Hill route, among trees with a flagpole and a stone path in front.",
               caption:
                 "A teahouse at Tadapani. Bedrooms like these are unheated; the warmth is in the dining room stove and in your sleeping bag. Archive photograph.",

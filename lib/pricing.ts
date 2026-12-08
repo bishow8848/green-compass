@@ -78,6 +78,23 @@ export function tripShippingDetails() {
   };
 }
 
+/** A tier that reaches this many people ("15-100") has no real upper limit. */
+const OPEN_ENDED_TIER = 50;
+
+/**
+ * How a tier is printed for travellers: "1-1" → "1", "2-4" → "2–4", and an
+ * open-ended top tier "15-100" → "15+". The stored label stays as it is (the
+ * booking maths reads it); "100" was a database ceiling, never a group size,
+ * and printed as one it read as if groups of 100 trek together — at odds with
+ * the twelve-person groups the FAQs describe.
+ */
+export function tierLabel(label: string): string {
+  const { min, max } = parseTierRange(label);
+  if (max >= OPEN_ENDED_TIER) return `${min}+`;
+  if (max <= min) return String(min);
+  return `${min}–${max}`;
+}
+
 /** Parses tier labels like "5-7", "15-100" or "1" into a numeric range. */
 export function parseTierRange(label: string): { min: number; max: number } {
   const range = label.match(/(\d+)\s*-\s*(\d+)/);

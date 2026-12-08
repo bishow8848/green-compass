@@ -146,10 +146,10 @@ export const newsF: BlogContent[] = [
           },
           {
             figure: {
-              image: trekImage("pisang-peak-climbing", "01-manang-in-snow"),
-              alt: "Flat-roofed houses in Pisang in Manang district under fresh snow, with pale mountain slopes rising behind the village.",
+              image: trekImage("chulu-east-peak-climbing", "05-manang-in-snow"),
+              alt: "Two villagers wrapped in shawls on a snow-dusted flat roof in Manang, looking down the valley towards snow-streaked mountains.",
               caption:
-                "Pisang in Manang under fresh snow. Cyclone snow is wet and heavy, which is what brings roofs down and loads avalanche slopes. Archive photograph.",
+                "Manang under fresh snow. Cyclone snow is wet and heavy, which is what brings roofs down and loads avalanche slopes. Archive photograph.",
             },
           },
         ],

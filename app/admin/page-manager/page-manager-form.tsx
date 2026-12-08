@@ -33,12 +33,8 @@ const defaultFaqItems = [
 const defaultTeam = {
   badge: "Our Team",
   heading: "Meet the Experts",
-  members: [
-    { name: "Rajesh Gurung", role: "Founder & Lead Guide", image: "" },
-    { name: "Maya Sherpa", role: "Operations Manager", image: "" },
-    { name: "David Thapa", role: "Senior Trek Guide", image: "" },
-    { name: "Anita Rai", role: "Customer Relations", image: "" },
-  ],
+  // Empty, not sample people: invented names saved here would go live.
+  members: [] as { name: string; role: string; image: string }[],
 };
 
 const defaultInfoCards = [

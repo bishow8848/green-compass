@@ -5,6 +5,7 @@ import { TrekCard } from "@/components/trek/TrekCard";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { Reveal } from "@/components/motion";
 import type { RegionPageData } from "@/lib/region-pages";
+import { priceRange } from "@/lib/pricing";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { OG_LOCALE, SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 
@@ -25,6 +26,67 @@ const NOUNS: Record<string, [string, string]> = {
 function countLabel(categorySlug: string, n: number) {
   const [one, many] = NOUNS[categorySlug] ?? ["trip", "trips"];
   return `${n} ${n === 1 ? one : many}`;
+}
+
+/** Below this, a region's trips are tours and activities, and height tells a reader nothing. */
+const ALTITUDE_COLUMN_FROM = 3000;
+
+/**
+ * The region's trips side by side: length, highest point, grade and the lowest
+ * group price, the figures a reader weighs between them. Each figure is the one
+ * the trip's own page and card print.
+ */
+function TripComparison({ page }: { page: RegionPageData }) {
+  if (page.trips.length < 2) return null;
+  const showAltitude = page.trips.some((trip) => (trip.maxAltitude ?? 0) >= ALTITUDE_COLUMN_FROM);
+  const [, many] = NOUNS[page.categorySlug] ?? ["trip", "trips"];
+  const cell = "px-4 py-3";
+  return (
+    <section className="border-t border-border bg-background py-12 sm:py-16" aria-labelledby="region-compare-heading">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <h2 id="region-compare-heading" className="mb-2 text-2xl font-bold text-secondary">
+          {page.name} {many} compared
+        </h2>
+        <p className="mb-6 text-sm text-text-muted">
+          Days, {showAltitude ? "highest point, " : ""}grade and the lowest group price per person. Each trip&apos;s page has its full
+          itinerary, what is included and departure dates.
+        </p>
+        <div className="overflow-x-auto rounded-2xl border border-border">
+          <table className="w-full min-w-[34rem] text-left text-sm">
+            <thead className="bg-surface-alt text-xs uppercase tracking-wider text-secondary">
+              <tr>
+                <th scope="col" className={`${cell} font-semibold`}>Trip</th>
+                <th scope="col" className={`${cell} text-right font-semibold`}>Days</th>
+                {showAltitude && <th scope="col" className={`${cell} text-right font-semibold`}>Highest point</th>}
+                <th scope="col" className={`${cell} font-semibold`}>Grade</th>
+                <th scope="col" className={`${cell} text-right font-semibold`}>From (USD)</th>
+              </tr>
+            </thead>
+            <tbody className="text-text">
+              {page.trips.map((trip) => {
+                const from = priceRange(trip.price, trip.pricingTiers).min;
+                return (
+                  <tr key={trip.id} className="border-t border-border">
+                    <th scope="row" className={`${cell} font-medium`}>
+                      <Link href={`/${page.categorySlug}/${trip.slug}`} className="text-primary hover:underline">{trip.title}</Link>
+                    </th>
+                    <td className={`${cell} text-right tabular-nums`}>{trip.duration}</td>
+                    {showAltitude && (
+                      <td className={`${cell} whitespace-nowrap text-right tabular-nums`}>
+                        {trip.maxAltitude ? `${Math.round(trip.maxAltitude).toLocaleString("en-US")} m` : "\u2014"}
+                      </td>
+                    )}
+                    <td className={cell}>{trip.difficulty ? trip.difficulty.charAt(0).toUpperCase() + trip.difficulty.slice(1) : "\u2014"}</td>
+                    <td className={`${cell} text-right tabular-nums`}>{from > 0 ? `$${from.toLocaleString("en-US")}` : "\u2014"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function heroUrl(publicId: string | null, width: number) {
@@ -151,6 +213,8 @@ export function RegionHubPage({ page }: { page: RegionPageData }) {
           </div>
         </div>
       </section>
+
+      <TripComparison page={page} />
 
       {page.content && (
         <section className="border-t border-border bg-background py-12 sm:py-16">

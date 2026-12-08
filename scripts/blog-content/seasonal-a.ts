@@ -18,7 +18,7 @@ export const seasonalA: BlogContent[] = [
     cluster: "seasonal",
     date: "2026-10-10",
     hero: {
-      image: trekImage("glimpse-of-nepal-tour-package", "00-nepal-patan-durbar-square-10-full-res"),
+      image: trekImage("kathmandu-valley-tour", "00-nepal-patan-durbar-square-10-full-res"),
       alt: "The tiered temples and brick paving of Patan Durbar Square in the Kathmandu valley.",
     },
     excerpt:

@@ -26,18 +26,22 @@ export {
   type RegionFaq, type RegionPageSummary,
 } from "@/lib/region-page-utils";
 
+/** A trip card, with the height the hub's comparison table lists. */
+export type RegionTrip = TrekCardData & { maxAltitude: number | null };
+
 export type RegionPageData = RegionPageSummary & {
   intro: string | null;
   content: string | null;
   faqs: RegionFaq[];
   metaTitle: string | null;
   metaDescription: string | null;
-  trips: TrekCardData[];
+  trips: RegionTrip[];
 };
 
 export const REGION_LIST_KEY = "treks:region-pages:v1";
 // v2: trip rows carry the tier prices for the card's price range.
-export const regionPageKey = (categorySlug: string, slug: string) => `treks:region-page:v2:${categorySlug}:${slug}`;
+// v3: and the trip's highest point, for the comparison table.
+export const regionPageKey = (categorySlug: string, slug: string) => `treks:region-page:v3:${categorySlug}:${slug}`;
 
 type TripRow = { regionId: string | null; region: string | null; categoryId: string | null; updatedAt: Date };
 
@@ -112,7 +116,7 @@ export function getRegionPage(categorySlug: string, slug: string): Promise<Regio
           OR: [{ regionId: summary.id }, { regionId: null, categoryId: summary.categoryId, region: summary.name }],
         },
         orderBy: [{ duration: "asc" }, { title: "asc" }],
-        select: trekCardSelect,
+        select: { ...trekCardSelect, maxAltitude: true },
       });
       return {
         ...summary,

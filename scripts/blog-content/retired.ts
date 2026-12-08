@@ -12,6 +12,13 @@
  *   - a retired guide is never published, never listed under a product's
  *     "Trekking Guides & Articles" and never offered as further reading
  *
+ * The same goes for an article that walked through a trip we sell day by day,
+ * or priced it, under the trip's own name ("Everest Base Camp Trek Itinerary:
+ * Day by Day"): it competed with the product page for the same searches, and
+ * described a different itinerary from the one on sale. What it had that the
+ * product page lacked (trail prices, ways to change the itinerary) was moved
+ * onto the product page first (scripts/apply-seo-audit-2026-12-08.mts).
+ *
  * To bring one back, delete its line, run scripts/apply-blog-content.mts and
  * remove its redirect.
  */
@@ -148,4 +155,10 @@ export const RETIRED_GUIDES: Record<string, string> = {
   "ama-dablam-expedition-guide": "ama-dablam-expedition",
   "everest-expedition-guide": "everest-expedition",
   "manaslu-expedition-guide": "manaslu-expedition",
+  // Day-by-day, cost and altitude articles for a trip we sell (December 2026):
+  // 14-day and 9-day versions of trips sold as 12 and 5 days.
+  "everest-base-camp-trek-itinerary-day-by-day": "everest-base-camp-trek",
+  "everest-base-camp-trek-cost-breakdown": "everest-base-camp-trek",
+  "everest-base-camp-trek-altitude-profile": "everest-base-camp-trek",
+  "annapurna-base-camp-trek-itinerary": "annapurna-base-camp-trek",
 };

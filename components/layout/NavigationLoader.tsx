@@ -61,11 +61,7 @@ export function NavigationLoader({ children }: { children: React.ReactNode }) {
   if (!pending) return null;
 
   return (
-    <div
-      role="status"
-      aria-label="Loading page"
-      className="fixed inset-0 z-[45] flex items-center justify-center bg-background animate-[fadeIn_0.2s_ease-out_0.25s_both]"
-    >
+    <div className="fixed inset-0 z-[45] flex items-center justify-center bg-background animate-[fadeIn_0.2s_ease-out_0.25s_both]">
       {children}
     </div>
   );

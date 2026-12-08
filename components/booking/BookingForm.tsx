@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
+import { PageLoading } from "@/components/loading/PageLoading";
 import Link from "next/link";
 import { ArrowLeft, Plus, Trash2, Loader2, Minus, Users, Calendar, Package, AlertCircle } from "lucide-react";
 import { travelerDetailSchema } from "@/lib/validations";
@@ -87,7 +88,6 @@ export function BookingForm({
   initialAddons: SelectedAddon[];
 }) {
   const { data: session, status: sessionStatus } = useSession();
-  const [continueAsGuest, setContinueAsGuest] = useState(false);
   const slug = trek.slug;
   const [startDate, setStartDate] = useState(initialStartDate);
   const [specialRequests, setSpecialRequests] = useState("");
@@ -364,13 +364,8 @@ export function BookingForm({
     }
   }
 
-  if (sessionStatus === "loading") {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center" style={{ backgroundColor: "var(--color-background)" }}>
-        <Loader2 className="h-8 w-8 animate-spin" style={{ color: "var(--color-primary)" }} />
-      </div>
-    );
-  }
+  // The same screen as the route's loading.tsx, so the two waits read as one.
+  if (sessionStatus === "loading") return <PageLoading />;
 
   const inputStyle = {
     borderColor: "var(--color-border)",
@@ -383,65 +378,6 @@ export function BookingForm({
     backgroundColor: "white",
     color: "var(--color-foreground)",
   };
-
-  if (!session && !continueAsGuest) {
-    return (
-      <div className="min-h-screen" style={{ backgroundColor: "var(--color-background)" }}>
-        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-          <Link
-            href={`/${trek.category?.slug || "treks"}/${slug}`}
-            className="mb-8 inline-flex items-center gap-1.5 text-sm font-medium"
-            style={{ color: "var(--color-text-muted)" }}
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to {trek.title}
-          </Link>
-
-          <Reveal as="section" from="scale"
-            className="rounded-3xl border p-7 shadow-sm sm:p-10"
-            style={{ backgroundColor: "var(--color-surface)", borderColor: "var(--color-border)" }}
-          >
-            <div className="text-center">
-              <h1 className="text-3xl font-bold" style={{ color: "var(--color-secondary)" }}>
-                How would you like to book?
-              </h1>
-              <p className="mx-auto mt-3 max-w-xl" style={{ color: "var(--color-text-muted)" }}>
-                Sign in now, or continue as a guest and receive account credentials with your confirmation.
-              </p>
-            </div>
-
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              <Link
-                href={`/login?callbackUrl=${encodeURIComponent(`/book/${slug}`)}`}
-                className="rounded-2xl border p-6 text-left transition hover:-translate-y-0.5 hover:shadow-md"
-                style={{ borderColor: "var(--color-border)" }}
-              >
-                <span className="text-lg font-bold" style={{ color: "var(--color-foreground)" }}>
-                  Sign in
-                </span>
-                <span className="mt-2 block text-sm" style={{ color: "var(--color-text-muted)" }}>
-                  Save the booking to your dashboard and view its status online.
-                </span>
-              </Link>
-
-              <m.button
-                whileTap={{ scale: 0.97 }}
-                type="button"
-                onClick={() => setContinueAsGuest(true)}
-                className="rounded-2xl border p-6 text-left transition hover:-translate-y-0.5 hover:shadow-md"
-                style={{ borderColor: "var(--color-primary)", backgroundColor: "var(--color-primary)" }}
-              >
-                <span className="text-lg font-bold text-white">Continue as guest</span>
-                <span className="mt-2 block text-sm text-white/80">
-                  Book using your contact details. We will create an account and email your temporary password.
-                </span>
-              </m.button>
-            </div>
-          </Reveal>
-        </div>
-      </div>
-    );
-  }
 
   // Booking summary card — shown at the top of the page on mobile and in the
   // sticky sidebar on desktop.
@@ -547,7 +483,14 @@ export function BookingForm({
             <p className="mt-3 text-sm" style={{ color: "var(--color-text-muted)" }}>
               Want to track it online?{" "}
               <Link
-                href={`/login?callbackUrl=${encodeURIComponent(`/book/${slug}`)}`}
+                // Back to this form with the same party, date and extras.
+                href={`/login?callbackUrl=${encodeURIComponent(
+                  `/book/${slug}?${new URLSearchParams({
+                    travelers: String(travelerCount),
+                    ...(startDate ? { startDate } : {}),
+                    ...(selectedAddons.length ? { addons: JSON.stringify(selectedAddons) } : {}),
+                  })}`
+                )}`}
                 className="font-semibold underline underline-offset-4"
                 style={{ color: "var(--color-primary)" }}
               >

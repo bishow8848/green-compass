@@ -112,7 +112,7 @@ export const newsD: BlogContent[] = [
           },
           {
             figure: {
-              image: trekImage("abc-trek-nepal", "04-jhinu-danda-bridge-kadoorie-bridge-1"),
+              image: trekImage("annapurna-base-camp-trek-with-mardi-himal-trek-from-pokhara", "05-jhinu-danda-bridge-kadoorie-bridge-1"),
               alt: "A long suspension footbridge crossing high above a stream gully between terraced green hillsides.",
               caption: "A trail bridge in the Annapurna foothills, hung high above its stream. Height is the one reliable defence against this kind of flood, for a bridge and for a bed.",
             },

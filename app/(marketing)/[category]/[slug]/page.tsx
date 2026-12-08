@@ -33,13 +33,15 @@ import { CountUp, Disclosure, KenBurns, Reveal, ScrollProgress, Stagger, Stagger
 import { sanitizeRichText } from "@/lib/sanitize";
 import { slimRouteGeoJson } from "@/lib/route-geojson";
 import { OG_LOCALE, SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
+import { tripHeroFacts, tripMetaDescription, tripMetaTitle } from "@/lib/trip-seo";
+import { linkAuthorities } from "@/lib/authority-links";
 import { routeMapAlt, staticRouteMapUrl } from "@/lib/static-map";
 import { nameInSentence, splitOverview, tripFaqs, tripLead, tripName as nameOf } from "@/lib/trip-summary";
 import { getLiveRegionPages, getRegionPage, regionPageForTrip } from "@/lib/region-pages";
 import { RegionHubPage, regionPageMetadata } from "./region-hub";
 import { getPageContent } from "@/lib/page-content";
 import { reviewProfiles } from "@/lib/review-profiles";
-import { offerValidity, tripShippingDetails } from "@/lib/pricing";
+import { offerValidity, tierLabel, tripShippingDetails } from "@/lib/pricing";
 import { TERMS_SLUG, getPublishedLegalSlugs, tripReturnPolicy } from "@/lib/legal-pages";
 import { ReviewProfileLinks, profileNames } from "@/components/trek/ReviewProfiles";
 
@@ -96,13 +98,18 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
     const region = await getRegionPage(catSlug, slug);
     return region ? regionPageMetadata(region) : {};
   }
-  const title = trek.metaTitle || trek.title;
-  // Brand only when it fits: see brandedTitle. Titles come from
-  // scripts/apply-package-titles.mts ("<trip> – N Days: Itinerary & Cost").
-  const socialTitle = brandedTitle(title).absolute;
-  const description = seoDescription(
-    trek.metaDescription || trek.overview,
-    `Plan the ${trek.title} with local Nepal trekking experts, including itinerary, difficulty, price and practical trip details.`
+  // The lowest group tier: the "From $…" on the cards and in the Offer markup.
+  const fromPrice = getMinPrice(trek.pricingTiers || []) || trek.price;
+  // Titles come from scripts/apply-package-titles.mts ("<trip> – N Days:
+  // Itinerary & Cost"); the price is added where it fits (lib/trip-seo.ts),
+  // and the brand only after that, when there is still room (brandedTitle).
+  const socialTitle = brandedTitle(tripMetaTitle(trek.metaTitle || trek.title, fromPrice)).absolute;
+  const description = tripMetaDescription(
+    seoDescription(
+      trek.metaDescription || trek.overview,
+      `Plan the ${trek.title} with local Nepal trekking experts, including itinerary, difficulty, price and practical trip details.`
+    ),
+    fromPrice
   );
   const trekImage = seoImageUrl(trek.heroImage);
   return {
@@ -292,6 +299,25 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   };
   const lead = tripLead(tripFacts);
   const overview = splitOverview(trek.overview);
+  // Each official body the copy names (a national park, the conservation trust,
+  // the Department of Tourism) links to its own site once per page, at its first
+  // mention in reading order: the overview, the itinerary's days and the custom
+  // sections, where sectionOrder places them (lib/authority-links.ts).
+  const linkedBodies = new Set<string>();
+  const linkedHtml = new Map<object, string>();
+  const linkable: { at: number; parts: { key: object; html?: string }[] }[] = [
+    { at: sectionOrderMap.overview ?? -1, parts: [{ key: overview, html: overview.story }] },
+    { at: sectionOrderMap.itinerary ?? Infinity, parts: itinerary.map((day) => ({ key: day, html: day.description })) },
+    ...(customSections as { id: string; data?: { content?: string } }[]).map((cs) => ({
+      at: sectionOrderMap[cs.id] ?? Infinity,
+      parts: [{ key: cs, html: cs.data?.content }],
+    })),
+  ];
+  for (const { parts } of linkable.sort((a, b) => a.at - b.at)) {
+    for (const { key, html } of parts) if (html) linkedHtml.set(key, linkAuthorities(html, linkedBodies));
+  }
+  const story = linkedHtml.get(overview) ?? overview.story;
+  const heroFacts = tripHeroFacts(trek);
   const allFaqs: { question: string; answer: string }[] = [
     ...faqs.map((f: any) => ({ question: f.question, answer: f.answer })),
     ...tripFaqs(tripFacts, faqs),
@@ -594,10 +620,21 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <StaggerItem
                 as="h1"
                 className="font-serif text-5xl leading-tight sm:text-6xl md:text-7xl"
-                style={{ color: "#ffffff", marginBottom: "1.5rem" }}
+                style={{ color: "#ffffff", marginBottom: heroFacts ? "1rem" : "1.5rem" }}
               >
                 {trek.title}
               </StaggerItem>
+              {/* Length, route and grade under the name: the first things a
+                  searcher checks, before the facts box below the fold. */}
+              {heroFacts && (
+                <StaggerItem
+                  as="p"
+                  className="mb-4 text-sm font-semibold uppercase tracking-wider sm:text-base"
+                  style={{ color: "rgba(255,255,255,0.85)" }}
+                >
+                  {heroFacts}
+                </StaggerItem>
+              )}
               <StaggerItem
                 as="p"
                 className="mb-6 text-lg sm:text-xl"
@@ -766,11 +803,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   {/* The written description opens the page: it is the part no other trip
       shares. The summary and the inclusions note, which every trip words the
       same way, follow it. */}
-  {overview.story && (
+  {story && (
     <Reveal
       className="rich-text w-full text-base leading-relaxed"
       style={{ color: "var(--color-text)" }}
-      dangerouslySetInnerHTML={{ __html: overview.story }}
+      dangerouslySetInnerHTML={{ __html: story }}
     />
   )}
   <Reveal className="rich-text w-full text-base leading-relaxed [&_p:last-child]:mb-0" style={{ color: "var(--color-text)" }}>
@@ -861,7 +898,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               style={{ borderColor: "var(--color-border)" }}
             >
               {day.description ? (
-                <div className="rich-text text-sm leading-relaxed" style={{ color: "var(--color-text)" }} dangerouslySetInnerHTML={{ __html: day.description }} />
+                <div className="rich-text text-sm leading-relaxed" style={{ color: "var(--color-text)" }} dangerouslySetInnerHTML={{ __html: linkedHtml.get(day) ?? day.description }} />
               ) : (
                 <p className="text-sm leading-relaxed" style={{ color: "var(--color-text-muted)" }}>No description available</p>
               )}
@@ -1041,7 +1078,7 @@ sectionMap["inEx"] = () => {
         <div className="flex items-center justify-between sm:block pdf:border-r pdf:border-border pdf:px-5 pdf:py-2.5">
           <span className="flex items-center gap-1.5 text-sm sm:gap-1.5" style={{ color: "var(--color-text)" }}>
             <Users className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--color-primary)" }} data-pdf-hide="" />
-            {tier.groupSize} pax
+            {tierLabel(tier.groupSize)} pax
           </span>
           {/* Show price inline on mobile, move to own cell on desktop */}
           <span className="text-right text-sm sm:hidden" style={{ color: "var(--color-text-muted)" }}>
@@ -1273,7 +1310,7 @@ sectionMap["gallery"] = () => trek.galleryImages?.length > 0 ? <div data-pdf-hid
                       data-pdf-hide={cs.data?.heading === GUIDES_HEADING ? "" : undefined}
                     >
                       <h2 className="mb-4 text-2xl font-bold" style={{ color: "var(--color-secondary)" }}>{cs.data?.heading || "Custom Section"}</h2>
-                      {cs.data?.content && <div className="rich-text text-base leading-relaxed" style={{ color: "var(--color-text)" }} dangerouslySetInnerHTML={{ __html: cs.data.content }} />}
+                      {cs.data?.content && <div className="rich-text text-base leading-relaxed" style={{ color: "var(--color-text)" }} dangerouslySetInnerHTML={{ __html: linkedHtml.get(cs) ?? cs.data.content }} />}
                     </Reveal>
                   );
                 }
@@ -1324,7 +1361,7 @@ sectionMap["gallery"] = () => trek.galleryImages?.length > 0 ? <div data-pdf-hid
                 ordered.push(<React.Fragment key={cs.id || `custom-${customIdx++}`}>
                   <Reveal as="section" className="py-8 sm:py-10">
                     <h2 className="mb-4 text-2xl font-bold" style={{ color: "var(--color-secondary)" }}>{cs.data?.heading || "Custom Section"}</h2>
-                    {cs.data?.content && <div className="rich-text text-base leading-relaxed" style={{ color: "var(--color-text)" }} dangerouslySetInnerHTML={{ __html: cs.data.content }} />}
+                    {cs.data?.content && <div className="rich-text text-base leading-relaxed" style={{ color: "var(--color-text)" }} dangerouslySetInnerHTML={{ __html: linkedHtml.get(cs) ?? cs.data.content }} />}
                   </Reveal>
                   <hr className="border-t border-slate-200" />
                 </React.Fragment>);

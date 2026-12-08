@@ -286,10 +286,16 @@ async function main() {
     });
   }
   const guides: GuideMove[] = [];
+  let alreadyDeleted = 0;
   for (const [slug, trekSlug] of Object.entries(RETIRED_GUIDES)) {
     const post = postBySlug.get(slug);
     const trek = trekBySlug.get(trekSlug);
-    if (!post) throw new Error(`retired guide ${slug} is not in the database`);
+    // Retired on an earlier run and deleted since (scripts/delete-archived.mts):
+    // its redirect is in place and the links to it were repointed then.
+    if (!post) {
+      alreadyDeleted++;
+      continue;
+    }
     if (!trek || trek.status !== "published" || trek.slug.endsWith(PACKAGE_SLUG_SUFFIX)) throw new Error(`${slug}: ${trekSlug} must be a published city-to-city page`);
     guides.push({ postId: post.id, slug, fromPath: `/blog/${slug}`, toPath: `/${trek.category?.slug}/${trekSlug}`, trekSlug });
   }
@@ -393,7 +399,7 @@ async function main() {
 
   // ── Report ──
   console.log(`Package pages to archive: ${packages.length}`);
-  console.log(`Guides to set to draft:   ${guidesToDraft.length} (of ${guides.length} listed)`);
+  console.log(`Guides to set to draft:   ${guidesToDraft.length} (of ${guides.length} listed; ${alreadyDeleted} retired earlier and deleted)`);
   console.log(
     `Articles with links to repoint: ${postRewrites.length} | trip pages changed: ${trekChanges.length} ` +
       `(${trekChanges.reduce((n, c) => n + c.guidesRemoved, 0)} guide links removed from product pages) | ` +
