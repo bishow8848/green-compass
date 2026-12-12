@@ -46,8 +46,8 @@ const ELEVATION: Record<string, string> = {
   "Mardi Himal View Point": "4,200", "Australian Camp": "2,060",
 
   // --- Khopra / Mohare / Muldai ---
-  "Khopra Danda": "4,020", "Chistibung": "3,000", "Muldai Viewpoint": "3,637",
-  "Muldai View Point": "3,637", "Khayer Lake": "4,827",
+  "Khopra Danda": "3,660", "Chistibung": "3,000", "Muldai Viewpoint": "3,637",
+  "Muldai View Point": "3,637", "Khayer Lake": "4,660",
   "Mohare Danda": "3,300", "Danda Kharka": "2,700", "Nangi Village": "2,300",
   "Nangi": "2,300", "Bans Kharka": "1,450", "Swanta": "2,200", "Swanta Village": "2,200",
 

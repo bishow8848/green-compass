@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { invalidateCachePattern, cacheKeys, nextCacheTag } from "@/lib/redis";
+import { invalidateCache, invalidateCachePattern, cacheKeys, nextCacheTag } from "@/lib/redis";
+import { stampChangedSections } from "@/lib/page-content-dates";
 
 export async function savePageContent(formData: FormData) {
   const session = await auth();
@@ -34,7 +35,6 @@ export async function savePageContent(formData: FormData) {
       hero: {
         title: formData.get("home_hero_title") as string,
         titleHighlight: formData.get("home_hero_title_highlight") as string,
-        badge: formData.get("home_hero_badge") as string,
         description: formData.get("home_hero_description") as string,
         backgroundImage: formData.get("home_hero_background") as string,
       },
@@ -282,8 +282,9 @@ export async function savePageContent(formData: FormData) {
       address: formData.get("footer_address") as string,
       socialLinks: JSON.parse(formData.get("footer_social_links") as string || "[]"),
       copyright: formData.get("footer_copyright") as string,
-      trustedBadge: formData.get("footer_trusted_badge") as string || "Trusted & Certified",
-      associatedHeading: formData.get("footer_associated_heading") as string || "We're Associated With",
+      // Empty hides the line in the footer, so it is saved as typed.
+      trustedBadge: ((formData.get("footer_trusted_badge") as string | null) ?? "").trim(),
+      associatedHeading: ((formData.get("footer_associated_heading") as string | null) ?? "").trim(),
       partners: JSON.parse(formData.get("footer_partners") as string || "[]"),
       activitiesHeading: formData.get("footer_activities_heading") as string || "Activities",
       companyHeading: formData.get("footer_company_heading") as string || "Company",
@@ -299,8 +300,14 @@ export async function savePageContent(formData: FormData) {
       card3Title: formData.get("footer_card3_title") as string || "Recognitions",
       recognitions: JSON.parse(formData.get("footer_recognitions") as string || "[]"),
       bottomLinks: JSON.parse(formData.get("footer_bottom_links") as string || "[]"),
+      // Registration and licence numbers (lib/licences.ts).
+      licences: JSON.parse(formData.get("footer_licences") as string || "{}"),
     };
   }
+
+  // The form submits every tab at once, so date only the pages whose content
+  // really changed: the sitemap reports these dates (app/sitemap.ts).
+  stampChangedSections(existingPageContent, pageContent);
 
   await prisma.siteSetting.upsert({
     where: { id: "site-settings" },
@@ -340,10 +347,14 @@ export async function savePageContent(formData: FormData) {
   await invalidateCachePattern(cacheKeys.pattern.site);
   await invalidateCachePattern(cacheKeys.pattern.blog);
   await invalidateCachePattern(cacheKeys.pattern.team);
+  // The footer (badges, links, contact cards) reads pageContent through a
+  // cache of its own, which would otherwise keep showing the old footer.
+  await invalidateCache(cacheKeys.footerSettings);
   // Redis and Next's Data Cache are separate layers. Expire the shared
   // page-content entry immediately so the redirected request blocks on the
   // freshly saved database value instead of receiving an older cached value.
   updateTag(nextCacheTag(cacheKeys.pageContent));
+  updateTag(nextCacheTag(cacheKeys.footerSettings));
   if (hasHomeFields) updateTag(nextCacheTag(cacheKeys.homeSettings));
   revalidatePath("/about");
   revalidatePath("/contact");

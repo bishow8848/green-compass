@@ -1170,3 +1170,37 @@ reused under the licence named in the row.
 | blog-festivals | mardi-treks/blog-festivals/blog-festivals-20-lukla-airport-dhc-6-twin-otter-yeti-airlines-nepal | Vyacheslav Argenberg | CC BY 4.0 |
 | blog-festivals | mardi-treks/blog-festivals/blog-festivals-21-hindu-festival-of-tihar-08 | Sushan116 | CC BY-SA 4.0 |
 | blog-festivals | mardi-treks/blog-festivals/blog-festivals-22-kukur-tihar-2 | rubber bullets | CC BY 2.0 |
+
+## Copyright-free blog photographs (CC0)
+
+Uploaded for the blog itself; no product page carries them. Every file is CC0
+(public domain dedication) on Wikimedia Commons, so no credit is required. They
+are listed here only to record where each came from.
+
+| Product | Cloudinary image | Source file on Wikimedia Commons | Licence |
+| --- | --- | --- | --- |
+| blog-free | mardi-treks/blog-free/blog-free-00-dusk-from-kirtipur-nepal | Dusk from Kirtipur, Nepal.jpg | CC0 |
+| blog-free | mardi-treks/blog-free/blog-free-01-view-from-kathmandu | View from Kathmandu.jpg | CC0 |
+| blog-free | mardi-treks/blog-free/blog-free-02-janaki-mandir-janakpur-nepal | Janaki Mandir Janakpur Nepal.jpg | CC0 |
+| blog-free | mardi-treks/blog-free/blog-free-03-nagarjun-national-park | Nagarjun National Park.jpg | CC0 |
+| blog-free | mardi-treks/blog-free/blog-free-04-trail-signboard-at-sano-deurali-in-shivapuri-nagarjun-nation | Trail signboard at Sano Deurali in Shivapuri Nagarjun National Park.jpg | CC0 |
+| blog-free | mardi-treks/blog-free/blog-free-05-lighting-lamps | Lighting Lamps!.jpg (cropped) | CC0 |
+| blog-free | mardi-treks/blog-free/blog-free-06-annapurna-base-camp-trekking-route | Annapurna Base Camp Trekking Route, Ghandruk, Nepal (Unsplash).jpg | CC0 |
+| blog-kathmandu | mardi-treks/blog-kathmandu/blog-kathmandu-02-kirtipur-swords | Kirtipur swords.jpg | CC0 |
+
+## Saipal Base Camp Trek (public domain)
+
+Hero and gallery of saipal-base-camp-trek, created by scripts/create-city-treks.mts.
+Every file is a US government work in the public domain (USAID photographs from
+Bajhang, October 2017; a NASA photograph from ISS Expedition 64), so no credit is
+required. They are listed here only to record where each came from.
+
+| Product | Cloudinary image | Source file on Wikimedia Commons | Licence |
+| --- | --- | --- | --- |
+| saipal-base-camp-trek | mardi-treks/saipal-base-camp-trek/saipal-base-camp-trek-00-terraced-hillsides-above-chainpur-bajhang | USAID Measuring Impact Conservation Enterprise Retrospective (Nepal; Asian Network for Sustainable Agriculture and Bioresrouces) (39396886595).jpg (Jason Houston for USAID) | Public domain |
+| saipal-base-camp-trek | mardi-treks/saipal-base-camp-trek/saipal-base-camp-trek-01-saipal-north-side-from-the-international-space-station | ISS064-E-12595 - View of Nepal - Saipal (North side) - Gurans Himal - Kairang Khola (cropped).jpg (NASA (ISS Expedition 64 crew)) | Public domain |
+| saipal-base-camp-trek | mardi-treks/saipal-base-camp-trek/saipal-base-camp-trek-02-terraced-farmland-in-the-valley-outside-chainpur | USAID Measuring Impact Conservation Enterprise Retrospective (Nepal; Asian Network for Sustainable Agriculture and Bioresrouces) (26421674608).jpg (Jason Houston for USAID) | Public domain |
+| saipal-base-camp-trek | mardi-treks/saipal-base-camp-trek/saipal-base-camp-trek-03-seti-river-at-chainpur-bajhang | USAID Measuring Impact Conservation Enterprise Retrospective (Nepal; Asian Network for Sustainable Agriculture and Bioresrouces) (40248952212).jpg (Jason Houston for USAID) | Public domain |
+| saipal-base-camp-trek | mardi-treks/saipal-base-camp-trek/saipal-base-camp-trek-04-hill-ridges-and-snow-peak-near-chainpur | USAID Measuring Impact Conservation Enterprise Retrospective (Nepal; Asian Network for Sustainable Agriculture and Bioresrouces) (39582544424).jpg (Jason Houston for USAID) | Public domain |
+| saipal-base-camp-trek | mardi-treks/saipal-base-camp-trek/saipal-base-camp-trek-05-lokta-paper-drying-in-a-bajhang-village | USAID Measuring Impact Conservation Enterprise Retrospective (Nepal; Asian Network for Sustainable Agriculture and Bioresrouces) (25422971217).jpg (Jason Houston for USAID) | Public domain |
+| saipal-base-camp-trek | mardi-treks/saipal-base-camp-trek/saipal-base-camp-trek-06-fields-and-farmhouse-near-chainpur | USAID Measuring Impact Conservation Enterprise Retrospective (Nepal; Asian Network for Sustainable Agriculture and Bioresrouces) (40248955822).jpg (Jason Houston for USAID) | Public domain |

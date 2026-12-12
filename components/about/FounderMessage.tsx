@@ -53,12 +53,8 @@ export function FounderMessage({ heading, message, founderName, founderRole, fou
               {founderRole && (
                 <p className="mt-1 text-sm text-white/80">{founderRole}</p>
               )}
-              {!founderName && !founderRole && (
-                <>
-                  <p className="text-xl font-bold text-white">Rajesh Gurung</p>
-                  <p className="mt-1 text-sm text-white/80">Founder & Lead Guide, Green Compass Treks</p>
-                </>
-              )}
+              {/* No made-up name when none is set: the founder is named in
+                  Admin → Page Manager, and in the organisation schema. */}
             </Reveal>
           </div>
 

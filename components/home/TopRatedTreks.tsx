@@ -4,6 +4,8 @@ import { Mountain, Clock, Star } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
 import { Reveal } from "@/components/motion";
+import { priceRange } from "@/lib/pricing";
+import { CardPrice } from "@/components/trek/CardPrice";
 
 export async function TopRatedTreks({
   heading,
@@ -37,6 +39,7 @@ export async function TopRatedTreks({
               },
               include: {
                 category: { select: { slug: true } },
+                pricingTiers: { select: { pricePerPerson: true } },
                 _count: { select: { reviews: true } },
               },
             })
@@ -100,8 +103,7 @@ export async function TopRatedTreks({
             const catSlug = trek.category?.slug || "treks";
             return (
               <Reveal key={trek.id} delay={(index % 3) * 0.08} className="h-full">
-                <Link
-                  href={`/${catSlug}/${trek.slug}`}
+                <article
                   className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-surface shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-10px_rgba(234,88,12,0.25)]"
                 >
                   {/* Image */}
@@ -113,6 +115,8 @@ export async function TopRatedTreks({
                         width={500}
                         height={375}
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        loading="lazy"
+                        decoding="async"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-surface-alt">
@@ -137,7 +141,7 @@ export async function TopRatedTreks({
                       <span className="rounded-full bg-surface-alt px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">
                         {trek.difficulty}
                       </span>
-                      <span className="ml-auto flex items-center gap-1 text-[10px] font-bold text-amber-500">
+                      <span className="ml-auto flex items-center gap-1 text-[10px] font-bold text-amber-700">
                         <Star className="h-4 w-4 fill-amber-400" />
                         {trek.avgRating}
                       </span>
@@ -145,24 +149,23 @@ export async function TopRatedTreks({
 
                     {/* Title */}
                     <h3 className="text-xl font-bold leading-tight text-foreground transition-colors group-hover:text-primary">
-                      {trek.title}
+                      {/* Only the trip's name is the link, so that is the link text search engines read; its ::after covers the card, so the whole card still clicks through. */}
+                      <Link href={`/${catSlug}/${trek.slug}`} className="after:absolute after:inset-0 after:z-10 after:content-['']">
+                        {trek.title}
+                      </Link>
                     </h3>
 
                     {/* Footer */}
-                    <div className="mt-auto flex items-end justify-between pt-6">
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-6">
                       <div className="flex flex-col gap-1 text-xs font-medium text-text-muted">
                         <span className="flex items-center gap-1.5">
                           <Clock className="h-3.5 w-3.5" /> {trek.duration} Days
                         </span>
-
                       </div>
-                      <div className="flex flex-col items-end">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-text-muted">From</span>
-                        <span className="text-xl font-black text-foreground">${trek.price.toLocaleString()}</span>
-                      </div>
+                      <CardPrice {...priceRange(trek.price, trek.pricingTiers)} />
                     </div>
                   </div>
-                </Link>
+                </article>
               </Reveal>
             );
           })}

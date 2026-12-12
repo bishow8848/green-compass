@@ -497,7 +497,7 @@ export const seasonalF: BlogContent[] = [
             },
           },
           { p: "If you are in the second column but have December dates, there are good answers. The [[trek:everest-view-trek|Everest View trek]] goes as far as Tengboche, stays below 3,900 metres and takes a week. The [[trek:pikey-peak-trek|Pikey Peak trek]] shows you Everest from the south without a flight. And the [[trek:everest-base-camp-helicopter-tour|Everest Base Camp helicopter tour]] lands at Kala Patthar and has you back in Kathmandu for lunch — in winter visibility, a remarkable morning." },
-          { p: "For the trek itself, the fourteen-day [[trek:everest-base-camp-trek|Everest Base Camp trek]] is the right length, and many winter trekkers choose the [[trek:everest-base-camp-trek-with-helicopter-return|helicopter return]] from Gorak Shep, which spares the cold walk back down and takes the return flight out of the fog's hands. The route in full is in our [[post:everest-base-camp-trek-complete-guide|complete guide]], and the month before in [[post:everest-base-camp-trek-in-november|Everest Base Camp in November]]." },
+          { p: "For the trek itself, the twelve-day [[trek:everest-base-camp-trek|Everest Base Camp trek]] is the right length, and many winter trekkers choose the [[trek:everest-base-camp-trek-with-helicopter-return|helicopter return]] from Gorak Shep, which spares the cold walk back down and takes the return flight out of the fog's hands. The month before is covered in [[post:everest-base-camp-trek-in-november|Everest Base Camp in November]]." },
         ],
       },
     ],
@@ -623,10 +623,10 @@ export const seasonalF: BlogContent[] = [
             table: {
               head: ["Trek", "Days", "The holiday version"],
               rows: [
-                ["[[trek:poonhill-trek-from-pokhara|Poon Hill from Pokhara]]", "3", "Walk in on the 29th; first sunrise of the year from the summit; back at Lakeside on New Year's Day"],
+                ["[[trek:poonhill-trek|Poon Hill from Pokhara]]", "3", "Walk in on the 29th; first sunrise of the year from the summit; back at Lakeside on New Year's Day"],
                 ["[[trek:poonhill-trek|Poon Hill trek]]", "7", "From Kathmandu, at an easy pace, with a night in Ghandruk"],
-                ["[[trek:mardi-himal-trek-from-pokhara|Mardi Himal from Pokhara]]", "5", "Christmas on a ridge under Machhapuchhre; snow likely near the top"],
-                ["[[trek:mohare-danda-trek-from-pokhara|Mohare Danda]]", "6", "Community lodges and an empty viewpoint, for those avoiding the crowds"],
+                ["[[trek:mardi-himal-trek|Mardi Himal from Pokhara]]", "5", "Christmas on a ridge under Machhapuchhre; snow likely near the top"],
+                ["[[trek:mohare-danda-trek|Mohare Danda]]", "6", "Community lodges and an empty viewpoint, for those avoiding the crowds"],
                 ["[[trek:langtang-valley-trek|Langtang Valley]]", "10", "A full trek with no flight; Christmas at Kyanjin Gompa"],
                 ["[[trek:everest-view-trek|Everest View trek]]", "7", "Christmas in Namche Bazaar, which has bakeries, bars and a view of Everest"],
               ],
@@ -643,7 +643,7 @@ export const seasonalF: BlogContent[] = [
           {
             ul: [
               "<strong>Chitwan:</strong> two or three nights. See the [[trek:chitwan-national-park-tour-3-days|three-day Chitwan tour]] and [[post:chitwan-national-park-guide|our guide to the park]].",
-              "<strong>Bardia:</strong> wilder, further, and the best chance of a tiger. Four nights at least; see the [[trek:bardia-national-park-tour-4-days|Bardia tour]].",
+              "<strong>Bardia:</strong> wilder, further, and the best chance of a tiger. Four nights at least; see the [[trek:bardia-jungle-safari-tour-5-days|Bardia tour]].",
               "<strong>Lumbini:</strong> the birthplace of the Buddha, comfortable only in winter. Pairs naturally with Chitwan; see the [[trek:lumbini-tour|Lumbini tour]].",
             ],
           },
@@ -689,7 +689,7 @@ export const seasonalF: BlogContent[] = [
       { question: "When is Tamu Lhosar in 2026?", answer: "Tamu Lhosar, the Gurung New Year, falls on 30 December 2026. It is celebrated with processions, traditional dress, music and feasting, most visibly in Pokhara and at Tundikhel in Kathmandu." },
       { question: "Do I need to book in advance for New Year in Nepal?", answer: "Yes for Pokhara between 28 December and 1 January, for Nagarkot and Sarangkot on New Year's Eve, and for Chitwan lodges over the holiday. Flights between Kathmandu and Pokhara on those days should also be booked early." },
     ],
-    relatedTreks: ["poonhill-trek-from-pokhara", "pokhara-day-tour-with-sarangkot-sunrise", "chitwan-national-park-tour-3-days", "kathmandu-pokhara-tour", "best-of-nepal-tour", "everest-view-trek"],
+    relatedTreks: ["poonhill-trek", "pokhara-day-tour-with-sarangkot-sunrise", "chitwan-national-park-tour-3-days", "kathmandu-pokhara-tour", "best-of-nepal-tour", "everest-view-trek"],
     tripsNote: "Short treks and tours that fit a holiday week at the end of December.",
     relatedPosts: [
       "trekking-in-nepal-in-december",

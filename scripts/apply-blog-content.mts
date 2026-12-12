@@ -60,6 +60,7 @@ import {
 } from "./blog-content/build";
 import { BLOG_IMAGES } from "./blog-content/images";
 import { ALL_POSTS } from "./blog-content/index";
+import { RETIRED_GUIDES } from "./blog-content/retired";
 import { TOPIC_ARTICLES, addTopicLinks } from "./blog-content/topic-links";
 import { formatNepalDateTime, nepalDateToPublishAt } from "../lib/blog-schedule";
 
@@ -70,18 +71,16 @@ const ONLY = new Set(
 );
 const RELATIONS_FILE = new URL("../lib/blog-related.json", import.meta.url);
 
+// The byline as it stands in the database (Admin → Authors), so a rerun of
+// this script never puts back an older name, role or bio.
 const AUTHOR = {
-  name: "Bishow",
+  name: "Bishow Devkota",
   slug: "bishow",
-  role: "Founder & Trek Leader, Green Compass Treks",
+  role: "Founder & Guide, Green Compass Treks",
   bio:
-    "<p>Bishow has been organising treks, peak climbs, and tours across Nepal for over a decade, " +
-    "from the teahouse trails of Annapurna and Everest to the restricted valleys of Mustang, Manaslu, " +
-    "and Dolpo. He writes the guides on this site from the trail itself — the permit desks, the lodge " +
-    "dining rooms, the pass crossings, and the questions guests actually ask before they book.</p>" +
-    "<p>Every article here is written to answer a real planning question: when to go, what it costs, " +
-    "how hard it is, and which route fits the time you have. If something on the site is out of date " +
-    "or you need advice on a specific itinerary, get in touch — the team replies within 24 hours.</p>",
+    "<p>Bishow Devkota founded Green Compass Treks in Lakeside, Pokhara, and still guides on the trail rather than running the company from a desk. Bishow has spent three years leading treks across the Annapurna region and beyond: the <a href=\"/treks/mardi-himal-trek\">Mardi Himal trek</a>, the <a href=\"/treks/annapurna-base-camp-trek\">Annapurna Base Camp trek</a>, the <a href=\"/treks/poonhill-trek\">Poon Hill trek</a> and the quieter <a href=\"/treks/khopra-danda-trek\">Khopra Danda trek</a> are the routes Bishow knows best. On the longer and higher itineraries the company sends its senior guide, <a href=\"/about/team/bhakti-ram-devkota\">Bhakti Ram Devkota</a>, who has more than twenty years in the Himalaya.</p>" +
+    "<p>The planning guides on this blog come out of that work: the permit counters, the teahouse dining rooms, the pass days, and the questions guests ask before they book. Each article answers one real planning question (when to go, what it costs, how hard it is, which route fits the time you have) and is checked against the trips the company actually runs. Where an article quotes a rule or a fee, it links to the office that sets it, such as the <a href=\"https://tourism.gov.np/\" rel=\"noopener\" target=\"_blank\">Department of Tourism</a>, the <a href=\"https://ntb.gov.np/\" rel=\"noopener\" target=\"_blank\">Nepal Tourism Board</a> or <a href=\"https://www.taan.org.np/\" rel=\"noopener\" target=\"_blank\">TAAN</a>.</p>" +
+    "<p>More about Bishow and the rest of the team is on <a href=\"/about/team/bishow-devkota\">Bishow's team page</a>. If something here is out of date, or you want advice on a specific itinerary, <a href=\"/contact\">get in touch</a>: the team replies within 24 hours.</p>",
 };
 
 /**
@@ -112,7 +111,7 @@ const MAX_GUIDES_PER_TREK = 6;
  * at most one slot, and only if one ranks high enough to take it; on a page
  * with room to spare they fill whatever is left.
  */
-const SEASONAL_CLUSTERS = new Set(["dashain", "tihar", "seasonal", "news"]);
+const SEASONAL_CLUSTERS = new Set(["dashain", "tihar", "seasonal", "news", "events", "winter"]);
 
 
 const NOW = new Date();
@@ -255,8 +254,10 @@ async function main() {
   // is still waiting for its date. Those join the list on the first run after
   // they go live.
   const guidesByTrek = new Map<string, BlogContent[]>();
-  for (const p of ALL_POSTS.filter(isLive)) {
-    for (const slug of p.relatedTreks) {
+  // A retired trip guide (blog-content/retired.ts) redirects to its product
+  // page, so no product page lists it.
+  for (const p of ALL_POSTS.filter(isLive).filter((p) => !RETIRED_GUIDES[p.slug])) {
+    for (const slug of new Set(p.relatedTreks)) {
       if (!treks.has(slug)) continue;
       const list = guidesByTrek.get(slug) ?? [];
       list.push(p);
@@ -450,6 +451,10 @@ async function main() {
     const publishAt = nepalDateToPublishAt(p.date)!;
     const ahead = !isLive(p);
     const existing = await prisma.blogPost.findUnique({ where: { slug: p.slug }, select: { status: true } });
+    const retired = Boolean(RETIRED_GUIDES[p.slug]);
+    // A retired trip guide was deleted from the database and its URL redirects
+    // to the product page: it is not created again.
+    if (retired && !existing) continue;
     if (!existing) {
       await prisma.blogPost.create({
         data: { ...data, slug: p.slug, publishedDate: publishAt, status: ahead ? "scheduled" : "published" },
@@ -462,7 +467,7 @@ async function main() {
       const reschedule = existing.status === "scheduled" && ahead;
       await prisma.blogPost.update({
         where: { slug: p.slug },
-        data: reschedule ? { ...data, publishedDate: publishAt } : data,
+        data: retired ? { ...data, status: "draft" } : reschedule ? { ...data, publishedDate: publishAt } : data,
       });
       updated++;
     }

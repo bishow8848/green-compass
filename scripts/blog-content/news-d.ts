@@ -112,7 +112,7 @@ export const newsD: BlogContent[] = [
           },
           {
             figure: {
-              image: trekImage("abc-trek-nepal", "04-jhinu-danda-bridge-kadoorie-bridge-1"),
+              image: trekImage("annapurna-base-camp-trek-with-mardi-himal-trek-from-pokhara", "05-jhinu-danda-bridge-kadoorie-bridge-1"),
               alt: "A long suspension footbridge crossing high above a stream gully between terraced green hillsides.",
               caption: "A trail bridge in the Annapurna foothills, hung high above its stream. Height is the one reliable defence against this kind of flood, for a bridge and for a bed.",
             },
@@ -183,7 +183,7 @@ export const newsD: BlogContent[] = [
     ],
     tags: ["trekking safety", "flash floods", "trail news", "nepal trekking", "glacial lakes"],
     meta: {
-      title: "Floods Without Rain in the Himalaya: A Trekker's Safety Guide",
+      title: "Floods Without Rain in the Himalaya: Trekker Safety",
       description: "Why Himalayan rivers flood from a clear sky: landslide dams, ice avalanches and glacial lakes. The warning signs, and what trekkers should do.",
       keywords: "flash flood Himalaya, landslide dam outburst flood, glacial lake outburst flood Nepal, trekking safety flood, Budhi Gandaki flood cause, flood warning signs, Nepal flood alert, GLOF Nepal",
     },

@@ -1,10 +1,4 @@
-"use client";
-
-import { useMemo } from "react";
-import { stagger, type MotionStyle } from "framer-motion";
-import * as m from "framer-motion/m";
-import { DISTANCE, DURATION, EASE_OUT, STAGGER, hiddenOffset, type RevealFrom } from "./presets";
-import { useReveal } from "./useReveal";
+import { DISTANCE, DURATION, STAGGER, type RevealFrom } from "./presets";
 
 /** Tags a reveal can render as, so wrappers never change the document outline. */
 export type MotionTag =
@@ -12,25 +6,20 @@ export type MotionTag =
   | "ul" | "ol" | "li" | "span" | "p" | "h1" | "h2" | "h3" | "h4"
   | "figure" | "blockquote" | "form" | "dl" | "label";
 
-// Motion's own handlers for these names take different arguments.
-type PassthroughProps = Omit<
-  React.HTMLAttributes<HTMLElement>,
-  "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd" | "style"
-> & { style?: React.CSSProperties };
+type PassthroughProps = React.HTMLAttributes<HTMLElement>;
 
-function itemVariants(from: RevealFrom, distance: number, duration: number, delay: number) {
+/**
+ * Scroll reveals are plain elements carrying data attributes, rendered on the
+ * server like any other HTML: nothing to hydrate, however many a page has.
+ * The one RevealController (reveals.ts) in the layout plays them.
+ */
+function revealAttributes(from: RevealFrom, distance: number, duration: number, delay: number) {
+  // Only what differs from the defaults: these go into the page's data as well as its HTML.
   return {
-    // Arming an off-screen element must not be seen, so it does not animate.
-    hidden: { opacity: 0, ...hiddenOffset(from, distance), transition: { duration: 0 } },
-    visible: {
-      opacity: 1,
-      x: 0,
-      y: 0,
-      scale: 1,
-      scaleX: 1,
-      scaleY: 1,
-      transition: { duration, delay, ease: EASE_OUT },
-    },
+    "data-reveal": from,
+    ...(distance !== DISTANCE && { "data-reveal-distance": distance }),
+    ...(duration !== DURATION.base && { "data-reveal-duration": duration }),
+    ...(delay > 0 && { "data-reveal-delay": delay }),
   };
 }
 
@@ -52,22 +41,10 @@ export function Reveal({
   delay = 0,
   duration = DURATION.base,
   distance = DISTANCE,
-  style,
-  children,
   ...rest
 }: RevealProps) {
-  const reveal = useReveal<HTMLDivElement>();
-  const variants = useMemo(
-    () => itemVariants(from, distance, duration, delay),
-    [from, distance, duration, delay]
-  );
-  const Tag = m[as] as typeof m.div;
-
-  return (
-    <Tag data-reveal="" variants={variants} style={style as MotionStyle} {...rest} {...reveal}>
-      {children}
-    </Tag>
-  );
+  const Tag = as as "div";
+  return <Tag {...revealAttributes(from, distance, duration, delay)} {...rest} />;
 }
 
 interface StaggerProps extends PassthroughProps {
@@ -84,22 +61,9 @@ interface StaggerProps extends PassthroughProps {
  * row of stats. For long grids, give each card its own `Reveal` so lower rows
  * wait until they are actually scrolled to.
  */
-export function Stagger({ as = "div", gap = STAGGER, delay = 0, style, children, ...rest }: StaggerProps) {
-  const reveal = useReveal<HTMLDivElement>();
-  const variants = useMemo(
-    () => ({
-      hidden: {},
-      visible: { transition: { delayChildren: stagger(gap, { startDelay: delay }) } },
-    }),
-    [gap, delay]
-  );
-  const Tag = m[as] as typeof m.div;
-
-  return (
-    <Tag variants={variants} style={style as MotionStyle} {...rest} {...reveal}>
-      {children}
-    </Tag>
-  );
+export function Stagger({ as = "div", gap = STAGGER, delay = 0, ...rest }: StaggerProps) {
+  const Tag = as as "div";
+  return <Tag data-stagger={gap} {...(delay > 0 && { "data-stagger-delay": delay })} {...rest} />;
 }
 
 interface StaggerItemProps extends PassthroughProps {
@@ -115,19 +79,8 @@ export function StaggerItem({
   from = "bottom",
   duration = DURATION.base,
   distance = DISTANCE,
-  style,
-  children,
   ...rest
 }: StaggerItemProps) {
-  const variants = useMemo(
-    () => itemVariants(from, distance, duration, 0),
-    [from, distance, duration]
-  );
-  const Tag = m[as] as typeof m.div;
-
-  return (
-    <Tag data-reveal="" variants={variants} style={style as MotionStyle} {...rest}>
-      {children}
-    </Tag>
-  );
+  const Tag = as as "div";
+  return <Tag {...revealAttributes(from, distance, duration, 0)} data-reveal-item="" {...rest} />;
 }

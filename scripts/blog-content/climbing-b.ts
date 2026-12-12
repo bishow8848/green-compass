@@ -134,7 +134,7 @@ export const climbingB: BlogContent[] = [
     ],
     tags: ["mera peak", "island peak", "peak climbing", "comparison", "mountaineering"],
     meta: {
-      title: "Mera Peak vs Island Peak: Which Trekking Peak Should You Climb?",
+      title: "Mera Peak vs Island Peak: Which Should You Climb?",
       description: "Nepal's two most popular 6,000 m trekking peaks compared on altitude, technical difficulty, summit day, approach and views — with a clear recommendation.",
       keywords: "Mera Peak vs Island Peak, which trekking peak Nepal, Island Peak or Mera, first 6000m peak",
     },

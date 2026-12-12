@@ -1,10 +1,10 @@
 "use client";
 
-import { Fragment, useState, useEffect, startTransition } from "react";
+import { Fragment, useState, useEffect, useRef, startTransition } from "react";
 import { AnimatePresence, stagger } from "framer-motion";
 import * as m from "framer-motion/m";
 import { Reveal } from "@/components/motion";
-import { EASE_OUT, SPRING_SNAPPY, SPRING_SOFT } from "@/components/motion/presets";
+import { EASE_OUT, SPRING_SOFT } from "@/components/motion/presets";
 
 type TocItem = {
   id: string;
@@ -13,6 +13,8 @@ type TocItem = {
 };
 
 type BlogSidebarProps = {
+  /** Built on the server, so the links are in the page's HTML for search
+   *  engines too. Left out, the list is built from the page in the browser. */
   tocItems?: TocItem[];
 };
 
@@ -20,6 +22,11 @@ export default function BlogSidebar({ tocItems: providedItems }: BlogSidebarProp
   const [autoItems, setAutoItems] = useState<TocItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
+  // The panel is on screen at the top of the page on phones, so the floating
+  // button (which opens the same list as a drawer) waits until it has
+  // scrolled away — never two copies in view at once.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [panelInView, setPanelInView] = useState(true);
 
   // If no tocItems prop is passed, build the TOC from the article's own
   // headings plus the page sections that opt in with data-toc (FAQs, related
@@ -41,6 +48,18 @@ export default function BlogSidebar({ tocItems: providedItems }: BlogSidebarProp
   }, [providedItems]);
 
   const tocItems = providedItems ?? autoItems;
+  const hasItems = tocItems.length > 0;
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    // The top margin is the navbar: a panel tucked behind it counts as gone.
+    const observer = new IntersectionObserver(([entry]) => setPanelInView(entry.isIntersecting), {
+      rootMargin: "-64px 0px 0px 0px",
+    });
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [hasItems]);
 
   const handleItemClick = (id: string) => {
     setIsOpen(false);
@@ -78,13 +97,11 @@ export default function BlogSidebar({ tocItems: providedItems }: BlogSidebarProp
 
   return (
     <>
-      {/* Menu Button - Hidden on lg and above, positioned left, slightly below top */}
-      <m.button
+      {/* Menu Button - phones only, once the panel itself is out of view */}
+      {!panelInView && (
+      <button
         onClick={() => setIsOpen(true)}
-        initial={{ opacity: 0, x: -16 }}
-        animate={{ opacity: 1, x: 0, transition: { ...SPRING_SNAPPY, delay: 0.4 } }}
-        whileTap={{ scale: 0.9 }}
-        className="lg:hidden fixed top-[5.5rem] left-4 flex items-center justify-center h-10 w-10 rounded-lg border border-border/40 backdrop-blur-md shadow-sm transition-opacity duration-300 hover:opacity-70 z-40"
+        className="arrives animate-[slide-in-left_0.4s_cubic-bezier(0.22,1,0.36,1)_0.4s_backwards] active:scale-90 lg:hidden fixed top-[5.5rem] left-4 flex items-center justify-center h-10 w-10 rounded-lg border border-border/40 backdrop-blur-md shadow-sm transition-opacity duration-300 hover:opacity-70 z-40"
         aria-label="Open table of contents"
         title="Table of Contents"
       >
@@ -101,11 +118,15 @@ export default function BlogSidebar({ tocItems: providedItems }: BlogSidebarProp
             d="M4 6h16M4 12h16M4 18h16"
           />
         </svg>
-      </m.button>
+      </button>
+      )}
 
-      {/* Desktop sidebar - Hidden below lg */}
-      <Reveal from="right" className="hidden lg:flex lg:flex-col rounded-2xl border border-border/40 shadow-sm overflow-hidden max-h-[70vh]">
-        <div className="shrink-0 px-6 py-6 border-b border-border/40">
+      {/* The contents panel: the right-hand column on desktop and, because the
+          page lays its columns out in reverse below lg, above the text on
+          phones — one list in both places, never two copies. */}
+      <div ref={panelRef}>
+      <Reveal from="right" className="flex flex-col rounded-2xl border border-border/40 shadow-sm overflow-hidden max-h-[60vh] lg:max-h-[70vh]">
+        <div className="shrink-0 px-5 py-4 lg:px-6 lg:py-6 border-b border-border/40">
           <div className="flex items-center gap-2">
             <div className="h-1.5 w-6 rounded-full bg-primary" />
             <h3 className="text-sm font-black uppercase tracking-[0.2em] text-foreground">
@@ -113,10 +134,11 @@ export default function BlogSidebar({ tocItems: providedItems }: BlogSidebarProp
             </h3>
           </div>
         </div>
-        <nav className="flex-1 min-h-0 overflow-y-auto p-3">
+        <nav aria-label="Contents" className="flex-1 min-h-0 overflow-y-auto p-2 lg:p-3">
           <TocList tocItems={tocItems} activeId={activeId} onItemClick={handleItemClick} />
         </nav>
       </Reveal>
+      </div>
 
       {/* Mobile modal */}
       <AnimatePresence>
@@ -213,7 +235,7 @@ function TocList({
               e.preventDefault();
               onItemClick(item.id);
             }}
-            className={`toc-link group relative px-4 py-3 flex items-center gap-3 rounded-xl transition-opacity duration-300 hover:opacity-70 ${
+            className={`toc-link group relative px-4 py-2.5 lg:py-3 flex items-center gap-3 rounded-xl transition-opacity duration-300 hover:opacity-70 ${
               isActive ? "opacity-80" : ""
             }`}
           >
@@ -224,7 +246,7 @@ function TocList({
             />
             <span
               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[10px] font-black transition-all duration-300 group-hover:scale-110 ${
-                isActive ? "bg-primary/20 text-primary" : "text-foreground/60"
+                isActive ? "bg-primary/10 text-primary" : "text-text-muted"
               }`}
             >
               {String(index + 1).padStart(2, "0")}

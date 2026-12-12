@@ -42,6 +42,19 @@ export type FullDay = {
   html: string;
 };
 
+/** A hero or gallery photo sourced from Wikimedia Commons (see scripts/images/upload.mts). */
+export type TrekPhoto = {
+  /** Descriptive file name; the Cloudinary public id is built from it. */
+  file: string;
+  /** The Commons original. */
+  url: string;
+  /** The Commons file page title, for the credits record. */
+  commons: string;
+  artist: string;
+  alt: string;
+  caption: string;
+};
+
 /** Wraps paragraphs into the <p>…</p> shape the editor and page already use. */
 export const p = (...paras: string[]) => paras.map((t) => `<p>${t}</p>`).join("");
 

@@ -28,6 +28,8 @@ interface HeaderMegaMenuProps {
   href: string;
   /** Region groups — shown as tabs on the left pane. */
   groups: MegaMenuGroup[];
+  /** Region hub pages; a region named here links to its hub (label = region name). */
+  hubs?: { label: string; href: string }[];
   /** Currently active region tab (name). */
   activeRegion: string | null;
   /** Called when the user hovers/focuses a region tab. */
@@ -58,6 +60,7 @@ export function HeaderMegaMenu({
   label,
   href,
   groups,
+  hubs,
   activeRegion,
   onRegionChange,
   onNavigate,
@@ -202,6 +205,20 @@ export function HeaderMegaMenu({
                     {activeGroup.treks.length} treks
                   </span>
                 )}
+                {(() => {
+                  const hub = activeGroup ? hubs?.find((h) => h.label === activeGroup.region) : undefined;
+                  return hub ? (
+                    <Link
+                      href={hub.href}
+                      role="menuitem"
+                      onClick={onNavigate}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                    >
+                      Region guide
+                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    </Link>
+                  ) : null;
+                })()}
               </div>
 
               <div

@@ -110,9 +110,8 @@ export const annapurnaB: BlogContent[] = [
         blocks: [
           {
             ul: [
-              "<strong>[[trek:annapurna-circuit-trek|Annapurna Circuit, 15 days]]</strong> — the standard and best-acclimatised version.",
-              "<strong>[[trek:annapurna-circuit-with-tilicho-lake-trek|Circuit with Tilicho Lake, 14 days]]</strong> — the Tilicho detour also doubles as excellent pre-pass acclimatisation.",
-              "<strong>[[trek:short-annapurna-circuit-trek|Short Annapurna Circuit, 7 days]]</strong> — jeep transfers to Manang, then the pass. Graded challenging, and only for trekkers with previous altitude experience.",
+              "<strong>[[trek:annapurna-circuit-trek|Annapurna Circuit, 12 days]]</strong> — the standard and best-acclimatised version.",
+              "<strong>[[trek:annapurna-circuit-with-tilicho-lake-trek|Circuit with Tilicho Lake, 11 days]]</strong> — the Tilicho detour also doubles as excellent pre-pass acclimatisation.",
               "<strong>[[trek:saribung-pass-trek|Saribung Pass]]</strong> and other high-pass treks in the region, for trekkers who want more than one 5,000 m crossing.",
             ],
           },
@@ -133,7 +132,6 @@ export const annapurnaB: BlogContent[] = [
     relatedTreks: [
       "annapurna-circuit-trek",
       "annapurna-circuit-with-tilicho-lake-trek",
-      "short-annapurna-circuit-trek",
       "jomsom-muktinath-trek",
     ],
     tripsNote: "Itineraries that cross Thorong La, all run anticlockwise with acclimatisation days at Manang.",
@@ -145,7 +143,7 @@ export const annapurnaB: BlogContent[] = [
     ],
     tags: ["thorong la", "annapurna circuit", "high pass", "nepal trekking"],
     meta: {
-      title: "Crossing Thorong La: The Biggest Day on the Annapurna Circuit",
+      title: "Crossing Thorong La: Annapurna Circuit's Biggest Day",
       description: "The Thorong La crossing hour by hour — why direction matters, how to prepare at Manang, what to wear, what can go wrong, and which itineraries cross it.",
       keywords: "Thorong La pass, Thorong La crossing, Annapurna Circuit pass, Thorong Phedi High Camp, Muktinath descent",
     },
@@ -186,7 +184,7 @@ export const annapurnaB: BlogContent[] = [
               ],
             },
           },
-          { p: "We run it as a [[trek:mardi-himal-trek|9-day trek from Kathmandu]] and a [[trek:mardi-himal-trek-from-pokhara|5-day trek from Pokhara]], and combine it with the Sanctuary on the [[trek:mardi-himal-trek-with-annapurna-base-camp|14-day double base camp route]]." },
+          { p: "We run it as a [[trek:mardi-himal-trek|5-day trek from Pokhara]] and a [[trek:mardi-himal-trek|5-day trek from Pokhara]], and combine it with the Sanctuary on the [[trek:mardi-himal-trek-with-annapurna-base-camp|10-day double base camp route]]." },
         ],
       },
       {
@@ -320,7 +318,7 @@ export const annapurnaB: BlogContent[] = [
               rows: [
                 ["[[trek:poonhill-trek|Poon Hill]]", "7", "2,885 m", "Easier and lower, a single sunrise viewpoint, much busier"],
                 ["[[trek:annapurna-base-camp-trek|Annapurna Base Camp]]", "9", "4,130 m", "Higher and more dramatic, busier, and mountains ringed rather than overhead"],
-                ["[[trek:khopra-danda-trek|Khopra Danda]]", "13", "4,020 m", "Similar ridge character, community lodges, even quieter"],
+                ["[[trek:khopra-danda-trek|Khopra Danda]]", "9", "4,660 m", "Similar ridge character, community lodges, even quieter"],
                 ["[[trek:mohare-danda-trek|Mohare Danda]]", "10", "3,300 m", "Community-owned lodges, gentler, fewer mountains overhead"],
                 ["[[trek:khori-himal-trek|Khori Himal]]", "10", "3,850 m", "Newer still and almost unvisited"],
                 ["[[trek:mardi-himal-trek-with-annapurna-base-camp|Mardi plus ABC]]", "14", "4,500 m", "Both, which is the best two weeks available in the Annapurna region"],
@@ -349,9 +347,7 @@ export const annapurnaB: BlogContent[] = [
     ],
     relatedTreks: [
       "mardi-himal-trek",
-      "mardi-himal-trek-from-pokhara",
       "mardi-himal-trek-with-annapurna-base-camp",
-      "annapurna-base-camp-trek-with-mardi-himal-trek-from-pokhara",
     ],
     tripsNote: "The Mardi Himal ridge on its own, or linked to the Annapurna Sanctuary.",
     relatedPosts: [
@@ -402,7 +398,7 @@ export const annapurnaB: BlogContent[] = [
               ],
             },
           },
-          { p: "We run it as a [[trek:poonhill-trek|7-day trek from Kathmandu]] and a [[trek:poonhill-trek-from-pokhara|3-day trek from Pokhara]], and it combines naturally with the Annapurna Sanctuary on [[trek:annapurna-base-camp-trek-with-ghorepani-poonhill-trek|this 12-day itinerary]]." },
+          { p: "We run it as a [[trek:poonhill-trek|3-day trek from Pokhara]], and it combines naturally with the Annapurna Sanctuary on [[trek:annapurna-base-camp-trek-with-ghorepani-poonhill-trek|this 8-day itinerary]]." },
         ],
       },
       {
@@ -565,7 +561,6 @@ export const annapurnaB: BlogContent[] = [
     ],
     relatedTreks: [
       "poonhill-trek",
-      "poonhill-trek-from-pokhara",
       "annapurna-base-camp-trek-with-ghorepani-poonhill-trek",
       "mohare-danda-trek",
       "khopra-danda-trek",
@@ -619,7 +614,7 @@ export const annapurnaB: BlogContent[] = [
               ],
             },
           },
-          { p: "We run it as a [[trek:tilicho-lake-trek|12-day Tilicho Lake Trek]], a [[trek:short-tilicho-lake-trek|9-day short version]] using jeep transfers, and as part of the [[trek:annapurna-circuit-with-tilicho-lake-trek|14-day circuit with Tilicho]]." },
+          { p: "We run it as a [[trek:tilicho-lake-trek|10-day Tilicho Lake Trek]] and as part of the [[trek:annapurna-circuit-with-tilicho-lake-trek|11-day circuit with Tilicho]]." },
         ],
       },
       {
@@ -655,7 +650,7 @@ export const annapurnaB: BlogContent[] = [
         h2: "Tilicho as Acclimatisation for Thorong La",
         blocks: [
           { p: "One of the strongest arguments for adding Tilicho to the Annapurna Circuit is that it is superb preparation for the pass. The detour takes you from Manang at 3,519 m to a night at 4,150 m and a day walk to 4,919 m, then back down — which is textbook climb high, sleep low, at exactly the altitudes that matter before Thorong La." },
-          { p: "Trekkers who do Tilicho before the pass generally find Thorong La substantially easier than those who go straight up the Marsyangdi. On the [[trek:annapurna-circuit-with-tilicho-lake-trek|14-day circuit with Tilicho]] that is the design rather than a side effect." },
+          { p: "Trekkers who do Tilicho before the pass generally find Thorong La substantially easier than those who go straight up the Marsyangdi. On the [[trek:annapurna-circuit-with-tilicho-lake-trek|11-day circuit with Tilicho]] that is the design rather than a side effect." },
           { p: "The other option — Tilicho on its own, returning to Manang and walking out — gives you the lake at 4,919 m without a pass crossing, which suits trekkers who want the altitude and the landscape without committing to Thorong La. Our [[post:thorong-la-pass-crossing-guide|Thorong La guide]] covers that decision." },
         ],
       },
@@ -687,7 +682,6 @@ export const annapurnaB: BlogContent[] = [
     ],
     relatedTreks: [
       "tilicho-lake-trek",
-      "short-tilicho-lake-trek",
       "annapurna-circuit-with-tilicho-lake-trek",
       "annapurna-circuit-trek",
     ],

@@ -12,6 +12,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
+import { publishedLicences } from "@/lib/licences";
+import { LEGAL_PAGES, getPublishedLegalSlugs } from "@/lib/legal-pages";
 
 const CLOUDINARY_BASE = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/`;
 
@@ -62,7 +64,31 @@ function SocialIcon({ platform }: { platform: string }) {
   return <span className="text-xs font-bold">𝕏</span>;
 }
 
+/** "https://www.instagram.com/greencompasstreks/" → "@greencompasstreks". */
+function instagramHandle(url: string): string {
+  const name = url.replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop();
+  return name ? `@${name}` : "Instagram";
+}
+
+/** A logo or award in the footer; `href` is its live profile or registration page. */
+type BadgeItem = { name: string; src: string; href?: string };
+
+/** Links a badge to the page that proves it, once the admin has given one. */
+function BadgeLink({ item, className, style, children }: { item: BadgeItem; className: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  return item.href && /^https?:\/\//i.test(item.href) ? (
+    <a href={item.href} target="_blank" rel="noopener noreferrer" className={className} style={style}>
+      {children}
+    </a>
+  ) : (
+    <div className={className} style={style}>
+      {children}
+    </div>
+  );
+}
+
 export async function Footer() {
+  // Started first so it runs alongside the reads below.
+  const legalSlugsPromise = getPublishedLegalSlugs().catch(() => [] as string[]);
   const latestBlogs = await getCachedOrFetch(
     cacheKeys.footerLatestBlogs,
     () => prisma.blogPost.findMany({
@@ -94,46 +120,76 @@ export async function Footer() {
   const phone = footer.phone || "+977-1-4XXXXXX";
   const address = footer.address || "Kathmandu, Nepal";
   const socialLinks = footer.socialLinks && footer.socialLinks.length > 0 ? footer.socialLinks : [];
+  const instagramUrl: string | undefined = socialLinks.find((link: any) => link.platform === "instagram" && link.url)?.url;
   const copyright = footer.copyright || `© ${new Date().getFullYear()} Green Compass Treks. All rights reserved.`;
 
-  const trustedBadge: string = footer.trustedBadge || "Trusted & Certified";
-  const associatedHeading: string = footer.associatedHeading || "We're Associated With";
-  const partners: { name: string; src: string }[] = footer.partners || [];
+  // The two lines above the partner logos, written in Admin → Page Manager →
+  // Footer. Left empty, nothing is shown in their place.
+  const trustedBadge: string = typeof footer.trustedBadge === "string" ? footer.trustedBadge.trim() : "";
+  const associatedHeading: string = typeof footer.associatedHeading === "string" ? footer.associatedHeading.trim() : "";
+  const partners: BadgeItem[] = footer.partners || [];
   const companyHeading: string = footer.companyHeading || "Company";
   const companyLinks: { label: string; href: string }[] = footer.companyLinks || [];
   const recommendedLabel: string = footer.recommendedLabel || "Recommended On:";
-  const recommendedOn: { name: string; src: string }[] = footer.recommendedOn || [];
+  const recommendedOn: BadgeItem[] = footer.recommendedOn || [];
   const followUsLabel: string = footer.followUsLabel || "Follow Us On:";
   const card1Title: string = footer.card1Title || "Green Compass Treks";
   const card2Title: string = footer.card2Title || "Speak with a Representative";
   const representative: { name?: string; title?: string; avatar?: string; phone?: string; whatsapp?: string } = footer.representative || {};
   const card3Title: string = footer.card3Title || "Recognitions";
-  const recognitions: { name: string; src: string }[] = footer.recognitions || [];
-  const bottomLinks: { label: string; href: string }[] = footer.bottomLinks || [];
+  const recognitions: BadgeItem[] = footer.recognitions || [];
+  // The admin's own links (Page Manager → Footer), then the published legal
+  // pages, unless the admin has already listed them.
+  const adminBottomLinks: { label: string; href: string }[] = footer.bottomLinks || [];
+  const legalSlugs = await legalSlugsPromise;
+  const listed = new Set(adminBottomLinks.map((link) => String(link.href || "").replace(/\/+$/, "")));
+  const bottomLinks = [
+    ...adminBottomLinks,
+    ...LEGAL_PAGES.filter((page) => legalSlugs.includes(page.slug) && !listed.has(`/${page.slug}`)).map((page) => ({
+      label: page.label,
+      href: `/${page.slug}`,
+    })),
+  ];
+  const licences = publishedLicences(footer.licences);
 
   return (
-    <footer className="relative mt-12" data-pdf-hide="">
-      {/* ── Partners Strip ── */}
+    <footer
+      className="below-fold relative mt-12"
+      style={{ "--tall": "2140px", "--wide": "1350px" } as React.CSSProperties}
+      data-pdf-hide=""
+    >
+      {/* ── Partners Strip ── Left out when the admin has given it neither
+          labels nor partners, rather than leaving an empty band. */}
+      {(trustedBadge || associatedHeading || partners.length > 0) && (
       <div className="bg-background py-14 text-center sm:py-16">
-        <Stagger>
-          <StaggerItem
-            as="span"
-            className="mb-2 inline-block text-[11px] font-bold uppercase tracking-[0.28em]"
-            style={{ color: "var(--color-primary)" }}
-          >
-            {trustedBadge}
-          </StaggerItem>
-          <StaggerItem as="h3" className="mb-8 text-xl font-bold text-foreground">
-            {associatedHeading}
-          </StaggerItem>
-        </Stagger>
+        {(trustedBadge || associatedHeading) && (
+          <Stagger className="mb-8">
+            {trustedBadge && (
+              <StaggerItem
+                as="span"
+                className="mb-2 inline-block text-[11px] font-bold uppercase tracking-[0.28em]"
+                style={{ color: "var(--color-primary)" }}
+              >
+                {trustedBadge}
+              </StaggerItem>
+            )}
+            {/* The footer's top heading: an h2, so it follows any page's outline.
+                Never rendered empty: an empty heading reads as an untitled section. */}
+            {associatedHeading && (
+              <StaggerItem as="h2" className="text-xl font-bold text-foreground">
+                {associatedHeading}
+              </StaggerItem>
+            )}
+          </Stagger>
+        )}
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-5 px-4">
           {partners.map((partner, i) => {
             const partnerSrc = imgSrc(partner.src, 112);
 
             return (
               <Reveal key={partner.name} from="scale" delay={i * 0.05}>
-                <div
+                <BadgeLink
+                  item={partner}
                   className={`group flex h-20 items-center justify-center rounded-2xl border border-border bg-surface p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${
                     partnerSrc ? "w-20 grayscale hover:grayscale-0" : "max-w-[170px] px-4"
                   }`}
@@ -145,6 +201,8 @@ export async function Footer() {
                       alt={partner.name}
                       width={56}
                       height={56}
+                      loading="lazy"
+                      decoding="async"
                       className="h-14 w-14 object-contain transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
@@ -154,12 +212,13 @@ export async function Footer() {
                       {partner.name}
                     </span>
                   )}
-                </div>
+                </BadgeLink>
               </Reveal>
             );
           })}
         </div>
       </div>
+      )}
 
       {/* ── Mountain Banner SVG ── */}
       <Reveal
@@ -171,8 +230,10 @@ export async function Footer() {
         <img
           src="/images/footer/footer-illustrator.svg"
           alt=""
+          role="presentation"
           width={1920}
           height={272}
+          loading="lazy"
           decoding="async"
           className="h-full w-full object-cover object-bottom"
         />
@@ -181,7 +242,9 @@ export async function Footer() {
       {/* ── Footer Main ── */}
       <div
         className="relative overflow-hidden"
-        style={{ backgroundColor: "var(--color-footer)" }}
+        // The primary green is dark enough for text on white; on this dark green
+        // its accents take the vivid brand green instead.
+        style={{ backgroundColor: "var(--color-footer)", "--color-primary": "var(--color-brand)" } as React.CSSProperties}
       >
         <div className="relative mx-auto max-w-7xl px-5 pb-8 pt-14 text-center sm:px-8 sm:text-left lg:px-10 lg:pt-20">
           {/* 2×2 on mobile, 4 columns on desktop */}
@@ -195,10 +258,11 @@ export async function Footer() {
               >
                 {siteLogo ? (
                   <img
-                    src={imgSrc(siteLogo, 640)}
+                    src={imgSrc(siteLogo, 384)}
                     alt="Green Compass Treks"
                     width={240}
                     height={160}
+                    loading="lazy"
                     decoding="async"
                     className="h-auto max-h-24 w-auto max-w-full object-contain sm:max-h-32 sm:max-w-[320px]"
                   />
@@ -217,7 +281,7 @@ export async function Footer() {
                       Green Compass Treks
                       <small
                         className="block text-[10px] font-semibold uppercase tracking-[0.22em]"
-                        style={{ color: "var(--color-primary)" }}
+                        style={{ color: "var(--color-primary-light)" }}
                       >
                         Trekking &amp; Travel
                       </small>
@@ -244,11 +308,12 @@ export async function Footer() {
                   { label: "Treks", href: "/treks" },
                   { label: "Tours", href: "/tours" },
                   { label: "Climbing", href: "/climbing" },
+                  { label: "Activities", href: "/activities" },
                 ].map((item) => (
                   <li key={item.label}>
                     <Link
                       href={item.href}
-                      className="group inline-flex items-center gap-2 text-sm transition-colors hover:text-[var(--color-primary)]"
+                      className="group inline-flex items-center gap-2 text-sm transition-colors hover:text-[var(--color-primary-light)]"
                       style={{ color: "rgba(255,255,255,0.65)" }}
                     >
                       <ChevronRight
@@ -279,7 +344,7 @@ export async function Footer() {
                   <li key={item.label}>
                     <Link
                       href={item.href}
-                      className="group inline-flex items-center gap-2 text-sm transition-colors hover:text-[var(--color-primary)]"
+                      className="group inline-flex items-center gap-2 text-sm transition-colors hover:text-[var(--color-primary-light)]"
                       style={{ color: "rgba(255,255,255,0.65)" }}
                     >
                       <ChevronRight
@@ -310,7 +375,7 @@ export async function Footer() {
                   <li key={post.slug}>
                     <Link
                       href={`/blog/${post.slug}`}
-                      className="group inline-flex items-start gap-2 text-sm transition-colors hover:text-[var(--color-primary)]"
+                      className="group inline-flex items-start gap-2 text-sm transition-colors hover:text-[var(--color-primary-light)]"
                       style={{ color: "rgba(255,255,255,0.65)" }}
                     >
                       <ChevronRight
@@ -342,8 +407,9 @@ export async function Footer() {
                   const logoSrc = imgSrc(item.src, 150);
 
                   return (
-                    <div
+                    <BadgeLink
                       key={item.name}
+                      item={item}
                       className={`flex h-10 items-center justify-center rounded-md px-3 opacity-70 transition-all duration-300 hover:opacity-100 ${
                         logoSrc ? "grayscale hover:grayscale-0" : ""
                       }`}
@@ -355,6 +421,7 @@ export async function Footer() {
                           alt={item.name}
                           width={150}
                           height={48}
+                          loading="lazy"
                           decoding="async"
                           className="h-6 w-auto object-contain"
                         />
@@ -366,7 +433,7 @@ export async function Footer() {
                           {item.name}
                         </span>
                       )}
-                    </div>
+                    </BadgeLink>
                   );
                 })}
               </div>
@@ -389,8 +456,8 @@ export async function Footer() {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={link.platform}
-                        className="flex h-8 w-8 items-center justify-center rounded-full transition-all hover:-translate-y-0.5 hover:bg-[var(--color-primary)]"
+                        aria-label={`Green Compass Treks on ${link.platform}`}
+                        className="flex h-8 w-8 items-center justify-center rounded-full transition-all hover:-translate-y-0.5 hover:bg-primary"
                         style={{
                           backgroundColor: "rgba(255,255,255,0.08)",
                           color: "var(--color-footer-text)",
@@ -421,34 +488,52 @@ export async function Footer() {
                 >
                   {card1Title}
                 </h4>
-                <div className="space-y-3.5">
-                  <div className="flex items-start justify-start gap-3 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
+                {/* Spread over the card's height, which the tallest card in the row sets. */}
+                <div className="flex flex-1 flex-col justify-between gap-3.5">
+                  <div className="flex items-center gap-3 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
                     <span
-                      className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
                       style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
                     >
                       <MapPin className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
                     </span>
-                    <span className="pt-1">{address}</span>
+                    <span className="min-w-0 break-words">{address}</span>
                   </div>
-                  <div className="flex items-start justify-start gap-3 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
+                  <div className="flex items-center gap-3 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
                     <span
-                      className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
                       style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
                     >
                       <Mail className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
                     </span>
-                    <span className="pt-1">{email}</span>
+                    <span className="min-w-0 break-words">{email}</span>
                   </div>
-                  <div className="flex items-start justify-start gap-3 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
+                  <div className="flex items-center gap-3 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
                     <span
-                      className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
                       style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
                     >
                       <Phone className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
                     </span>
-                    <span className="pt-1">{phone}</span>
+                    <span className="min-w-0 break-words">{phone}</span>
                   </div>
+                  {instagramUrl && (
+                    <a
+                      href={instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${instagramHandle(instagramUrl)} on Instagram`}
+                      className="flex items-center gap-3 text-sm text-white/65 transition-colors hover:text-[var(--color-primary-light)]"
+                    >
+                      <span
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                        style={{ backgroundColor: "rgba(255,255,255,0.08)", color: "var(--color-primary)" }}
+                      >
+                        <SocialIcon platform="instagram" />
+                      </span>
+                      <span className="min-w-0 break-words">{instagramHandle(instagramUrl)}</span>
+                    </a>
+                  )}
                 </div>
               </div>
             </StaggerItem>
@@ -483,6 +568,8 @@ export async function Footer() {
                       alt={representative.name || "Representative"}
                       width={64}
                       height={64}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   </div>
@@ -490,7 +577,7 @@ export async function Footer() {
                     <div className="text-sm font-semibold" style={{ color: "var(--color-footer-text)" }}>
                       {representative.name || "Representative"}
                     </div>
-                    <div className="text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>
+                    <div className="text-xs" style={{ color: "rgba(255,255,255,0.65)" }}>
                       {representative.title || ""}
                     </div>
                   </div>
@@ -498,7 +585,7 @@ export async function Footer() {
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   <a
                     href={`tel:${representative.phone || phone}`}
-                    className="flex items-center justify-center gap-1.5 rounded-full py-2 text-xs font-semibold transition-colors hover:bg-[var(--color-primary)]"
+                    className="flex items-center justify-center gap-1.5 rounded-full py-2 text-xs font-semibold transition-colors hover:bg-primary"
                     style={{
                       backgroundColor: "rgba(255,255,255,0.08)",
                       color: "var(--color-footer-text)",
@@ -511,11 +598,8 @@ export async function Footer() {
                     href={`https://wa.me/${representative.whatsapp || "977"}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1.5 rounded-full py-2 text-xs font-semibold transition-colors"
-                    style={{
-                      backgroundColor: "var(--color-primary)",
-                      color: "var(--color-footer-text)",
-                    }}
+                    className="flex items-center justify-center gap-1.5 rounded-full bg-primary py-2 text-xs font-semibold transition-colors"
+                    style={{ color: "var(--color-footer-text)" }}
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     Chat
@@ -541,24 +625,26 @@ export async function Footer() {
                 </h4>
                 <div className="flex flex-1 gap-4">
                   {recognitions.map((badge) => {
-                    const badgeSrc = imgSrc(badge.src, 200);
+                    const badgeSrc = imgSrc(badge.src, 400);
                     if (!badgeSrc) return null;
 
                     return (
-                      <div
+                      <BadgeLink
                         key={badge.name}
-                        className="h-24 flex-1 overflow-hidden rounded-lg shadow-md sm:h-28"
+                        item={badge}
+                        className="relative min-h-40 flex-1 overflow-hidden rounded-lg shadow-md"
                         style={{ border: "1px solid rgba(255,255,255,0.12)" }}
                       >
                         <img
                           src={badgeSrc}
                           alt={badge.name}
-                          width={200}
-                          height={120}
+                          width={400}
+                          height={400}
+                          loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-contain p-2"
+                          className="absolute inset-0 h-full w-full object-contain p-3"
                         />
-                      </div>
+                      </BadgeLink>
                     );
                   })}
                 </div>
@@ -570,16 +656,31 @@ export async function Footer() {
           <Reveal
             from="none"
             className="mt-8 flex flex-col items-center gap-4 border-t pt-5 text-center text-xs sm:flex-row sm:justify-between sm:text-left"
-            style={{ borderColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.5)" }}
+            style={{ borderColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.65)" }}
           >
-            <span>{copyright}</span>
+            <div className="flex flex-col gap-1.5">
+              <span>{copyright}</span>
+              {/* Registration and licence numbers, once entered in the admin. */}
+              {licences.length > 0 && (
+                <span>
+                  {licences.map((licence, i) => (
+                    <React.Fragment key={licence.key}>
+                      {i > 0 && " · "}
+                      <span title={licence.issuer}>
+                        {licence.label} {licence.value}
+                      </span>
+                    </React.Fragment>
+                  ))}
+                </span>
+              )}
+            </div>
             <div className="flex flex-wrap items-center justify-center gap-5 sm:justify-end">
               {bottomLinks.map((link: any, i: number) => (
                 <React.Fragment key={i}>
                   {i > 0 && <span className="h-1 w-1 rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.2)" }} />}
                   <Link
                     href={link.href}
-                    className="transition-colors hover:text-[var(--color-primary)]"
+                    className="transition-colors hover:text-[var(--color-primary-light)]"
                     style={{ color: "inherit" }}
                   >
                     {link.label}

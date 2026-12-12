@@ -26,12 +26,26 @@ const RENDER_WIDTH = 1600;
 const JPEG_QUALITY = 0.85;
 /** How much of what follows a heading (CSS px) must share its page. */
 const KEEP_WITH_HEADING = 120;
+/** Room (CSS px) left above the first thing on a page after a break. */
+const PAGE_LEAD = 8;
+/** Marks a block, such as the similar treks, that moves to the next page whole rather than be split, when it fits on one. */
+const KEEP_TOGETHER = "data-pdf-keep";
 /** Window width (CSS px) a narrower screen's export is laid out for: a desktop's, with every breakpoint on. */
 const DESKTOP_WIDTH = 1280;
+/** How far (CSS px) a break may move to land in a gap that nothing drawn crosses (settleOnRender). */
+const SETTLE = 12;
+/** Rows per CSS px the capture is rendered at to find that gap. */
+const PROBE_SCALE = 2;
 
 interface Box {
   top: number;
   bottom: number;
+  /** The extent of a block marked KEEP_TOGETHER. */
+  keep?: boolean;
+  /** A line of text or a picture: what a break never cuts through while there is any other choice. */
+  atom?: boolean;
+  /** A heading together with the start of what it introduces (KEEP_WITH_HEADING). */
+  heading?: boolean;
 }
 
 interface LinkBox {
@@ -47,6 +61,7 @@ interface Capture {
   width: number;
   height: number;
   boxes: Box[];
+  ink: Box[];
   links: LinkBox[];
 }
 
@@ -66,14 +81,35 @@ export interface PdfOptions {
   location: string;
 }
 
-export async function downloadPagePdf(options: PdfOptions): Promise<void> {
+/**
+ * Fired on window as a capture starts, with the page laid out for paper.
+ * What the capture can't copy as it is — a live map draws with WebGL, which
+ * reads back blank — puts a still of itself in its place and passes
+ * waitUntil a promise, settled once the still is shown, of what puts it back
+ * (components/map/MapContent.tsx).
+ */
+export type PdfCaptureEvent = CustomEvent<{ waitUntil(standIn: Promise<() => void>): void }>;
+
+declare global {
+  interface WindowEventMap {
+    "pdf-capture": PdfCaptureEvent;
+  }
+}
+
+/**
+ * Saves `root` as the PDF: by default the whole page, which the capture lays
+ * out for paper (.pdf-capture in globals.css). Any other element must already
+ * be laid out for paper, 680px wide inside a .pdf-capture container, as the
+ * admin PDF builder's document is (app/admin/pdf-builder/_builder/document.tsx).
+ */
+export async function downloadPagePdf(options: PdfOptions, root: HTMLElement = document.body): Promise<void> {
   const [{ domToForeignObjectSvg }, { jsPDF }, logo] = await Promise.all([
     import("modern-screenshot"),
     import("jspdf"),
     loadLogo(),
   ]);
 
-  const { svg, width, height, boxes, links } = await capturePage(domToForeignObjectSvg);
+  const { svg, width, height, boxes, ink, links } = await capturePage(domToForeignObjectSvg, root);
   const image = await loadSvg(svg);
 
   // The page is captured 680px wide on any screen (.pdf-capture in
@@ -83,7 +119,8 @@ export async function downloadPagePdf(options: PdfOptions): Promise<void> {
   const mm = Math.min(area.width / width, MM_PER_CSS_PX);
   const left = (A4.width - width * mm) / 2;
   const pageHeight = area.height / mm; // CSS px of page content per A4 page
-  const starts = pageStarts(boxes, height, pageHeight);
+  // Blank space after the last thing on the page would only add a blank page.
+  const contentEnd = Math.min(height, Math.ceil(ink.reduce((end, box) => Math.max(end, box.bottom), 0)));
   const scale = Math.min(3, RENDER_WIDTH / width);
 
   const canvas = document.createElement("canvas");
@@ -96,9 +133,11 @@ export async function downloadPagePdf(options: PdfOptions): Promise<void> {
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   await new Promise((resolve) => setTimeout(resolve, 100));
 
+  const starts = pageStarts(boxes, ink, contentEnd, pageHeight, settleOnRender(image, width, contentEnd));
+
   const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
   starts.forEach((start, i) => {
-    const end = starts[i + 1] ?? height;
+    const end = starts[i + 1] ?? contentEnd;
     context.fillStyle = "#ffffff";
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, start, width, end - start, 0, 0, canvas.width, (end - start) * scale);
@@ -230,27 +269,34 @@ async function loadLogo(): Promise<Uint8Array | null> {
 }
 
 /**
- * Puts the page in its finished state, captures it, and puts it back the way
- * the reader left it.
+ * Puts the page in its finished state, captures `root`, and puts the page
+ * back the way the reader left it.
  */
 async function capturePage(
-  domToForeignObjectSvg: typeof import("modern-screenshot").domToForeignObjectSvg
+  domToForeignObjectSvg: typeof import("modern-screenshot").domToForeignObjectSvg,
+  root: HTMLElement
 ): Promise<Capture> {
-  const root = document.body;
+  const wholePage = root === document.body;
   const scrollY = window.scrollY;
   const undo: Array<() => void> = [];
 
   try {
-    // Every reveal landed and the parts marked data-pdf-hide gone (.pdf-capture in globals.css).
+    // Every reveal landed and the parts marked data-pdf-hide gone (.pdf-capture
+    // in globals.css). An element captured on its own sits inside a
+    // .pdf-capture container already; on <html> the class would also narrow
+    // the page around it to 680px.
     const html = document.documentElement;
-    html.classList.add("pdf-capture");
-    undo.push(() => html.classList.remove("pdf-capture"));
+    if (wholePage) {
+      html.classList.add("pdf-capture");
+      undo.push(() => html.classList.remove("pdf-capture"));
+    }
 
     // A phone or tablet gets the desktop layout, so the PDF is the same from any screen.
     if (window.innerWidth < DESKTOP_WIDTH) undo.push(layOutAsDesktop());
 
     // Collapsed itinerary days and FAQs can't be clicked open on paper.
-    for (const details of document.querySelectorAll<HTMLDetailsElement>("main details:not([open])")) {
+    const closed = wholePage ? document.querySelectorAll<HTMLDetailsElement>("main details:not([open])") : root.querySelectorAll<HTMLDetailsElement>("details:not([open])");
+    for (const details of closed) {
       details.open = true;
       undo.push(() => {
         details.open = false;
@@ -261,12 +307,15 @@ async function capturePage(
     // wherever the reader had scrolled.
     window.scrollTo({ top: 0, behavior: "instant" });
 
+    // Live maps show a still of themselves, framed for the laid-out page.
+    undo.push(await standInStills());
+
     await loadImages(root);
 
     const rect = root.getBoundingClientRect();
     const width = Math.round(rect.width);
     const height = Math.ceil(rect.height);
-    const { boxes, links, marked } = measure(root, width);
+    const { boxes, ink, links, marked } = measure(root, width);
     undo.push(() => {
       for (const element of marked) {
         element.removeAttribute(ONE_LINE);
@@ -287,7 +336,7 @@ async function capturePage(
         keepLines(cloned);
       },
     });
-    return { svg, width, height, boxes, links };
+    return { svg, width, height, boxes, ink, links };
   } finally {
     for (const step of undo.reverse()) step();
     window.scrollTo({ top: scrollY, behavior: "instant" });
@@ -408,6 +457,24 @@ function keepLines(cloned: Node) {
   if (cloned.hasAttribute(ONE_ROW)) cloned.style.setProperty("flex-wrap", "nowrap");
 }
 
+/**
+ * Lets what the capture can't copy put a still of itself in its place (see
+ * PdfCaptureEvent), and returns what puts them all back. One that fails is
+ * left as it is rather than stopping the export.
+ */
+async function standInStills(): Promise<() => void> {
+  const pending: Array<Promise<() => void>> = [];
+  const detail: PdfCaptureEvent["detail"] = { waitUntil: (standIn) => pending.push(standIn) };
+  window.dispatchEvent(new CustomEvent("pdf-capture", { detail }));
+
+  const restores: Array<() => void> = [];
+  for (const result of await Promise.allSettled(pending)) {
+    if (result.status === "fulfilled") restores.push(result.value);
+    else console.warn("PDF export: no still for part of the page:", result.reason);
+  }
+  return () => restores.forEach((restore) => restore());
+}
+
 /** Lazy images below the fold haven't loaded yet: load the ones shown, waiting up to 15s. */
 async function loadImages(root: HTMLElement) {
   const images = Array.from(root.querySelectorAll("img")).filter((image) => image.getClientRects().length > 0);
@@ -419,14 +486,17 @@ async function loadImages(root: HTMLElement) {
 }
 
 /**
- * The vertical extent of every element and line of text, and every link, in
- * px from the top of the page — what page breaks are chosen around. Also
- * marks what lies on one line, and wrapping flex rows whose items lie in one
- * row, for keepLines, and returns the marked elements.
+ * The vertical extent of every element and line of text, shadows included,
+ * and of each block marked KEEP_TOGETHER — what page breaks are chosen
+ * around — and of what actually shows (`ink`: text, images, and elements
+ * with a background, border or shadow), in px from the top of the page; and
+ * every link. Also marks what lies on one line, and wrapping flex rows whose
+ * items lie in one row, for keepLines, and returns the marked elements.
  */
 function measure(root: HTMLElement, width: number) {
   const origin = root.getBoundingClientRect();
   const boxes: Box[] = [];
+  const ink: Box[] = [];
   const links: LinkBox[] = [];
   const marked: Element[] = [];
   // Each line of text and each image or icon, in page order, and the run of
@@ -441,7 +511,9 @@ function measure(root: HTMLElement, width: number) {
       range.selectNodeContents(node);
       for (const line of range.getClientRects()) {
         if (!line.height) continue;
-        boxes.push({ top: line.top - origin.top, bottom: line.bottom - origin.top });
+        const box = { top: line.top - origin.top, bottom: line.bottom - origin.top, atom: true };
+        boxes.push(box);
+        ink.push(box);
         inline.push(line);
       }
       return;
@@ -451,10 +523,16 @@ function measure(root: HTMLElement, width: number) {
     const rect = node.getBoundingClientRect();
     if (rect.width && rect.height) {
       const top = rect.top - origin.top;
-      boxes.push({ top, bottom: top + rect.height });
+      const style = getComputedStyle(node);
+      const picture = node instanceof HTMLImageElement || node instanceof SVGSVGElement || node instanceof HTMLCanvasElement || node instanceof HTMLVideoElement;
+      // A card's shadow falls below it: a break right under the card would
+      // carry a sliver of shadow over to the next page.
+      const box = { top, bottom: top + rect.height + shadowBelow(style), ...(picture && { atom: true }) };
+      boxes.push(box);
+      if (paints(node, style)) ink.push(box);
       // A heading stays on the same page as the start of what it introduces.
       if (/^H[1-4]$/.test(node.tagName)) {
-        boxes.push({ top, bottom: top + rect.height + KEEP_WITH_HEADING });
+        boxes.push({ top, bottom: top + rect.height + KEEP_WITH_HEADING, heading: true });
       }
 
       const x = rect.left - origin.left;
@@ -469,8 +547,19 @@ function measure(root: HTMLElement, width: number) {
       marked.push(node);
     }
     const first = inline.length;
+    const firstBox = boxes.length;
     for (const child of node.childNodes) visit(child);
     runs.push([node, first, inline.length]);
+
+    // A block kept together spans its contents, not its own padding.
+    if (node.hasAttribute(KEEP_TOGETHER) && boxes.length > firstBox) {
+      const inside = boxes.slice(firstBox);
+      boxes.push({
+        top: inside.reduce((top, box) => Math.min(top, box.top), Infinity),
+        bottom: inside.reduce((bottom, box) => Math.max(bottom, box.bottom), 0),
+        keep: true,
+      });
+    }
   };
   for (const child of root.childNodes) visit(child);
 
@@ -488,7 +577,37 @@ function measure(root: HTMLElement, width: number) {
       marked.push(element);
     }
   }
-  return { boxes, links, marked };
+  return { boxes, ink, links, marked };
+}
+
+/** How far an element's box shadows reach below it (CSS px). */
+function shadowBelow(style: CSSStyleDeclaration): number {
+  if (style.boxShadow === "none") return 0;
+  let reach = 0;
+  // Computed as "<colour> <x> <y> <blur> <spread> [inset]", one per comma
+  // outside a colour's brackets.
+  for (const shadow of style.boxShadow.split(/,(?![^(]*\))/)) {
+    if (shadow.includes("inset")) continue;
+    const [, y = 0, blur = 0, spread = 0] = (shadow.match(/-?[\d.]+px/g) ?? []).map(parseFloat);
+    reach = Math.max(reach, y + blur + spread);
+  }
+  return reach;
+}
+
+const TRANSPARENT = /^rgba\((?:[^,]+,){3}\s*0\)$|\/\s*0\)$/;
+
+/** Whether an element shows anything of its own: an image, a background, a border or a shadow. */
+function paints(element: Element, style: CSSStyleDeclaration): boolean {
+  return (
+    element instanceof HTMLImageElement ||
+    element instanceof SVGSVGElement ||
+    element instanceof HTMLCanvasElement ||
+    element instanceof HTMLVideoElement ||
+    style.backgroundImage !== "none" ||
+    !TRANSPARENT.test(style.backgroundColor) ||
+    [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].some((w) => parseFloat(w) > 0) ||
+    shadowBelow(style) > 0
+  );
 }
 
 /** A wrapping flex row whose items all share one row: each overlaps the one before it vertically. */
@@ -503,28 +622,130 @@ function inOneRow(element: Element) {
 
 /**
  * Where each PDF page begins. A page ends at the lowest point in its bottom
- * half that doesn't cut through anything — a line of text, an image, a card —
- * and is cut at the page edge only when no such point exists.
+ * half that doesn't cut through anything — a paragraph, an image, a card — and
+ * a block kept together that would run over the edge starts the next page
+ * instead, if it fits on one. Where the bottom half holds no such point (a run
+ * of short FAQ answers, or a long itinerary day, each one a paragraph or a
+ * heading still within reach of its text), the page ends between two lines
+ * instead, after a heading's opening lines if it can, and through a line only
+ * when one line or picture fills the whole half. The next page then begins
+ * just above the first thing on it, and each break is settled into the gap it
+ * falls in on the rendered capture (settleOnRender).
  */
-function pageStarts(boxes: Box[], total: number, pageHeight: number): number[] {
+function pageStarts(
+  boxes: Box[],
+  ink: Box[],
+  total: number,
+  pageHeight: number,
+  settle: (at: number, lowest: number, highest: number) => number
+): number[] {
   // Anything taller than this is cut wherever it falls: keeping it whole
   // would leave pages half empty.
-  const solid = boxes.filter((box) => box.bottom - box.top < pageHeight * 0.4);
+  const solid = boxes.filter((box) => box.bottom - box.top < (box.keep ? pageHeight - PAGE_LEAD : pageHeight * 0.4));
+  const loose = solid.filter((box) => !box.keep);
+  const fits = (box: Box) => box.bottom - box.top < pageHeight - PAGE_LEAD;
+  const linesAndHeadings = boxes.filter((box) => (box.atom || box.heading) && fits(box));
+  const lines = linesAndHeadings.filter((box) => box.atom);
   const starts = [0];
 
   for (let top = 0; top + pageHeight < total; ) {
     const limit = top + pageHeight;
     const floor = top + pageHeight / 2;
-    const nearby = solid.filter((box) => box.bottom > floor && box.top < limit);
-    const ends = nearby
-      .map((box) => box.bottom)
-      .filter((y) => y <= limit)
-      .sort((a, b) => b - a);
-    const cut = ends.find((y) => !nearby.some((box) => box.top < y && y < box.bottom)) ?? limit;
-    starts.push(cut);
-    top = cut;
+    const lowestClearPoint = (around: Box[]) => {
+      const nearby = around.filter((box) => box.bottom > floor && box.top < limit);
+      return nearby
+        .map((box) => box.bottom)
+        .filter((y) => y <= limit)
+        .sort((a, b) => b - a)
+        .find((y) => !nearby.some((box) => box.top < y && y < box.bottom));
+    };
+    // Starting in the top half, a block kept together leaves no clear point
+    // below its start, so the page ends there, however much room that leaves.
+    const kept = solid.find((box) => box.keep && box.top > top && box.top < limit && box.bottom > limit);
+    const cut =
+      lowestClearPoint(solid) ??
+      kept?.top ??
+      lowestClearPoint(loose) ??
+      lowestClearPoint(linesAndHeadings) ??
+      lowestClearPoint(lines) ??
+      limit;
+    top = settle(startAfter(cut, ink), top + 1, limit);
+    starts.push(top);
   }
   return starts;
+}
+
+/**
+ * Where the page after a break at `cut` begins: just above the first thing
+ * below it, so the page doesn't open on the blank space the break fell in —
+ * unless something showing, such as a coloured panel, runs through the break.
+ */
+function startAfter(cut: number, ink: Box[]): number {
+  let first = Infinity;
+  for (const box of ink) {
+    if (box.top < cut && cut < box.bottom) return cut;
+    if (box.top >= cut) first = Math.min(first, box.top);
+  }
+  return first === Infinity ? cut : Math.max(cut, first - PAGE_LEAD);
+}
+
+/**
+ * Moves a break to the nearest point within SETTLE px that nothing drawn
+ * crosses, judged on the rendered capture itself. Breaks are chosen from
+ * positions measured on the page, and the capture, laid out again inside the
+ * SVG, can sit a pixel or two off them: enough for a break in the narrow gap
+ * between two lines to shave the bottom off one. A point is clear when the
+ * rendered rows just above and below it all match one another, which no line
+ * of text, picture or rule allows. `lowest` and `highest` bound where the
+ * break may go: the page it ends must still fit its sheet.
+ */
+function settleOnRender(image: HTMLImageElement, width: number, height: number) {
+  const span = 2 * SETTLE + 4;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width * PROBE_SCALE);
+  canvas.height = span * PROBE_SCALE;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+
+  return (at: number, lowest: number, highest: number): number => {
+    const from = Math.max(0, Math.floor(at - SETTLE - 2));
+    const to = Math.min(height, from + span);
+    const rows = Math.round((to - from) * PROBE_SCALE);
+    if (!context || rows < 4) return at;
+
+    let data: Uint8ClampedArray;
+    try {
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, from, width, to - from, 0, 0, canvas.width, rows);
+      data = context.getImageData(0, 0, canvas.width, rows).data;
+    } catch {
+      return at;
+    }
+
+    // still[r]: rendered row r matches the row above it.
+    const rowLength = canvas.width * 4;
+    const still = new Uint8Array(rows);
+    for (let r = 1; r < rows; r++) {
+      still[r] = 1;
+      for (let i = r * rowLength, j = i - rowLength, end = i + rowLength; i < end; i += 4, j += 4) {
+        if (Math.abs(data[i] - data[j]) + Math.abs(data[i + 1] - data[j + 1]) + Math.abs(data[i + 2] - data[j + 2]) > 24) {
+          still[r] = 0;
+          break;
+        }
+      }
+    }
+    const clear = (y: number) => {
+      const r = Math.round((y - from) * PROBE_SCALE);
+      return r >= 2 && r + 1 < rows && still[r - 1] === 1 && still[r] === 1 && still[r + 1] === 1;
+    };
+
+    if (clear(at)) return at;
+    for (let d = 1 / PROBE_SCALE; d <= SETTLE; d += 1 / PROBE_SCALE) {
+      if (at - d >= lowest && clear(at - d)) return at - d;
+      if (at + d <= highest && clear(at + d)) return at + d;
+    }
+    return at;
+  };
 }
 
 async function loadSvg(svg: SVGElement): Promise<HTMLImageElement> {

@@ -10,8 +10,8 @@ export const khopraTreks: TrekDays[] = [
         title: "Arrival in Kathmandu (1,400 m)",
         html: p(
           "You arrive at Tribhuvan International Airport in <strong>Kathmandu (1,400 m)</strong>, where our representative meets you and drives you to your hotel in Thamel.",
-          "Your guide runs the pre-trek briefing. The <strong>Khopra Danda trek</strong> climbs to a ridge at 4,020 m looking directly across the Kali Gandaki gorge at <strong>Dhaulagiri (8,167 m)</strong> — one of the most head-on views of an eight-thousander anywhere in Nepal, and from a trail that sees a fraction of the traffic of the neighbouring Poon Hill circuit.",
-          "The itinerary includes an optional day hike to the sacred <strong>Khayer Lake at 4,827 m</strong>, which is the highest point of the trip and a genuinely demanding day. Because of that, warm layers, gloves and a good sleeping bag matter here in a way they do not on the standard Poon Hill route. The rest of the day is free. Overnight in Kathmandu.",
+          "Your guide runs the pre-trek briefing. The <strong>Khopra Danda trek</strong> climbs to a ridge at 3,660 m looking directly across the Kali Gandaki gorge at <strong>Dhaulagiri (8,167 m)</strong> — one of the most head-on views of an eight-thousander anywhere in Nepal, and from a trail that sees a fraction of the traffic of the neighbouring Poon Hill circuit.",
+          "The itinerary includes an optional day hike to the sacred <strong>Khayer Lake at 4,660 m</strong>, which is the highest point of the trip and a genuinely demanding day. Because of that, warm layers, gloves and a good sleeping bag matter here in a way they do not on the standard Poon Hill route. The rest of the day is free. Overnight in Kathmandu.",
         ),
       },
       {
@@ -62,26 +62,26 @@ export const khopraTreks: TrekDays[] = [
       },
       {
         index: 6,
-        title: "Trek from Chistibung (3,000 m) to Khopra Danda (4,020 m)",
+        title: "Trek from Chistibung (3,000 m) to Khopra Danda (3,660 m)",
         html: p(
           "A steady climb of around 1,000 m to the highest overnight point of the trek, and the day everything has been building toward.",
           "The trail leaves the last of the trees behind almost immediately and climbs open ridge — grass, scrub and rock, entirely exposed, with the views widening continuously behind you. It is a long, sustained ascent rather than a steep one, and the altitude makes itself felt in the last hour.",
-          "<strong>Khopra Danda (4,020 m)</strong> is a narrow grassy ridge with a community-run lodge perched on it, and the position is extraordinary. Directly across the Kali Gandaki gorge — the deepest in the world — stands the entire south face of <strong>Dhaulagiri (8,167 m)</strong>, filling the western horizon from base to summit. <strong>Annapurna South</strong>, <strong>Nilgiri</strong> and <strong>Tukuche</strong> complete the view. Sunset here is exceptional, and the lodge is owned and run by the villages below. Overnight in Khopra Danda.",
+          "<strong>Khopra Danda (3,660 m)</strong> is a narrow grassy ridge with a community-run lodge perched on it, and the position is extraordinary. Directly across the Kali Gandaki gorge — the deepest in the world — stands the entire south face of <strong>Dhaulagiri (8,167 m)</strong>, filling the western horizon from base to summit. <strong>Annapurna South</strong>, <strong>Nilgiri</strong> and <strong>Tukuche</strong> complete the view. Sunset here is exceptional, and the lodge is owned and run by the villages below. Overnight in Khopra Danda.",
         ),
       },
       {
         index: 7,
-        title: "Hike from Khopra Danda (4,020 m) to Khayer Lake (4,827 m) and Back to Khopra Danda (4,020 m)",
+        title: "Hike from Khopra Danda (3,660 m) to Khayer Lake (4,660 m) and Back to Khopra Danda (3,660 m)",
         html: p(
           "The hardest day of the trek, and an optional one — around 800 m of ascent and the same in descent, taking seven to nine hours at altitude with no shelter along the way.",
           "We start before dawn. The trail climbs north-west along an open ridge and then across high alpine pasture and boulder field, gaining height steadily with Dhaulagiri in view for most of the way. There is no vegetation beyond grass and cushion plants, and the wind is usually strong.",
-          "<strong>Khayer Lake (4,827 m)</strong> sits in a bare basin directly beneath Annapurna South, and it is a sacred site — Hindu pilgrims come here during the Janai Purnima festival in August to bathe in the freezing water, and there is a small shrine on the shore. For most of the year it is frozen and completely deserted.",
-          "We return by the same route to <strong>Khopra Danda (4,020 m)</strong>. Those who would rather not attempt it can spend an easy day on the ridge instead. Overnight in Khopra Danda.",
+          "<strong>Khayer Lake (4,660 m)</strong> sits in a bare basin directly beneath Annapurna South, and it is a sacred site — Hindu pilgrims come here during the Janai Purnima festival in August to bathe in the freezing water, and there is a small shrine on the shore. For most of the year it is frozen and completely deserted.",
+          "We return by the same route to <strong>Khopra Danda (3,660 m)</strong>. Those who would rather not attempt it can spend an easy day on the ridge instead. Overnight in Khopra Danda.",
         ),
       },
       {
         index: 8,
-        title: "Trek from Khopra Danda (4,020 m) to Swanta Village (2,270 m)",
+        title: "Trek from Khopra Danda (3,660 m) to Swanta Village (2,270 m)",
         html: p(
           "Be outside for sunrise — Dhaulagiri lighting up directly opposite the ridge is the single best view of the trek, and worth the cold.",
           "The day is then a long descent of around 1,750 m off the high ridge and back into farming country. The trail drops steeply at first over open grass and scrub, then re-enters rhododendron and oak forest, losing height quickly on a rough path. Poles are worth having.",
@@ -122,7 +122,7 @@ export const khopraTreks: TrekDays[] = [
         html: p(
           "Your final day in Nepal. If your flight leaves later there is time for one more part of the Kathmandu Valley — <strong>Boudhanath Stupa</strong>, <strong>Pashupatinath Temple</strong> and <strong>Swayambhunath</strong> are all within a short drive of Thamel.",
           "Our representative will collect you from your hotel and transfer you to Tribhuvan International Airport around three hours before your scheduled departure.",
-          "The <strong>Khopra Danda trek</strong> is the thinking trekker's alternative to Poon Hill: the same mountains, a higher ridge, a sacred lake at 4,827 m, community-owned lodges, and long stretches where you will not see another group. If you would like more of this, the <strong>Mohare Danda</strong> route runs through the same community scheme, and <strong>Annapurna Base Camp</strong> is a natural step up. Safe travels.",
+          "The <strong>Khopra Danda trek</strong> is the thinking trekker's alternative to Poon Hill: the same mountains, a higher ridge, a sacred lake at 4,660 m, community-owned lodges, and long stretches where you will not see another group. If you would like more of this, the <strong>Mohare Danda</strong> route runs through the same community scheme, and <strong>Annapurna Base Camp</strong> is a natural step up. Safe travels.",
         ),
       },
     ],

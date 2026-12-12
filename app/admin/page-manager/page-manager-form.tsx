@@ -4,6 +4,7 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { savePageContent } from "./actions";
+import { LICENCE_FIELDS } from "@/lib/licences";
 import { Plus, Trash2, Save, Loader2, GripVertical, Bold, Italic, List, ListOrdered, Heading2 } from "lucide-react";
 import { ImageUpload, type ImageUploadHandle } from "@/components/admin/trek-sections/ImageUpload";
 import { FeaturedTrekSelector } from "@/components/admin/FeaturedTrekSelector";
@@ -32,12 +33,8 @@ const defaultFaqItems = [
 const defaultTeam = {
   badge: "Our Team",
   heading: "Meet the Experts",
-  members: [
-    { name: "Rajesh Gurung", role: "Founder & Lead Guide", image: "" },
-    { name: "Maya Sherpa", role: "Operations Manager", image: "" },
-    { name: "David Thapa", role: "Senior Trek Guide", image: "" },
-    { name: "Anita Rai", role: "Customer Relations", image: "" },
-  ],
+  // Empty, not sample people: invented names saved here would go live.
+  members: [] as { name: string; role: string; image: string }[],
 };
 
 const defaultInfoCards = [
@@ -127,10 +124,7 @@ export function PageManagerForm({
 
   // ── Home state ──
   const [homeHero, setHomeHero] = useState({
-    ...(pc.home?.hero || { badge: "", title: "", titleHighlight: "", subtitle: "", description: "", backgroundImage: "" }),
-    // Prefill with the hero's own default so saving an untouched form doesn't
-    // silently blank the kicker. Clearing the field still hides it.
-    badge: pc.home?.hero?.badge ?? "Locally guided from Pokhara, Nepal",
+    ...(pc.home?.hero || { title: "", titleHighlight: "", subtitle: "", description: "", backgroundImage: "" }),
     primaryCtaLabel: homeHeroCtas.primaryCtaLabel,
     primaryCtaHref: homeHeroCtas.primaryCtaHref,
     secondaryCtaLabel: homeHeroCtas.secondaryCtaLabel,
@@ -221,8 +215,8 @@ export function PageManagerForm({
     address: "Lakeside, Pokhara, Nepal",
     socialLinks: defaultSocialLinks,
     copyright: `© ${new Date().getFullYear()} Green Compass Treks. All rights reserved.`,
-    trustedBadge: "Trusted & Certified",
-    associatedHeading: "We're Associated With",
+    trustedBadge: "",
+    associatedHeading: "",
     partners: defaultPartners,
     activitiesHeading: "Activities",
     companyHeading: "Company",
@@ -238,6 +232,7 @@ export function PageManagerForm({
     card3Title: "Recognitions",
     recognitions: defaultRecognitions,
     bottomLinks: defaultBottomLinks,
+    licences: { companyRegistration: "", tourismLicence: "", ntbRegistration: "", taanMembership: "" },
   };
 
   const [footer, setFooter] = useState({ ...footerDefaults, ...(pc.footer || {}) });
@@ -281,7 +276,6 @@ export function PageManagerForm({
     // Home (override with state-managed values)
     fd.set("home_hero_title", homeHero.title);
     fd.set("home_hero_title_highlight", homeHero.titleHighlight);
-    fd.set("home_hero_badge", homeHero.badge || "");
     fd.set("home_hero_description", homeHero.description || "");
     fd.set("home_hero_background", orUploaded("homeHero", homeHero.backgroundImage));
     fd.set("home_hero_primary_cta_label", homeHero.primaryCtaLabel || "");
@@ -375,6 +369,7 @@ export function PageManagerForm({
     fd.set("footer_address", footer.address);
     fd.set("footer_social_links", JSON.stringify(footer.socialLinks));
     fd.set("footer_copyright", footer.copyright);
+    fd.set("footer_licences", JSON.stringify(footer.licences || {}));
     fd.set("footer_trusted_badge", footer.trustedBadge);
     fd.set("footer_associated_heading", footer.associatedHeading);
     fd.set("footer_partners", JSON.stringify(footer.partners.map((p: any, i: number) => ({
@@ -469,22 +464,17 @@ export function PageManagerForm({
             <div className="mb-4">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">Hero Section</h3>
-                <p className="text-xs text-slate-400">Kicker, headline, supporting line and CTA buttons for the 3D-globe hero on the homepage.</p>
+                <p className="text-xs text-slate-400">Headline, supporting line and CTA buttons for the 3D-globe hero on the homepage.</p>
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-500 mb-1">Kicker</label>
-                <input value={homeHero.badge || ""} onChange={(e) => setHomeHeroField("badge", e.target.value)} placeholder="Locally guided from Pokhara, Nepal" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-                <p className="mt-1 text-[11px] text-slate-400">Small line above the headline. Leave blank to hide it.</p>
-              </div>
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">Title</label>
-                <input value={homeHero.title} onChange={(e) => setHomeHeroField("title", e.target.value)} placeholder="e.g. Go where the world feels" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                <input value={homeHero.title} onChange={(e) => setHomeHeroField("title", e.target.value)} placeholder="e.g. Trek Nepal with" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">Title Highlight</label>
-                <input value={homeHero.titleHighlight} onChange={(e) => setHomeHeroField("titleHighlight", e.target.value)} placeholder="Highlighted word in title" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                <input value={homeHero.titleHighlight} onChange={(e) => setHomeHeroField("titleHighlight", e.target.value)} placeholder="e.g. Green Compass Treks" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-slate-500 mb-1">Supporting Line</label>
@@ -1320,6 +1310,23 @@ export function PageManagerForm({
                 <label className="block text-xs font-medium text-slate-500 mb-1">Copyright Text</label>
                 <input value={footer.copyright} onChange={(e) => setFooterField("copyright", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
               </div>
+              {/* Shown in the footer, on the About page and in the structured
+                  data; a field left empty is not shown (lib/licences.ts). */}
+              <div>
+                <p className="mb-2 text-xs font-medium text-slate-500">Licences &amp; registration numbers</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {LICENCE_FIELDS.map((field) => (
+                    <div key={field.key}>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">{field.label} <span className="text-slate-400">({field.issuer})</span></label>
+                      <input
+                        value={(footer.licences as Record<string, string> | undefined)?.[field.key] ?? ""}
+                        onChange={(e) => setFooterField("licences", { ...(footer.licences || {}), [field.key]: e.target.value })}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </section>
 
@@ -1328,12 +1335,12 @@ export function PageManagerForm({
             <h3 className="text-sm font-bold text-slate-900 mb-4">Section Labels</h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">Trusted Badge</label>
-                <input value={footer.trustedBadge} onChange={(e) => setFooterField("trustedBadge", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                <label className="block text-xs font-medium text-slate-500 mb-1">Trusted Badge <span className="font-normal text-slate-400">(small line above the partner logos; leave empty to hide)</span></label>
+                <input value={footer.trustedBadge} onChange={(e) => setFooterField("trustedBadge", e.target.value)} placeholder="e.g. Trusted & Certified" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">Associated Heading</label>
-                <input value={footer.associatedHeading} onChange={(e) => setFooterField("associatedHeading", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                <label className="block text-xs font-medium text-slate-500 mb-1">Associated Heading <span className="font-normal text-slate-400">(heading above the partner logos; leave empty to hide)</span></label>
+                <input value={footer.associatedHeading} onChange={(e) => setFooterField("associatedHeading", e.target.value)} placeholder="e.g. We're Associated With" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">Activities Heading</label>
@@ -1396,6 +1403,9 @@ export function PageManagerForm({
                     <input value={p.name || ""} onChange={(e) => {
                       const next = [...footer.partners]; next[i] = { ...next[i], name: e.target.value }; setFooterField("partners", next);
                     }} placeholder="Name (e.g. NTB)" className="w-full rounded border border-slate-200 px-2 py-1.5 text-sm" />
+                    <input type="url" value={p.href || ""} onChange={(e) => {
+                      const next = [...footer.partners]; next[i] = { ...next[i], href: e.target.value }; setFooterField("partners", next);
+                    }} placeholder="Link to the live page that proves it (https://…)" className="w-full rounded border border-slate-200 px-2 py-1.5 text-sm" />
                     <ImageUpload ref={(el) => { imageRefs.current[`footer-partner-${i}`] = el; }}
                       value={p.src || ""} onChange={(id) => {
                         const next = [...footer.partners]; next[i] = { ...next[i], src: id }; setFooterField("partners", next);
@@ -1475,6 +1485,9 @@ export function PageManagerForm({
                     <input value={item.name || ""} onChange={(e) => {
                       const next = [...footer.recommendedOn]; next[i] = { ...next[i], name: e.target.value }; setFooterField("recommendedOn", next);
                     }} placeholder="Company name" className="w-full rounded border border-slate-200 px-2 py-1.5 text-sm" />
+                    <input type="url" value={item.href || ""} onChange={(e) => {
+                      const next = [...footer.recommendedOn]; next[i] = { ...next[i], href: e.target.value }; setFooterField("recommendedOn", next);
+                    }} placeholder="Link to your live profile (https://…)" className="w-full rounded border border-slate-200 px-2 py-1.5 text-sm" />
                     <ImageUpload ref={(el) => { imageRefs.current[`footer-recommended-${i}`] = el; }}
                       value={item.src || ""} onChange={(id) => {
                         const next = [...footer.recommendedOn]; next[i] = { ...next[i], src: id }; setFooterField("recommendedOn", next);
@@ -1534,6 +1547,9 @@ export function PageManagerForm({
                     <input value={badge.name || ""} onChange={(e) => {
                       const next = [...footer.recognitions]; next[i] = { ...next[i], name: e.target.value }; setFooterField("recognitions", next);
                     }} placeholder="Badge name" className="w-full rounded border border-slate-200 px-2 py-1.5 text-sm" />
+                    <input type="url" value={badge.href || ""} onChange={(e) => {
+                      const next = [...footer.recognitions]; next[i] = { ...next[i], href: e.target.value }; setFooterField("recognitions", next);
+                    }} placeholder="Link to the live page that proves it (https://…)" className="w-full rounded border border-slate-200 px-2 py-1.5 text-sm" />
                     <ImageUpload ref={(el) => { imageRefs.current[`footer-recognition-${i}`] = el; }}
                       value={badge.src || ""} onChange={(id) => {
                         const next = [...footer.recognitions]; next[i] = { ...next[i], src: id }; setFooterField("recognitions", next);

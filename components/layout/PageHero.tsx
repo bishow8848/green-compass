@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { SearchBar } from "@/components/search/SearchBar";
 import { seoImageUrl } from "@/lib/seo";
+import { HeroPhoto } from "@/components/layout/HeroPhoto";
 import { KenBurns, Stagger, StaggerItem } from "@/components/motion";
 
 interface Trek {
@@ -45,13 +45,10 @@ export function PageHero({
       {/* Background image or gradient fallback */}
       {backgroundImage ? (
         <KenBurns>
-          <Image
+          <HeroPhoto
             src={seoImageUrl(backgroundImage) || ""}
+            publicId={backgroundImage}
             alt={`${heading} — Green Compass Treks`}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
           />
         </KenBurns>
       ) : (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -13,18 +13,125 @@ interface MapContentProps {
   geoJsonData?: string | null;
   waypoints?: Array<{ lng: number; lat: number; label: string; description?: string; dayNumber?: number }>;
   itinerary?: Array<{ dayNumber: number; title: string; elevation?: string | null }>;
+  /** Called once the map has drawn its first full frame, or has failed to start: whatever stood in for it can go. */
+  onReady?: () => void;
 }
 
 const subscribeToClient = () => () => {};
+
+interface RouteView {
+  bounds: maplibregl.LngLatBounds;
+  maxZoom: number;
+}
+
+/** Pixel ratio the PDF's still of the map is drawn at: about the PDF's own (RENDER_WIDTH in lib/page-pdf.ts). */
+const STILL_PIXEL_RATIO = 2.5;
+/** How long the PDF waits on the map's tiles before taking what has loaded. */
+const STILL_TILE_TIMEOUT = 10000;
+
+/** Room (CSS px) left around the route in the PDF's still, enough for the day markers. */
+const STILL_PADDING = 40;
+
+/**
+ * Fits the whole route in the map, padded, keeping its tilt and bearing.
+ * fitBounds sizes the route as if seen from straight above, so on the tilted
+ * map its near side spreads wider and runs off the edges: the route's
+ * corners are then measured where they land, and the map zoomed out and
+ * recentred on them until they are in.
+ */
+function frameRoute(m: maplibregl.Map, route: RouteView, camera: { pitch: number; bearing: number }) {
+  const { bounds, maxZoom } = route;
+  m.fitBounds(bounds, { padding: STILL_PADDING, maxZoom, pitch: camera.pitch, bearing: camera.bearing, animate: false });
+
+  const { clientWidth: width, clientHeight: height } = m.getContainer();
+  const corners = [bounds.getSouthWest(), bounds.getNorthWest(), bounds.getNorthEast(), bounds.getSouthEast()];
+  for (let i = 0; i < 3; i++) {
+    const points = corners.map((corner) => m.project(corner));
+    const xs = points.map((p) => p.x);
+    const ys = points.map((p) => p.y);
+    const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    if (left >= STILL_PADDING - 1 && right <= width - STILL_PADDING + 1 && top >= STILL_PADDING - 1 && bottom <= height - STILL_PADDING + 1) return;
+    const overflow = Math.max((right - left) / (width - 2 * STILL_PADDING), (bottom - top) / (height - 2 * STILL_PADDING));
+    m.jumpTo({
+      center: m.unproject([(left + right) / 2, (top + bottom) / 2]),
+      zoom: m.getZoom() - Math.log2(Math.max(overflow, 1)),
+    });
+  }
+}
+
+/**
+ * For "Share as PDF" (lib/page-pdf.ts), which copies a canvas by reading it
+ * back — and a WebGL map reads back blank once its frame is on screen. The
+ * map is framed on the whole route at its print size, drawn sharp once its
+ * tiles are in, read back inside the frame that drew it, and shown as an
+ * image over its hidden canvas; the day markers stay on top. Returns what
+ * puts the map back the way the reader left it.
+ */
+async function showStill(m: maplibregl.Map, route: RouteView | null): Promise<() => void> {
+  const camera = { center: m.getCenter(), zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing() };
+
+  // Also resizes the map to its container, which the capture has just narrowed.
+  m.setPixelRatio(Math.max(devicePixelRatio, STILL_PIXEL_RATIO));
+  if (route) frameRoute(m, route, camera);
+  await Promise.race([
+    new Promise((resolve) => m.once("idle", resolve)),
+    new Promise((resolve) => setTimeout(resolve, STILL_TILE_TIMEOUT)),
+  ]);
+  const src = await new Promise<string>((resolve) => {
+    m.once("render", () => resolve(m.getCanvas().toDataURL("image/jpeg", 0.9)));
+    m.triggerRepaint();
+  });
+
+  const canvas = m.getCanvas();
+  const still = new Image();
+  still.src = src;
+  still.alt = "Trek route map";
+  still.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
+  await still.decode();
+  canvas.after(still);
+  canvas.style.display = "none";
+
+  return () => {
+    still.remove();
+    canvas.style.removeProperty("display");
+    // null hands the pixel ratio back to the screen's (documented, though typed as a number).
+    m.setPixelRatio(null as unknown as number);
+    m.jumpTo(camera);
+  };
+}
 
 export default function MapContent({
   geoJsonUrl,
   geoJsonData,
   waypoints,
   itinerary,
+  onReady,
 }: MapContentProps) {
-  const mapContainer = useRef<HTMLDivElement>(null);
+  // The element maplibre draws into. Created once and never rendered by
+  // React: full screen moves the map into a portal on <body>, and a container
+  // React rendered in each place would be a new, empty element every time it
+  // switched, leaving the map behind in the detached one (a black panel both
+  // in full screen and after leaving it). This one element is carried to
+  // whichever slot is showing instead, with its map and WebGL canvas intact.
+  const [mapContainer] = useState(() => {
+    const el = document.createElement("div");
+    el.className = "h-full w-full bg-black";
+    return el;
+  });
+  const mountMap = useCallback(
+    (slot: HTMLDivElement | null) => {
+      if (slot && mapContainer.parentElement !== slot) slot.appendChild(mapContainer);
+    },
+    [mapContainer]
+  );
+  // Read through a ref so a new callback identity never rebuilds the map.
+  const onReadyRef = useRef(onReady);
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
   const map = useRef<maplibregl.Map | null>(null);
+  // The route's extent, kept to frame the whole route again for a PDF.
+  const routeView = useRef<RouteView | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   const [error, setError] = useState<string | null>(token ? null : "Mapbox token not configured");
@@ -32,12 +139,22 @@ export default function MapContent({
   const mounted = useSyncExternalStore(subscribeToClient, () => true, () => false);
 
   useEffect(() => {
-    if (!mapContainer.current || map.current) return;
+    if (map.current) return;
 
     if (!token) return;
 
     function withPitchAndBearing(m: maplibregl.Map) {
       return { pitch: m.getPitch(), bearing: m.getBearing() };
+    }
+
+    function fitRoute(m: maplibregl.Map, bounds: maplibregl.LngLatBounds, maxZoom = m.getMaxZoom()) {
+      routeView.current = { bounds, maxZoom };
+      // 60 px on a desktop panel; on a phone, where the panel is a few hundred
+      // pixels across, a fixed 60 px left so little room that the map zoomed out
+      // to the whole country.
+      const { clientWidth, clientHeight } = m.getContainer();
+      const padding = Math.min(60, Math.round(Math.min(clientWidth, clientHeight) * 0.12));
+      m.fitBounds(bounds, { padding, maxZoom, ...withPitchAndBearing(m) });
     }
 
     function drawGeoJsonRoute(m: maplibregl.Map, data: any) {
@@ -76,7 +193,7 @@ export default function MapContent({
       } else if (data.type === "Feature" && data.geometry?.type === "LineString") {
         data.geometry.coordinates.forEach((c: number[]) => bounds.extend(c as [number, number]));
       }
-      if (!bounds.isEmpty()) m.fitBounds(bounds, { padding: 60, ...withPitchAndBearing(m) });
+      if (!bounds.isEmpty()) fitRoute(m, bounds);
     }
 
     function drawWaypointRoute(m: maplibregl.Map, wps: Array<{ lng: number; lat: number }>) {
@@ -108,7 +225,7 @@ export default function MapContent({
 
       const bounds = new maplibregl.LngLatBounds();
       coords.forEach((c) => bounds.extend(c as [number, number]));
-      if (!bounds.isEmpty()) m.fitBounds(bounds, { padding: 60, maxZoom: 14, ...withPitchAndBearing(m) });
+      if (!bounds.isEmpty()) fitRoute(m, bounds, 14);
     }
 
     try {
@@ -173,7 +290,7 @@ export default function MapContent({
       };
 
       const newMap = new maplibregl.Map({
-        container: mapContainer.current,
+        container: mapContainer,
         style,
         center: [83.9, 28.5],
         zoom: 8,
@@ -246,7 +363,7 @@ export default function MapContent({
                     f.geometry.coordinates.forEach((c: number[]) => b.extend(c as [number, number]));
                   }
                 });
-                if (!b.isEmpty()) newMap.fitBounds(b, { padding: 60, maxZoom: 13, pitch: newMap.getPitch(), bearing: newMap.getBearing() });
+                if (!b.isEmpty()) fitRoute(newMap, b, 13);
               })
               .catch((err) => {
                 console.error("Failed to load GeoJSON:", err);
@@ -307,6 +424,11 @@ export default function MapContent({
             el.textContent = group.map((g) => g.dayLabel).join(", ");
 
             new maplibregl.Marker({ element: el }).setLngLat([lng, lat]).addTo(newMap);
+            // Read out as what it shows, not as maplibre's generic "Map marker".
+            el.setAttribute(
+              "aria-label",
+              `Day ${el.textContent}${group[0].wp.label ? `: ${group[0].wp.label}` : ""}`
+            );
 
             // When several days stop at the same place (e.g. Day 2 & Day 3),
             // only show the first day's title & description — the later days
@@ -371,6 +493,9 @@ export default function MapContent({
         console.error("Map error:", (e as any).error ?? e);
       });
 
+      // "idle": the style, the route and every tile in view have been drawn.
+      newMap.once("idle", () => onReadyRef.current?.());
+
       map.current = newMap;
     } catch (err) {
       queueMicrotask(() => setError("Failed to initialize map"));
@@ -381,7 +506,20 @@ export default function MapContent({
       map.current?.remove();
       map.current = null;
     };
-  }, [geoJsonUrl, waypoints, itinerary]);
+  }, [geoJsonUrl, waypoints, itinerary, mapContainer]);
+
+  // A map that cannot start shows its message; nothing should cover it.
+  useEffect(() => {
+    if (error) onReadyRef.current?.();
+  }, [error]);
+
+  useEffect(() => {
+    function standInStill(event: WindowEventMap["pdf-capture"]) {
+      if (map.current) event.detail.waitUntil(showStill(map.current, routeView.current));
+    }
+    window.addEventListener("pdf-capture", standInStill);
+    return () => window.removeEventListener("pdf-capture", standInStill);
+  }, []);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => map.current?.resize());
@@ -433,6 +571,7 @@ export default function MapContent({
       onClick={() => setIsFullscreen((prev) => !prev)}
       aria-label={isFullscreen ? "Exit full screen" : "View full screen"}
       title={isFullscreen ? "Exit full screen" : "View full screen"}
+      data-pdf-hide=""
       className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-lg bg-surface/90 text-foreground shadow-md backdrop-blur-sm transition-colors hover:bg-surface"
     >
       {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
@@ -441,13 +580,13 @@ export default function MapContent({
 
   if (error) {
     return (
-      <div className="flex aspect-[21/9] items-center justify-center bg-surface">
+      <div className="flex aspect-[4/3] items-center justify-center bg-surface sm:aspect-[21/9]">
         <p className="text-sm text-error">{error}</p>
       </div>
     );
   }
 
-  const mapBody = <div ref={mapContainer} className="h-full w-full bg-black" />;
+  const mapBody = <div ref={mountMap} className="h-full w-full" />;
 
   if (isFullscreen && mounted) {
     return createPortal(

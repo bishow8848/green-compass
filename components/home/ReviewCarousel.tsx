@@ -37,6 +37,7 @@ interface Review {
   } | null;
 }
 
+/** Reviews longer than this are clamped, with the full text behind "Read more". */
 const MAX_PREVIEW_LENGTH = 200;
 
 export function ReviewCarousel({
@@ -66,7 +67,6 @@ export function ReviewCarousel({
   if (!reviews.length) return null;
   const current = reviews[activeIndex] ?? reviews[0];
   const isLong = current.text.length > MAX_PREVIEW_LENGTH;
-  const previewText = isLong ? current.text.slice(0, MAX_PREVIEW_LENGTH) : current.text;
 
   const carousel = (
     <>
@@ -104,17 +104,19 @@ export function ReviewCarousel({
               )}
 
               {/* Review Text */}
-              <blockquote className={`${current.heading ? "mt-4" : "mt-8"} text-xl leading-9 text-text sm:text-2xl font-light italic`}>
-                “{previewText}{isLong ? "..." : "”"}
-                {isLong && (
-                  <button
-                    onClick={() => setExpandedReview(current)}
-                    className="ml-2 whitespace-nowrap text-base font-semibold not-italic text-primary underline underline-offset-4 transition-colors hover:text-primary-dark"
-                  >
-                    Read more
-                  </button>
-                )}
+              {/* The whole review is in the page; a long one is cut by CSS, so it
+                  is never stored or read out as half a sentence. */}
+              <blockquote className={`${current.heading ? "mt-4" : "mt-8"} text-xl leading-9 text-text sm:text-2xl font-light italic ${isLong ? "line-clamp-4" : ""}`}>
+                “{current.text}”
               </blockquote>
+              {isLong && (
+                <button
+                  onClick={() => setExpandedReview(current)}
+                  className="mt-3 whitespace-nowrap text-base font-semibold text-primary underline underline-offset-4 transition-colors hover:text-primary-dark"
+                >
+                  Read more
+                </button>
+              )}
 
               {/* Author */}
               <div className="mt-10 border-t border-border pt-8">
@@ -142,24 +144,25 @@ export function ReviewCarousel({
 
       {/* Dots Indicator */}
       {reviews.length > 1 && (
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center justify-center">
           {reviews.map((_, i) => (
-            <m.button
+            // The dot is small, the button round it is big enough to tap.
+            <button
               key={i}
+              type="button"
               onClick={() => goTo(i)}
               aria-label={`Go to review ${i + 1}`}
               aria-current={i === activeIndex ? "true" : undefined}
-              initial={false}
-              animate={{ width: i === activeIndex ? 32 : 10 }}
-              whileHover={{ scale: 1.2 }}
-              whileTap={{ scale: 0.85 }}
-              transition={SPRING_SNAPPY}
-              className={`h-2.5 rounded-full transition-colors duration-300 ${
-                i === activeIndex
-                  ? "bg-primary shadow-sm shadow-primary/40"
-                  : "bg-secondary/25 ring-1 ring-inset ring-secondary/20 hover:bg-secondary/40 hover:ring-secondary/30"
-              }`}
-            />
+              className="group flex h-8 min-w-6 items-center justify-center px-1.5 transition-transform hover:scale-120 active:scale-85"
+            >
+              <span
+                className={`block h-2.5 rounded-full transition-all duration-300 ${
+                  i === activeIndex
+                    ? "w-8 bg-primary shadow-sm shadow-primary/40"
+                    : "w-2.5 bg-secondary/25 ring-1 ring-inset ring-secondary/20 group-hover:bg-secondary/40 group-hover:ring-secondary/30"
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}

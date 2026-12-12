@@ -3,14 +3,19 @@
 /* Active while the admin "Share as PDF" export captures the page (lib/page-pdf.ts). */
 @custom-variant pdf (&:where(.pdf-capture *));
 
+/* Home hero side-by-side layout: wide enough, and not portrait-tall. Keep in
+   step with the SPLIT_MQ query in components/home/globe-scene.ts. */
+@custom-variant split (@media (min-width: 40rem) and (min-aspect-ratio: 4/5));
+
 @theme inline {
   /* Background Colors */
   --color-background: #f7faf8;
   --color-foreground: #1f2937;
 
-  /* Primary (Brand Green) */
-  --color-primary: #00a671;
-  --color-primary-dark: #00885d;
+  /* Primary (Brand Green) — as dark as it must be for text: 4.5:1 or better,
+     with white on it and on every light surface here, tinted badges included. */
+  --color-primary: #007852;
+  --color-primary-dark: #005f41;
   --color-primary-light: #00e198;
 
   /* Secondary (Deep Green Slate) */
@@ -30,7 +35,7 @@
 
   /* Text Colors */
   --color-text: #263832;
-  --color-text-muted: #647872;
+  --color-text-muted: #5a6d67;
 
   /* Status Colors */
   --color-success: #16a34a;
@@ -49,6 +54,10 @@
 }
 
 
+/* The brand green at full strength, for things that are not text: the hero
+   globe, and accents on the dark footer. */
+:root { --color-brand: #00a671; }
+
 body {
   background: var(--color-background);
   color: var(--color-foreground);
@@ -62,13 +71,55 @@ body {
    here is what has to work before JavaScript: the first-paint fade on <main>
    and the loading screens, which show while the page is still streaming. */
 
-/* Loading screen: the logo revolves slowly like a loading spinner. */
-@keyframes revolve {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+/* MotionLink, MotionButton: rise on hover, give under the finger. Not in a
+   layer, so that this transition list wins over the element's own
+   `transition-*` utility, which would leave the transform out. */
+.pressable {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, box-shadow, opacity, rotate, transform;
+  transition-duration: 0.2s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
-.animate-revolve {
-  animation: revolve 5s linear infinite;
+@media (hover: hover) {
+  .pressable:hover:not(:disabled) { transform: translateY(var(--lift, 0)); }
+}
+.pressable:active:not(:disabled) { transform: scale(var(--press, 0.97)); }
+
+/* Hero photos (KenBurns). */
+@keyframes ken-burns-out { from { scale: 1.08; } }
+@keyframes ken-burns-in { to { scale: 1.15; } }
+.ken-burns-out { animation: ken-burns-out 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ken-burns-in { animation: ken-burns-in 20s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Below the fold (components/layout/BelowFold.tsx): not laid out or painted
+   until scrolled near. The sizes stand in for the real height until then. */
+.below-fold {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--tall, 1200px);
+}
+@media (min-width: 64rem) {
+  .below-fold { contain-intrinsic-block-size: auto var(--wide, 900px); }
+}
+@media print {
+  .below-fold { content-visibility: visible; }
+}
+
+/* Small things that arrive once the page is up: the hero's zoom controls, the
+   floating WhatsApp button and its ring. */
+@keyframes slide-in { from { opacity: 0; transform: translateX(18px); } }
+@keyframes slide-in-left { from { opacity: 0; transform: translateX(-16px); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0); } }
+@keyframes ring-out {
+  from { opacity: 0.45; transform: scale(1); }
+  73%, to { opacity: 0; transform: scale(1.9); }
+}
+@keyframes unfold { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes turn-in { from { opacity: 0; rotate: -14deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable { transform: none !important; }
+  .ken-burns-out, .ken-burns-in { animation: none; }
+  .arrives { animation-duration: 0.01s !important; animation-delay: 0s !important; }
 }
 
 /* Rich text content styles */
@@ -160,6 +211,63 @@ body {
   border-top: none;
   padding-top: 0;
   margin-top: 0;
+}
+
+/* The trip a guide is about, after its introduction (lib/blog-trip-box.ts). */
+.blog-content .rich-text .trip-box {
+  margin: 1.75rem 0 2rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-primary);
+  border-radius: 1rem;
+  background-color: var(--color-surface-alt);
+}
+.blog-content .rich-text .trip-box p { margin: 0; line-height: 1.5; }
+.blog-content .rich-text .trip-box-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+.blog-content .rich-text .trip-box-title { margin-top: 0.25rem !important; font-size: 1.25rem; font-weight: 700; }
+.blog-content .rich-text .trip-box-title a { color: var(--color-secondary); text-decoration: none; }
+.blog-content .rich-text .trip-box-title a:hover { text-decoration: underline; }
+.blog-content .rich-text .trip-box-facts { margin-top: 0.25rem !important; font-size: 0.9375rem; color: var(--color-text-muted); }
+.blog-content .rich-text .trip-box-cta { margin-top: 0.75rem !important; font-size: 0.9375rem; font-weight: 600; }
+
+/* Pages from Admin → Pages (components/pages/CmsPage.tsx): the blog article's
+   typography — a divider above each section heading, roomier lines — and an
+   offset so a jump to a section lands below the sticky navbar, which shrinks
+   by about 50px once the page scrolls (hence more than its compact height). */
+.page-content { font-size: 1.0625rem; line-height: 1.8; }
+.page-content p { line-height: 1.8; margin-bottom: 1.25rem; }
+.page-content li { @apply leading-relaxed text-slate-600; }
+.page-content ul,
+.page-content ol { margin-bottom: 1.25rem; }
+.page-content h2 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--color-foreground);
+  border-top: 1px solid var(--color-border);
+  padding-top: 1.75rem;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  scroll-margin-top: 8rem;
+}
+.page-content > h2:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+.page-content h3 {
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  margin-top: 1.75rem;
+  margin-bottom: 0.625rem;
+  scroll-margin-top: 8rem;
+}
+@media (min-width: 640px) {
+  .page-content { font-size: 1.125rem; }
+  .page-content h2 { font-size: 1.75rem; }
+  .page-content h3 { font-size: 1.3125rem; }
 }
 
 /* Mapbox overrides */
@@ -427,11 +535,8 @@ body {
   background: color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
-/* Smooth Page Transitions */
-main {
-  animation: fadeIn 0.2s ease-in-out;
-}
-
+/* The navigation loading screen. <main> itself is never faded in on load: what
+   starts out invisible is not counted as painted. */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
@@ -445,7 +550,7 @@ main {
 /* The admin "Share as PDF" export (lib/page-pdf.ts) captures the page finished:
    every reveal landed, every itinerary day and FAQ open, no divider lines, and
    everything marked data-pdf-hide (site header and footer, booking sidebar,
-   map, gallery, reviews, forms) gone. The page is laid out 680px wide on any
+   gallery, reviews, forms) gone. The page is laid out 680px wide on any
    screen, a phone's too, which fits the A4 page between its margins at
    natural print size (14px text ≈ 10.5pt), on white to match the margins,
    with sections spaced for paper. */
@@ -455,6 +560,14 @@ main {
 .pdf-capture details[data-state] > div { height: auto !important; opacity: 1 !important; }
 .pdf-capture hr,
 .pdf-capture [data-pdf-hide] { display: none !important; }
+/* The route map prints as a still (components/map/MapContent.tsx): no zoom
+   buttons, and its map credits spelled out rather than behind their button.
+   The credits are a <details>, whose button is its <summary>: hidden from
+   view only, as without one the browser draws a "Details" of its own. */
+.pdf-capture .maplibregl-ctrl-group { display: none !important; }
+.pdf-capture .maplibregl-ctrl-attrib-button { visibility: hidden !important; }
+.pdf-capture .maplibregl-ctrl-attrib.maplibregl-compact { padding: 2px 8px !important; }
+.pdf-capture .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-inner { display: block !important; }
 
 /* Status Badge Pulse for Pending Items */
 @keyframes pulse-dot {
@@ -469,6 +582,34 @@ main {
 /* ==============================
    GREEN COMPASS HERO
    ============================== */
+/* Where the globe sits at rest, relative to the hero: the still is laid out by
+   this alone, and the 3D globe measures it. Phone: behind the copy, high up.
+   Portrait tablet: in the room the copy leaves (its usual height; the 3D globe
+   measures the real one). Side by side: the right half, no taller than it is
+   wide, so the whole sphere fits its column. */
+.globe-box {
+  position: absolute;
+  left: 0;
+  top: -2%;
+  width: 100%;
+  height: 62%;
+}
+@media (min-width: 40rem) {
+  .globe-box {
+    --room: calc(100% - 24.75rem);
+    top: calc(var(--room) / 2);
+    height: min(var(--room), 115vw);
+    translate: 0 -50%;
+  }
+}
+@media (min-width: 40rem) and (min-aspect-ratio: 4/5) {
+  .globe-box {
+    left: 50%;
+    top: 50%;
+    width: 50%;
+    height: min(100%, 57.5cqw);
+  }
+}
 .globe-hitzone {
   cursor: grab;
   touch-action: none;

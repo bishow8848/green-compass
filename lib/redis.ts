@@ -55,6 +55,8 @@ const COLD_TIMEOUT_MS = Number(process.env.REDIS_COLD_TIMEOUT_MS) || 5000;
 const REDIS_TIMEOUT_MS =
   Number(process.env.REDIS_TIMEOUT_MS) || (isDev ? 3000 : 1000);
 const BREAKER_FAILURE_THRESHOLD = 3;
+/** Largest serialized value written to Redis; see writeCache. */
+const MAX_CACHE_VALUE_CHARS = 512 * 1024;
 const BREAKER_COOLDOWN_MS = 30_000;
 
 /** Cleared by the first successful command, which proves the pool is warm. */
@@ -211,7 +213,8 @@ export const cacheKeys = {
   trekAvailability: (slug: string, date: string) =>
     `trek:${slug}:availability:${date}`,
   featuredTreks: "treks:featured",
-  featuredSectionTreks: "treks:featured-section",
+  // v2: rows carry the tier prices for the card's price range.
+  featuredSectionTreks: "treks:featured-section:v2",
   /** Full search shape — MUST include `id` + `heroImage` (home & about pages
    *  resolve the About-Us section's selected trek from this). Keep ONLY
    *  consumers that need those fields on this key. */
@@ -221,6 +224,11 @@ export const cacheKeys = {
    *  selector. Do NOT write to `searchTreks` with this shape — it would
    *  overwrite the full shape and break hero-image resolution. */
   treksListAll: "treks:list-all",
+  /** One trek's route line, fetched by its map after the page has loaded. */
+  trekRoute: (slug: string) => `trek:route:${slug}`,
+  /** Every trek's route at overview detail, for the home page hero map.
+   *  v3: twelve regions (Rolwaling, Dhaulagiri, Far West, Eastern added). */
+  heroMapRoutes: "treks:hero-map:v3",
 
   // Blog
   blogPosts: "blog:list",
@@ -256,7 +264,8 @@ export const cacheKeys = {
   homeContactSettings: "home:contact-settings",
   homeFeaturedSelection: "home:featured-selection",
   latestReviews: "home:latest-reviews",
-  topRatedTreks: "home:top-rated-treks",
+  // v2: rows carry the tier prices for the card's price range.
+  topRatedTreks: "home:top-rated-treks:v2",
   // v2: rows carry `readTime`; earlier entries have no such field.
   latestBlogPosts: "home:latest-blog-posts:v2",
   homeSeo: "home:seo",
@@ -264,13 +273,16 @@ export const cacheKeys = {
 
   // Category listing
   categoryBySlug: (slug: string) => `category:${slug}`,
-  categoryTreksAll: (catId: string) => `category:${catId}:treks-all`,
+  // v2: rows carry the tier prices for the card's price range.
+  categoryTreksAll: (catId: string) => `category:${catId}:treks-all:v2`,
 
   // Pages
   // v3 starts every consumer on the same parsed page-content shape. Earlier
   // entries could contain either that shape or the raw SiteSetting row.
   pageContent: "site:page-content:v3",
   pageBySlug: (slug: string) => `site:page:${slug}`,
+  /** Which legal pages (lib/legal-pages.ts) are published. Under site:, so a page save clears it. */
+  legalPages: "site:legal-pages",
 
   // Team
   teamMember: (slug: string) => `team:${slug}`,
@@ -344,6 +356,15 @@ async function writeCache(key: string, value: unknown, ttl: number): Promise<voi
     version: 1,
     payload: serializeCacheValue(value),
   };
+  // A value this size cannot be uploaded inside the command timeout (1 s in
+  // production), so trying only fails — and three failures open the breaker,
+  // switching Redis off for every key. Skip it; the caller already has it.
+  if (envelope.payload.length > MAX_CACHE_VALUE_CHARS) {
+    console.warn(
+      `[redis] not caching "${key}": ${Math.round(envelope.payload.length / 1024)} KB is over the ${MAX_CACHE_VALUE_CHARS / 1024} KB limit`
+    );
+    return;
+  }
   await tryRedis(`write cache key "${key}"`, () =>
     redis.set(namespacedKey(key), envelope, { ex: Math.max(1, Math.floor(ttl)) })
   );

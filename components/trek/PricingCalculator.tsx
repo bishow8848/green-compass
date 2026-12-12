@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Minus, Plus, Users, Calendar, Package, Tag, X } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import * as m from "framer-motion/m";
-import { getPriceForGroupSize, parseTierRange } from "@/lib/pricing";
+import { getPriceForGroupSize, parseTierRange, tierLabel } from "@/lib/pricing";
 import { MotionLink } from "@/components/motion";
 import { EASE_OUT, SPRING_SNAPPY, SPRING_SOFT } from "@/components/motion/presets";
 
@@ -185,7 +185,7 @@ function GroupPricingModal({
             onClick={onClose}
             whileTap={{ scale: 0.85, rotate: 90 }}
             transition={SPRING_SNAPPY}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-600"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -221,12 +221,9 @@ function GroupPricingModal({
               >
                 <span className="flex items-center gap-1.5 text-slate-700">
                   <Users className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
-                  {tier.groupSize} pax
+                  {tierLabel(tier.groupSize)} pax
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="text-xs text-slate-400 line-through">
-                    ${(Math.round(tier.pricePerPerson * 1.1)).toLocaleString()}
-                  </span>
                   <span className="font-semibold" style={{ color: "var(--color-primary)" }}>
                     ${tier.pricePerPerson.toLocaleString()}
                   </span>
@@ -331,10 +328,10 @@ export function PricingCalculator({
         <div className="grid grid-cols-2 gap-3">
           {/* Traveler count */}
           <div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-              <Users className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+              <Users className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} aria-hidden="true" />
               Travelers
-            </label>
+            </p>
             <div
               className="mt-1 flex items-center justify-between rounded-lg border px-2 py-1.5"
               style={{ borderColor: "var(--color-border)", backgroundColor: "var(--color-surface-alt)" }}
@@ -346,6 +343,7 @@ export function PricingCalculator({
                   setTravelers(Math.max(1, travelers - 1));
                 }}
                 disabled={travelers <= 1}
+                aria-label="Fewer travelers"
                 whileTap={travelers <= 1 ? undefined : { scale: 0.82 }}
                 transition={SPRING_SNAPPY}
                 className="flex h-6 w-6 items-center justify-center rounded-md border bg-white text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
@@ -366,6 +364,7 @@ export function PricingCalculator({
                   setTravelers(Math.min(maxGroupSize, travelers + 1));
                 }}
                 disabled={travelers >= maxGroupSize}
+                aria-label="More travelers"
                 whileTap={travelers >= maxGroupSize ? undefined : { scale: 0.82 }}
                 transition={SPRING_SNAPPY}
                 className="flex h-6 w-6 items-center justify-center rounded-md border bg-white text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
@@ -378,12 +377,13 @@ export function PricingCalculator({
 
           {/* Start Date */}
           <div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+            <label htmlFor="trip-start-date" className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
               <Calendar className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
               Start Date
             </label>
             <div className="mt-1">
               <input
+                id="trip-start-date"
                 type="date"
                 value={startDate}
                 min={new Date().toISOString().split("T")[0]}
@@ -409,9 +409,6 @@ export function PricingCalculator({
               Trek ({travelers} &times; ${pricePerPerson})
             </span>
             <span className="flex items-center gap-2">
-              <span className="text-xs text-slate-400 line-through tabular-nums">
-                ${(Math.round(trekTotal * 1.1)).toLocaleString()}
-              </span>
               <span className="font-semibold tabular-nums" style={{ color: "var(--color-foreground)" }}>
                 ${trekTotal.toLocaleString()}
               </span>
@@ -432,9 +429,6 @@ export function PricingCalculator({
                   {addons[i].title} &times; {addonQtys[i]}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="text-xs text-slate-400 line-through tabular-nums">
-                    +${(Math.round(total * 1.1)).toLocaleString()}
-                  </span>
                   <span className="font-semibold tabular-nums" style={{ color: "var(--color-foreground)" }}>
                     +${total.toLocaleString()}
                   </span>
@@ -448,9 +442,6 @@ export function PricingCalculator({
               Total
             </span>
             <span className="flex items-center gap-2">
-              <span className="text-sm text-slate-400 line-through tabular-nums">
-                ${(Math.round(grandTotal * 1.1)).toLocaleString()}
-              </span>
               <Ticker
                 value={`$${grandTotal.toLocaleString()}`}
                 direction={countDirection}
@@ -502,8 +493,7 @@ export function PricingCalculator({
                   <div className="flex-1 min-w-0">
                     <AddonTitle title={addon.title} description={addon.description} />
                     <p className="text-[11px]" style={{ color: "var(--color-text-muted)" }}>
-                      <span className="text-slate-400 line-through">${(Math.round(addon.pricePerUnit * 1.1)).toLocaleString()}</span>
-                      &nbsp;${addon.pricePerUnit}/{addon.unit}
+                      ${addon.pricePerUnit} / {addon.unit}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -515,6 +505,7 @@ export function PricingCalculator({
                         setAddonQtys((prev) => prev.map((q, idx) => (idx === i ? Math.max(0, q - 1) : q)))
                       }
                       disabled={(addonQtys[i] || 0) <= 0}
+                      aria-label={`Fewer: ${addon.title}`}
                       className="flex h-6 w-6 items-center justify-center rounded-md border bg-white text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
                       style={{ borderColor: "var(--color-border)" }}
                     >
@@ -528,6 +519,7 @@ export function PricingCalculator({
                       whileTap={{ scale: 0.82 }}
                       transition={SPRING_SNAPPY}
                       onClick={() => setAddonQtys((prev) => prev.map((q, idx) => (idx === i ? q + 1 : q)))}
+                      aria-label={`More: ${addon.title}`}
                       className="flex h-6 w-6 items-center justify-center rounded-md border bg-white text-slate-500 hover:bg-slate-100"
                       style={{ borderColor: "var(--color-border)" }}
                     >
@@ -535,9 +527,6 @@ export function PricingCalculator({
                     </m.button>
                   </div>
                   <span className="flex items-center gap-1 shrink-0">
-                    <span className="text-xs text-slate-400 line-through tabular-nums">
-                      ${(Math.round(addonTotals[i] * 1.1)).toLocaleString()}
-                    </span>
                     <span
                       className="w-14 text-right text-sm font-semibold tabular-nums"
                       style={{ color: "var(--color-primary)" }}
@@ -568,7 +557,6 @@ export function PricingCalculator({
           style={{ backgroundColor: "var(--color-primary)" }}
         >
           Book Now &mdash; ${grandTotal.toLocaleString()}
-          <span className="text-sm text-slate-300 line-through ml-1">${(Math.round(grandTotal * 1.1)).toLocaleString()}</span>
         </MotionLink>
 
         <p className="text-center text-xs" style={{ color: "var(--color-text-muted)" }}>

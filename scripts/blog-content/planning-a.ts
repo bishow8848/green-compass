@@ -298,7 +298,7 @@ export const planningA: BlogContent[] = [
     ],
     tags: ["nepal trekking permits", "TIMS card", "restricted area permit", "trip planning"],
     meta: {
-      title: "Nepal Trekking Permits Explained: TIMS, Park Fees, Restricted Areas",
+      title: "Nepal Trekking Permits Explained: TIMS, Parks & Fees",
       description: "Which permits you need for every trekking region in Nepal, what they cost, where they are issued, and which ones require a registered agency and a licensed guide.",
       keywords: "Nepal trekking permits, TIMS card Nepal, ACAP permit, Sagarmatha National Park fee, restricted area permit Nepal",
     },
@@ -440,7 +440,7 @@ export const planningA: BlogContent[] = [
     ],
     tags: ["altitude sickness", "AMS", "trekking safety", "nepal trekking", "acclimatisation"],
     meta: {
-      title: "Altitude Sickness in Nepal: Prevention, Symptoms and Treatment",
+      title: "Altitude Sickness in Nepal: Prevention and Treatment",
       description: "How acclimatisation works on Nepal's trails, the ascent rules that prevent altitude sickness, how to recognise AMS, HAPE and HACE, and what to do at each stage.",
       keywords: "altitude sickness Nepal, AMS symptoms trekking, acclimatisation Everest Base Camp, HAPE HACE, Diamox trekking",
     },

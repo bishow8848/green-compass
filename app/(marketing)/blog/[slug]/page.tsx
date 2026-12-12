@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
-import Image from "next/image";
+import { HeroPhoto } from "@/components/layout/HeroPhoto";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { getLegacyRedirectMap, normalizeLegacyPath } from "@/lib/legacy-redirects";
 import { Calendar, Clock, ArrowLeft, ArrowRight, Mountain } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
 import { SearchBar } from "@/components/search/SearchBar";
-import { demoteH1, injectHeadingIds } from "@/lib/headings";
+import { demoteH1, injectHeadingIds, sectionContents } from "@/lib/headings";
+import { linkAuthorities } from "@/lib/authority-links";
+import { guideTrip, insertAfterIntro, tripBoxHtml } from "@/lib/blog-trip-box";
+import { articleModified } from "@/lib/article-dates";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { extractFaqsFromHtml } from "@/lib/faq-block";
 import { getBlogRelations } from "@/lib/blog-related";
@@ -21,7 +25,7 @@ import { TrekCard, trekCardSelect } from "@/components/trek/TrekCard";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { ContactFormSection } from "@/components/home/ContactFormSection";
 import { KenBurns, MotionLink, Reveal, ScrollProgress, Stagger, StaggerItem } from "@/components/motion";
-import { SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, OG_LOCALE, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 
 // Blog post is cached for 7 days and refreshed on-demand after CMS edits (revalidatePath)
 export const revalidate = 604800;
@@ -48,7 +52,8 @@ async function getRelatedTreks(slugs: string[]) {
   // Keyed by the slug list, so a changed list never reads a stale entry; the
   // treks* prefix is cleared whenever a trek is edited.
   const rows = await getCachedOrFetch(
-    `treks:cards:${slugs.join(",")}`,
+    // v2: rows carry the tier prices for the card's price range.
+    `treks:cards:v2:${slugs.join(",")}`,
     () => prisma.trek.findMany({
       where: { slug: { in: slugs }, status: "published", categoryId: { not: null } },
       select: trekCardSelect,
@@ -143,17 +148,16 @@ export async function generateMetadata({
   return {
     title: { absolute: title },
     description,
-    keywords: post.keywords || undefined,
     alternates: { canonical: `${SITE_URL}/blog/${slug}` },
     openGraph: {
       title,
       description,
       url: `${SITE_URL}/blog/${slug}`,
       siteName: "Green Compass Treks",
-      locale: "en_US",
+      locale: OG_LOCALE,
       type: "article",
       publishedTime: post.publishedDate ? new Date(post.publishedDate).toISOString() : undefined,
-      modifiedTime: post.updatedAt ? new Date(post.updatedAt).toISOString() : undefined,
+      modifiedTime: articleModified(post.publishedDate, post.updatedAt),
       authors: [post.author || "Green Compass Treks"],
       images: ogImages(socialImageUrl, post.title),
     },
@@ -176,12 +180,21 @@ export default async function BlogPostPage({
     cacheKeys.blogPost(slug),
     () => prisma.blogPost.findUnique({
       where: { slug, status: "published" },
-      include: { authorRef: { select: { name: true, slug: true, avatar: true, role: true } } },
+      include: { authorRef: { select: { name: true, slug: true, avatar: true, role: true, socialLinks: true } } },
     }),
     CACHE_TTL.DAILY
   );
 
-  if (!post) notFound();
+  if (!post) {
+    // A trip guide folded into its product page (scripts/blog-content/retired.ts),
+    // or a renamed post: the legacy redirect is applied here, not in proxy.ts,
+    // which skips blog URLs so they are served from the CDN without a round
+    // trip to the function region. This keeps the article's links and rankings
+    // flowing to its new address.
+    const moved = (await getLegacyRedirectMap())[normalizeLegacyPath(`/blog/${slug}`)];
+    if (moved) permanentRedirect(moved.newPath);
+    notFound();
+  }
 
   const relations = getBlogRelations(slug, post.content || "");
 
@@ -214,6 +227,10 @@ export default async function BlogPostPage({
   // A link to an article still waiting for its publish date shows as plain
   // text until that article is live.
   const body = unlinkUnpublishedPosts(post.content || "", new Set(publishedSlugs));
+  // A guide about one trip links it after the introduction too, not only from
+  // the cards at the foot of the page (lib/blog-trip-box.ts).
+  const boxTrip = guideTrip(slug, relatedTreks);
+  const articleHtml = sanitizeRichText(injectHeadingIds(demoteH1(linkAuthorities(body))));
   let contactInfoCards: { title: string; description: string }[] = [];
   if (homeSettings?.contactInfoCards) {
     try {
@@ -225,6 +242,11 @@ export default async function BlogPostPage({
   }
 
   const readTime = readTimeMinutes(post.content);
+  // The article's own h2 sections, with the ids injectHeadingIds gives them.
+  const toc = sectionContents(demoteH1(body));
+  const authorPhoto = post.authorRef?.avatar
+    ? `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,g_face,w_80,h_80,q_auto,f_auto/${post.authorRef.avatar}`
+    : null;
   const tags = parseTags(post.tags);
 
   const faqs: { question: string; answer: string }[] = (() => {
@@ -240,6 +262,29 @@ export default async function BlogPostPage({
   const inlineFaqs = extractFaqsFromHtml(post.content || "");
   // Combined for SEO schema — inline blocks first, then the legacy bottom-of-page field
   const allFaqs = [...inlineFaqs, ...faqs];
+
+  // The contents panel, built here so its links are in the page's HTML: the
+  // article's sections, then the page sections below it, in page order. The
+  // ids are the ones those sections carry (see CardSection and data-toc).
+  const tocItems = [
+    ...toc,
+    ...(faqs.length > 0 ? [{ id: "blog-faq-section", title: "Frequently Asked Questions" }] : []),
+    { id: "blog-contact", title: "Contact Us" },
+    ...(relatedTreks.length > 0 ? [{ id: "blog-related-treks", title: "Related Treks" }] : []),
+    ...(relatedPosts.length > 0 ? [{ id: "blog-keep-reading", title: "Keep Reading" }] : []),
+  ];
+
+  // The author's own profiles; empty until the admin adds some.
+  const authorProfiles: string[] = (() => {
+    try {
+      const links = JSON.parse(post.authorRef?.socialLinks || "[]");
+      return Array.isArray(links)
+        ? links.map((link) => link?.url).filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url))
+        : [];
+    } catch {
+      return [];
+    }
+  })();
 
   const formattedDate = new Date(post.publishedDate).toLocaleDateString("en-US", {
     weekday: "long",
@@ -273,7 +318,7 @@ export default async function BlogPostPage({
 
   return (
     <>
-      {/* BreadcrumbList + Article schema */}
+      {/* BreadcrumbList + BlogPosting schema */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -293,7 +338,8 @@ export default async function BlogPostPage({
         dangerouslySetInnerHTML={{
             __html: serializeJsonLd({
             "@context": "https://schema.org",
-            "@type": "Article",
+            // A blog post, the Article subtype Google lists for blogs.
+            "@type": "BlogPosting",
             headline: post.title,
             description: articleDescription,
             author: {
@@ -303,9 +349,12 @@ export default async function BlogPostPage({
               ...(post.authorSlug ? { "@id": `${SITE_URL}/author/${post.authorSlug}#person` } : {}),
               name: post.author || "Green Compass Treks",
               url: post.authorSlug ? `${SITE_URL}/author/${post.authorSlug}` : SITE_URL,
+              ...(post.authorRef?.role ? { jobTitle: post.authorRef.role } : {}),
+              worksFor: { "@id": `${SITE_URL}/#organization` },
+              ...(authorProfiles.length > 0 ? { sameAs: authorProfiles } : {}),
             },
             datePublished: post.publishedDate,
-            dateModified: post.updatedAt || post.publishedDate,
+            dateModified: articleModified(post.publishedDate, post.updatedAt),
             image: articleImages,
             url: `${SITE_URL}/blog/${slug}`,
             inLanguage: "en",
@@ -351,14 +400,7 @@ export default async function BlogPostPage({
         {/* Background image or gradient fallback */}
       {heroImageUrl ? (
           <KenBurns>
-            <Image
-              src={heroImageUrl}
-              alt={`${post.title} — Green Compass Treks`}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-            />
+            <HeroPhoto src={heroImageUrl} publicId={post.heroImage} alt={`${post.title} — Green Compass Treks`} />
           </KenBurns>
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-secondary-dark via-primary-dark/20 to-gray-900" />
@@ -419,9 +461,13 @@ export default async function BlogPostPage({
                 href={`/author/${post.authorSlug}`}
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-white/90"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white/80 backdrop-blur-sm">
-                  {post.author?.charAt(0)?.toUpperCase() || "?"}
-                </span>
+                {authorPhoto ? (
+                  <img src={authorPhoto} alt="" width={28} height={28} decoding="async" className="h-7 w-7 rounded-full object-cover" />
+                ) : (
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white/80 backdrop-blur-sm">
+                    {post.author?.charAt(0)?.toUpperCase() || "?"}
+                  </span>
+                )}
                 {post.author}
               </Link>
             ) : (
@@ -448,14 +494,16 @@ export default async function BlogPostPage({
 
       {/* ── Article with sidebar (matching product page layout) ── */}
       <div className="mx-auto max-w-screen-2xl px-3 sm:px-4 lg:px-6 py-8 pb-24">
-        <div className="grid gap-12 lg:grid-cols-3">
+        {/* Reversed below lg, so the contents come before the article on
+            phones and sit in the right-hand column on desktop. */}
+        <div className="flex flex-col-reverse gap-8 lg:grid lg:grid-cols-3 lg:gap-12">
           {/* ── MAIN CONTENT ──
               min-w-0 lets the grid column shrink below a wide table, so the
               table scrolls inside its wrapper instead of widening the page. */}
           <div className="flex min-w-0 flex-col space-y-0 lg:col-span-2">
             {/* Content */}
             <Reveal as="article" className="blog-content">
-              <RichTextContent html={sanitizeRichText(injectHeadingIds(demoteH1(body)))} />
+              <RichTextContent html={boxTrip ? insertAfterIntro(articleHtml, tripBoxHtml(boxTrip)) : articleHtml} />
             </Reveal>
 
             {/* FAQs (like the trek detail page). This and the sections below
@@ -531,9 +579,13 @@ export default async function BlogPostPage({
                 <div className="flex items-center gap-3">
                   {post.authorSlug ? (
                     <Link href={`/author/${post.authorSlug}`} className="flex items-center gap-3 group">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                        {post.author?.charAt(0)?.toUpperCase() || "?"}
-                      </span>
+                      {authorPhoto ? (
+                        <img src={authorPhoto} alt={post.author} width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 rounded-full object-cover" />
+                      ) : (
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                          {post.author?.charAt(0)?.toUpperCase() || "?"}
+                        </span>
+                      )}
                       <div>
                         <p className="text-sm font-semibold text-foreground transition-colors group-hover:text-primary">{post.author}</p>
                         {post.authorRef?.role && <p className="text-xs text-text-muted">{post.authorRef.role}</p>}
@@ -564,15 +616,12 @@ export default async function BlogPostPage({
           </div>
 
           {/* ── SIDEBAR ──
-              NOTE: no "hidden" here anymore. BlogSidebar renders on every
-              breakpoint and internally decides what to show:
-              - below lg: a fixed hamburger button + slide-in panel
-              - lg and up: the docked sidebar panel
-              Wrapping it in "hidden lg:block" previously unmounted the
-              whole component (hamburger included) on mobile. */}
+              The contents panel shows on every breakpoint (above the article
+              on phones, docked on the right from lg), and phones also get a
+              floating button that opens it as a drawer once scrolled down. */}
           <div className="lg:col-span-1">
             <div className="lg:sticky lg:top-24 space-y-6">
-              <BlogSidebar />
+              <BlogSidebar tocItems={tocItems} />
             </div>
           </div>
         </div>

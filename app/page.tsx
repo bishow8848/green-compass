@@ -8,9 +8,12 @@ import { TopRatedTreks } from "@/components/home/TopRatedTreks";
 import { WhyChooseUs } from "@/components/home/WhyChooseUs";
 import { LatestBlogPosts } from "@/components/home/LatestBlogPosts";
 import { AboutUsSection } from "@/components/home/AboutUsSection";
+import { BelowFold } from "@/components/layout/BelowFold";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
-import { SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
+import { OG_LOCALE, SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 import { getPageContent, requirePageSection } from "@/lib/page-content";
+import { reviewProfiles } from "@/lib/review-profiles";
+import { ReviewProfilesSection } from "@/components/trek/ReviewProfiles";
 
 const ReviewCarousel = dynamic(
   () => import("@/components/home/ReviewCarousel").then((m) => ({ default: m.ReviewCarousel })),
@@ -53,16 +56,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: socialTitle },
     description: seoDescriptionText,
-    keywords:
-      homeSeo.keywords ||
-      "Mardi Himal Trek, Annapurna region trek, trekking company in Nepal, Pokhara trekking company, guided trekking in Nepal",
     alternates: { canonical: SITE_URL },
     openGraph: {
       title: socialTitle,
       description: seoDescriptionText,
       url: SITE_URL,
       siteName: SITE_NAME,
-      locale: "en_US",
+      locale: OG_LOCALE,
       type: "website",
       images: ogImages(heroImage, SITE_NAME),
     },
@@ -108,6 +108,7 @@ export default async function HomePage() {
         select: {
           id: true, slug: true, title: true, heroImage: true, difficulty: true,
           duration: true, price: true,
+          pricingTiers: { select: { pricePerPerson: true } },
           category: { select: { slug: true } },
           reviews: { where: { approved: true }, select: { rating: true } },
         },
@@ -139,7 +140,8 @@ export default async function HomePage() {
   const latestReviewsPromise = getCachedOrFetch(
     cacheKeys.latestReviews,
     () => prisma.trekReview.findMany({
-      where: { approved: true },
+      // Only trips that are still on sale: a card links to the trip it reviews.
+      where: { approved: true, trek: { status: "published" } },
       orderBy: { createdAt: "desc" },
       take: 9,
       include: { trek: { select: { title: true, slug: true, category: { select: { slug: true } } } } },
@@ -156,6 +158,8 @@ export default async function HomePage() {
     searchTreksPromise,
     latestReviewsPromise,
   ]);
+
+  const profiles = reviewProfiles(pageContent);
 
   featuredSectionTreks.sort((a, b) => featuredSectionIds.indexOf(a.id) - featuredSectionIds.indexOf(b.id));
 
@@ -291,78 +295,105 @@ export default async function HomePage() {
       <GreenCompassHero
         title={settings?.heroTitle || pageHero.title || ""}
         titleHighlight={settings?.heroTitleHighlight || pageHero.titleHighlight || ""}
-        eyebrow={pageHero.badge}
+        description={pageHero.description}
         primaryCta={heroPrimaryCta}
         secondaryCta={heroSecondaryCta}
       />
 
       {/* Featured Treks */}
-      <FeaturedTreksSection
-        treks={JSON.parse(JSON.stringify(featuredSectionTreks))}
-        heading={featuredTreksHeading}
-        description={featuredTreksDescription}
-      />
+      <BelowFold phone={3180} wide={1250}>
+        <FeaturedTreksSection
+          treks={JSON.parse(JSON.stringify(featuredSectionTreks))}
+          heading={featuredTreksHeading}
+          description={featuredTreksDescription}
+        />
+      </BelowFold>
 
       {/* Why Choose Us */}
       {whyChooseUsEnabled && (
-        <WhyChooseUs
-          subtitle={whyChooseUsSubtitle}
-          heading={whyChooseUsHeading}
-          items={whyChooseUsItems}
-          bgImage={whyChooseUsBgImage}
-        />
+        <BelowFold phone={1000} wide={485}>
+          <WhyChooseUs
+            subtitle={whyChooseUsSubtitle}
+            heading={whyChooseUsHeading}
+            items={whyChooseUsItems}
+            bgImage={whyChooseUsBgImage}
+          />
+        </BelowFold>
       )}
 
       {/* About Us / Who We Are */}
-      <AboutUsSection
-        enabled={homeAboutEnabled}
-        heading={homeAboutHeading}
-        subheading={homeAboutSubheading}
-        image={homeAboutImage}
-        content={homeAboutContent}
-        trekTitle={homeAboutTrek?.title || null}
-        trekHeroImage={homeAboutTrek?.heroImage || null}
-        quote={homeAboutQuote}
-        stats={homeAboutStats}
-        primaryCta={homeAboutPrimaryCta}
-        secondaryCta={homeAboutSecondaryCta}
-      />
+      {homeAboutEnabled !== false && (
+        <BelowFold phone={1690} wide={1090}>
+          <AboutUsSection
+            enabled={homeAboutEnabled}
+            heading={homeAboutHeading}
+            subheading={homeAboutSubheading}
+            image={homeAboutImage}
+            content={homeAboutContent}
+            trekTitle={homeAboutTrek?.title || null}
+            trekHeroImage={homeAboutTrek?.heroImage || null}
+            quote={homeAboutQuote}
+            stats={homeAboutStats}
+            primaryCta={homeAboutPrimaryCta}
+            secondaryCta={homeAboutSecondaryCta}
+          />
+        </BelowFold>
+      )}
 
       {/* Top Rated Treks */}
-      <TopRatedTreks
-        heading={topRatedTreksHeading}
-        description={topRatedTreksDescription}
-      />
+      <BelowFold phone={1710} wide={750}>
+        <TopRatedTreks
+          heading={topRatedTreksHeading}
+          description={topRatedTreksDescription}
+        />
+      </BelowFold>
 
-      {/* Reviews Carousel */}
-      <ReviewCarousel
-        reviews={JSON.parse(JSON.stringify(latestReviews))}
-        heading={reviewsHeading}
-        description={reviewsDescription}
-      />
-
+      {/* Reviews: guests' own reviews once there are any; until then, links
+          to the company's reviews on Tripadvisor and Google. */}
+      {latestReviews.length > 0 ? (
+        <BelowFold phone={800} wide={795}>
+          <ReviewCarousel
+            reviews={JSON.parse(JSON.stringify(latestReviews))}
+            heading={reviewsHeading}
+            description={reviewsDescription}
+          />
+        </BelowFold>
+      ) : (
+        profiles.length > 0 && (
+          <BelowFold phone={330} wide={300}>
+            <ReviewProfilesSection profiles={profiles} heading={reviewsHeading} />
+          </BelowFold>
+        )
+      )}
 
       {/* FAQ Section */}
       {faqEnabled !== false && resolvedFaqs?.length > 0 && (
-        <FAQAccordion
-        heading={faqHeading}
-        description={faqDescription}
-        items={resolvedFaqs}
-        id="home-faqs"
-        />
+        <BelowFold phone={1620} wide={1440}>
+          <FAQAccordion
+            heading={faqHeading}
+            description={faqDescription}
+            items={resolvedFaqs}
+            id="home-faqs"
+          />
+        </BelowFold>
       )}
+
       {/* Latest Blog Posts */}
-      <LatestBlogPosts
-        heading={blogHeading}
-        description={blogDescription}
-      />
+      <BelowFold phone={2150} wide={1000}>
+        <LatestBlogPosts
+          heading={blogHeading}
+          description={blogDescription}
+        />
+      </BelowFold>
 
       {/* Contact Form */}
-      <ContactFormSection
-        heading={contactHeading}
-        description={contactDescription}
-        infoCards={contactInfoCards}
-      />
+      <BelowFold phone={1560} wide={880}>
+        <ContactFormSection
+          heading={contactHeading}
+          description={contactDescription}
+          infoCards={contactInfoCards}
+        />
+      </BelowFold>
     </>
   );
 }

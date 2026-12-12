@@ -20,7 +20,7 @@ const APPLY = process.argv.includes("--apply");
 // Same copy as companyStoryDescription in scripts/write-site-content.mts —
 // keep the two in step if either is edited again.
 const companyStoryDescription = [
-  "Green Compass Treks was registered in Lakeside, Pokhara in 2026, but our team is not new. Our guides and porters have walked Nepal's trails for up to two decades, most of them with Big Sky Treks, the government-registered company that is still our parent.",
+  "Green Compass Treks is an independent company, registered in Lakeside, Pokhara in 2026, but our team is not new. Our guides and porters have walked Nepal's trails for up to two decades.",
   "We stay small on purpose. The person who answers your first email walks the mountain with you, and with no agents in between, the price stays honest. What we never cut: insured porters, fair wages for guides, and itineraries paced for acclimatisation.",
 ].join("\n\n");
 

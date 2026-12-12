@@ -2,9 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { useAnimationControls } from "framer-motion";
-import * as m from "framer-motion/m";
-import { EASE_OUT } from "./presets";
+import { EASE_OUT_CSS } from "./presets";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -21,7 +19,7 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : us
  */
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const controls = useAnimationControls();
+  const ref = useRef<HTMLDivElement | null>(null);
   // Compared by value, not "first render", so Strict Mode's double effect
   // run in development can't fade the initial page.
   const shownPath = useRef(pathname);
@@ -29,8 +27,8 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
   useIsomorphicLayoutEffect(() => {
     if (shownPath.current === pathname) return;
     shownPath.current = pathname;
-    controls.start({ opacity: [0, 1], transition: { duration: 0.4, ease: EASE_OUT } });
-  }, [pathname, controls]);
+    ref.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: EASE_OUT_CSS });
+  }, [pathname]);
 
-  return <m.div animate={controls}>{children}</m.div>;
+  return <div ref={ref}>{children}</div>;
 }

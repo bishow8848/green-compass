@@ -1,15 +1,16 @@
 import React from "react";
 import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
-import { Clock, Gauge, Mountain, Calendar, Tag, MapPin } from "lucide-react";
-import { Users, ArrowRight } from "lucide-react";
+import { Clock, Gauge, Mountain, Calendar, Flag, MapPin } from "lucide-react";
+import { Users } from "lucide-react";
 
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { getLegacyRedirectMap, normalizeLegacyPath } from "@/lib/legacy-redirects";
 import { Check, Star, ChevronDown, Search, X as XIcon } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
+import { HeroPhoto } from "@/components/layout/HeroPhoto";
 import { TrekMapWrapper } from "@/components/map/TrekMapWrapper";
 import { PricingCalculator } from "@/components/trek/PricingCalculator";
 import { AltitudeProfile } from "@/components/trek/AltitudeProfile";
@@ -18,6 +19,8 @@ import { ReviewCarousel } from "@/components/home/ReviewCarousel";
 import { FixDepartureTable } from "@/components/trek/FixDepartureTable";
 import { SectionNav } from "@/components/trek/SectionNav";
 import { SharePdfButton } from "@/components/trek/SharePdfButton";
+import { pdfLetterhead } from "@/lib/pdf-letterhead";
+import { GUIDES_HEADING } from "@/lib/pdf-package";
 import GallerySection from "@/components/trek/GallerySection";
 import { GalleryProvider } from "@/components/trek/GalleryContext";
 import { ScrollToHash } from "@/components/trek/ScrollToHash";
@@ -26,19 +29,23 @@ import { ContactFormSection } from "@/components/home/ContactFormSection";
 import { SearchBar } from "@/components/search/SearchBar";
 
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
-import { CountUp, Disclosure, KenBurns, MotionAnchor, Reveal, ScrollProgress, Stagger, StaggerItem } from "@/components/motion";
+import { CountUp, Disclosure, KenBurns, Reveal, ScrollProgress, Stagger, StaggerItem } from "@/components/motion";
 import { sanitizeRichText } from "@/lib/sanitize";
-import { SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
+import { slimRouteGeoJson } from "@/lib/route-geojson";
+import { OG_LOCALE, SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
+import { tripHeroFacts, tripMetaDescription, tripMetaTitle } from "@/lib/trip-seo";
+import { linkAuthorities } from "@/lib/authority-links";
+import { routeMapAlt, staticRouteMapUrl } from "@/lib/static-map";
+import { nameInSentence, splitOverview, tripFaqs, tripLead, tripName as nameOf } from "@/lib/trip-summary";
+import { getLiveRegionPages, getRegionPage, regionPageForTrip } from "@/lib/region-pages";
+import { RegionHubPage, regionPageMetadata } from "./region-hub";
+import { getPageContent } from "@/lib/page-content";
+import { reviewProfiles } from "@/lib/review-profiles";
+import { offerValidity, tierLabel, tripShippingDetails } from "@/lib/pricing";
+import { TERMS_SLUG, getPublishedLegalSlugs, tripReturnPolicy } from "@/lib/legal-pages";
+import { ReviewProfileLinks, profileNames } from "@/components/trek/ReviewProfiles";
 
 export const revalidate = 604800; // Trek detail cached 7 days; refreshed on-demand after CMS edits
-
-// Heading of the custom section scripts/apply-blog-content.mts writes (GUIDES_HEADING in scripts/blog-content/build.ts).
-const GUIDES_HEADING = "Trekking Guides & Articles";
-
-// Letterhead of every page of the admin PDF export.
-const PDF_CONTACT_LABEL = "Call / WhatsApp";
-const PDF_CONTACT_NUMBER = "+977 9864379436";
-const PDF_LOCATION = "Location: Lakeside, Pokhara";
 
 async function getTrek(slug: string, categorySlug: string) {
   const cacheKey = cacheKeys.trek(`${categorySlug}:${slug}`);
@@ -59,7 +66,11 @@ async function getTrek(slug: string, categorySlug: string) {
       });
       if (!trek) return null;
       if (trek.category?.slug !== categorySlug) return null;
-      return trek;
+      // Slimmed before caching: the raw GPS export made the cached trip up to
+      // 928 KB, and that Redis write outlasted its 1 s budget — the trip was
+      // never cached, and three such timeouts tripped the breaker that turns
+      // Redis off for every key. Slimmed, the largest is ~100 KB.
+      return { ...trek, geoJsonData: slimRouteGeoJson(trek.geoJsonData) };
     },
     CACHE_TTL.MODERATE
   );
@@ -70,34 +81,50 @@ export async function generateStaticParams() {
     where: { status: "published", categoryId: { not: null } },
     select: { slug: true, category: { select: { slug: true } } },
   });
-  return treks.flatMap((trek) =>
-    trek.category ? [{ category: trek.category.slug, slug: trek.slug }] : []
-  );
+  return [
+    ...treks.flatMap((trek) =>
+      trek.category ? [{ category: trek.category.slug, slug: trek.slug }] : []
+    ),
+    // Region pages share this segment (./region-hub.tsx, lib/region-pages.ts).
+    ...(await getLiveRegionPages()).map((page) => ({ category: page.categorySlug, slug: page.slug })),
+  ];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ category: string; slug: string }> }): Promise<Metadata> {
   const { category: catSlug, slug } = await params;
   const trek = await getTrek(slug, catSlug);
-  if (!trek) return {};
-  const title = trek.metaTitle || trek.title;
-  const socialTitle = brandedTitle(title).absolute;
-  const description = seoDescription(
-    trek.metaDescription || trek.overview,
-    `Plan the ${trek.title} with local Nepal trekking experts, including itinerary, difficulty, price and practical trip details.`
+  if (!trek) {
+    // Not a trip: a region page, when the category has a region by this slug.
+    const region = await getRegionPage(catSlug, slug);
+    return region ? regionPageMetadata(region) : {};
+  }
+  // The lowest group tier: the "From $…" on the cards and in the Offer markup.
+  const fromPrice = getMinPrice(trek.pricingTiers || []) || trek.price;
+  // Titles come from scripts/apply-package-titles.mts ("<trip> – N Days:
+  // Itinerary & Cost"); the price is added where it fits (lib/trip-seo.ts),
+  // and the brand only after that, when there is still room (brandedTitle).
+  const socialTitle = brandedTitle(tripMetaTitle(trek.metaTitle || trek.title, fromPrice)).absolute;
+  const description = tripMetaDescription(
+    seoDescription(
+      trek.metaDescription || trek.overview,
+      `Plan the ${trek.title} with local Nepal trekking experts, including itinerary, difficulty, price and practical trip details.`
+    ),
+    fromPrice
   );
   const trekImage = seoImageUrl(trek.heroImage);
   return {
     title: { absolute: socialTitle },
     description,
-    keywords: trek.keywords || undefined,
     alternates: { canonical: `${SITE_URL}/${catSlug}/${slug}` },
+    // No `type` here: Next's metadata API only knows website, article and the
+    // media types, and writes no og:type when it is left out. The page itself
+    // renders og:type "product" with its price (see ProductDetailPage).
     openGraph: {
       title: socialTitle,
       description,
-      type: "article",
       url: `${SITE_URL}/${catSlug}/${slug}`,
       siteName: SITE_NAME,
-      locale: "en_US",
+      locale: OG_LOCALE,
       images: ogImages(trekImage, `${trek.title} in Nepal`),
     },
     twitter: {
@@ -116,14 +143,39 @@ function parseElevation(elevation: string): number {
   return isNaN(parsed) ? 0 : parsed;
 }
 
+/** Metres as feet, for readers who think in feet: 4,130 -> "13,550 ft". */
+function feet(metres: number): string {
+  return `${Math.round(metres * 3.28084).toLocaleString("en-US")} ft`;
+}
+
+/**
+ * An elevation as stored ("2,340 m", "3230m") with its height in feet added:
+ * "2,340 m / 7,677 ft". Anything that is not a single height in metres, or
+ * that already gives feet, is shown as it is.
+ */
+function withFeet(elevation: string): string {
+  const match = elevation.trim().match(/^(\d{1,2},?\d{3}|\d{2,3})\s*m$/i);
+  if (!match) return elevation;
+  const metres = Number(match[1].replace(",", ""));
+  return `${metres.toLocaleString("en-US")} m / ${feet(metres)}`;
+}
+
+/** Only what the altitude chart draws: whole rows doubled the itinerary in the HTML. */
+function altitudeDays(itinerary: any[]) {
+  return itinerary
+    .filter((day) => day.elevation)
+    .map(({ dayNumber, title, elevation, accommodation, placeDescription, description }) => ({
+      dayNumber,
+      title,
+      elevation,
+      accommodation,
+      description: placeDescription || seoDescription(description, "", 220),
+    }));
+}
+
 function getMinPrice(tiers: any[]): number {
   if (!tiers || tiers.length === 0) return 0;
   return Math.min(...tiers.map((t: any) => t.pricePerPerson || 0));
-}
-
-function getMaxPrice(tiers: any[]): number {
-  if (!tiers || tiers.length === 0) return 0;
-  return Math.max(...tiers.map((t: any) => t.pricePerPerson || 0));
 }
 
 function getMaxAltitude(itinerary: any[]): number {
@@ -147,7 +199,18 @@ function getAvgRating(reviews: any[]): number {
 export default async function ProductDetailPage({ params }: { params: Promise<{ category: string; slug: string }> }) {
   const { category: catSlug, slug } = await params;
   const trek = await getTrek(slug, catSlug);
-  if (!trek) notFound();
+  if (!trek) {
+    // Not a trip: a region page, when the category has a region by this slug.
+    const region = await getRegionPage(catSlug, slug);
+    if (region) return <RegionHubPage page={region} />;
+    // A retired trip (scripts/merge-duplicate-trek.mts): the legacy redirect
+    // is applied here, not in proxy.ts, which skips trip URLs so they are
+    // served from the CDN without a round trip to the function region. This
+    // keeps the old URL's links and rankings flowing to the trip that replaced it.
+    const moved = (await getLegacyRedirectMap())[normalizeLegacyPath(`/${catSlug}/${slug}`)];
+    if (moved) permanentRedirect(moved.newPath);
+    notFound();
+  }
 
   // Normalize data
   const itinerary = trek.itinerary || [];
@@ -198,28 +261,76 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   sectionOrderList.forEach((id, i) => { sectionOrderMap[id] = i; });
 
   const minPrice = getMinPrice(pricingTiers);
-  const offerLowPrice = minPrice > 0 ? minPrice : trek.price;
-  const offerHighPrice = Math.max(offerLowPrice, getMaxPrice(pricingTiers));
-  // Price range across the group-size tiers, which Google shows as "$low to
-  // $high" in the search result. A tour with one price stays a plain Offer.
-  const offers = {
-    ...(offerHighPrice > offerLowPrice
-      ? {
-          "@type": "AggregateOffer",
-          lowPrice: offerLowPrice,
-          highPrice: offerHighPrice,
-          offerCount: pricingTiers.length,
-        }
-      : { "@type": "Offer", price: offerLowPrice }),
-    priceCurrency: "USD",
-    availability: "https://schema.org/InStock",
-    url: `${SITE_URL}/${catSlug}/${slug}`,
-    seller: {
-      "@id": `${SITE_URL}/#organization`,
-    },
-  };
+  const offerPrice = minPrice > 0 ? minPrice : trek.price;
+  // This season and the next, rolling on each January (lib/pricing.ts).
+  const validity = offerValidity();
+  const priceYear = validity.year;
   const maxAltitude = trek.maxAltitude || getMaxAltitude(itinerary);
   const avgRating = getAvgRating(reviews);
+  // The region's hub page, when it has one: the breadcrumb runs through it.
+  const regionHubForTrek = regionPageForTrip(await getLiveRegionPages(), trek);
+
+  // Section headings name the trip ("Annapurna Base Camp Trek Itinerary: 5
+  // Days"), which is what people search for, unless the admin has written a
+  // heading of their own. The stock headings below count as not written.
+  const tripName = nameOf(trek.title);
+  const heading = (stored: string | undefined, stock: string[], named: string) =>
+    !stored || stock.includes(stored.trim()) ? named : stored;
+  const itineraryHeading = heading(
+    sectionData.itinerary?.heading,
+    ["Itinerary", "Tour Plan"],
+    trek.duration > 1 ? `${tripName} Itinerary: ${trek.duration} Days` : `${tripName} Itinerary`
+  );
+  const pricingHeading = heading(sectionData.pricing?.heading, ["Pricing"], `${tripName} Cost ${priceYear}–${priceYear + 1}`);
+  const mapHeading = heading(sectionData.map?.heading, ["Route Map", "Tour Map"], `${tripName} Route Map`);
+  // The summary paragraph and two FAQs are written from the trip's own data
+  // (lib/trip-summary.ts), so they always agree with the facts box and prices.
+  const tripFacts = {
+    title: trek.title,
+    duration: trek.duration,
+    subtitle: trek.subtitle,
+    categorySlug: catSlug,
+    difficulty: trek.difficulty,
+    bestTime: trek.bestTime,
+    maxAltitude,
+    price: trek.price,
+    pricingTiers,
+    addons,
+  };
+  const lead = tripLead(tripFacts);
+  const overview = splitOverview(trek.overview);
+  // Each official body the copy names (a national park, the conservation trust,
+  // the Department of Tourism) links to its own site once per page, at its first
+  // mention in reading order: the overview, the itinerary's days and the custom
+  // sections, where sectionOrder places them (lib/authority-links.ts).
+  const linkedBodies = new Set<string>();
+  const linkedHtml = new Map<object, string>();
+  const linkable: { at: number; parts: { key: object; html?: string }[] }[] = [
+    { at: sectionOrderMap.overview ?? -1, parts: [{ key: overview, html: overview.story }] },
+    { at: sectionOrderMap.itinerary ?? Infinity, parts: itinerary.map((day) => ({ key: day, html: day.description })) },
+    ...(customSections as { id: string; data?: { content?: string } }[]).map((cs) => ({
+      at: sectionOrderMap[cs.id] ?? Infinity,
+      parts: [{ key: cs, html: cs.data?.content }],
+    })),
+  ];
+  for (const { parts } of linkable.sort((a, b) => a.at - b.at)) {
+    for (const { key, html } of parts) if (html) linkedHtml.set(key, linkAuthorities(html, linkedBodies));
+  }
+  const story = linkedHtml.get(overview) ?? overview.story;
+  const heroFacts = tripHeroFacts(trek);
+  const allFaqs: { question: string; answer: string }[] = [
+    ...faqs.map((f: any) => ({ question: f.question, answer: f.answer })),
+    ...tripFaqs(tripFacts, faqs),
+  ];
+  // The still shown until the interactive map has loaded, and to anything
+  // that does not run it: the admin's own map image, or one drawn from the route.
+  const drawnStill = (size: "wide" | "compact") =>
+    staticRouteMapUrl({ stops: waypoints, geoJson: slimRouteGeoJson(trek.geoJsonData), token: process.env.NEXT_PUBLIC_MAPBOX_TOKEN, size }) ?? undefined;
+  const mapStill = trek.staticMapImage || drawnStill("wide");
+  const mapStillCompact = trek.staticMapImage ? undefined : drawnStill("compact");
+  // Stored as a Date, or as its ISO string when the trip came from the cache.
+  // Not shown to visitors; it only feeds the WebPage schema's dateModified.
+  const updatedIso = trek.updatedAt ? new Date(trek.updatedAt).toISOString() : null;
 
   // Start independent reads together to avoid server-side request waterfalls.
   const homeSettingsPromise = getCachedOrFetch(
@@ -235,7 +346,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       const ids = JSON.parse(rawSimilarIds);
       if (Array.isArray(ids) && ids.length > 0) {
         similarTreksPromise = getCachedOrFetch(
-          `treks:similar:${trek.id}`,
+          // v2: rows carry the tier prices for the card's price range.
+          `treks:similar:v2:${trek.id}`,
           () => prisma.trek.findMany({
             where: { id: { in: ids }, status: "published" },
             select: trekCardSelect,
@@ -246,10 +358,35 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     } catch {}
   }
 
-  const [homeSettingsForContact, similarTreks] = await Promise.all([
+  const [homeSettingsForContact, similarTreks, pageContent, legalSlugs] = await Promise.all([
     homeSettingsPromise,
     similarTreksPromise,
+    // For the review profiles (Tripadvisor, Google) linked from Guest Reviews.
+    getPageContent().catch(() => null),
+    // Whether the terms are published, for the Offer's return-policy link.
+    getPublishedLegalSlugs().catch(() => [] as string[]),
   ]);
+  const profiles = reviewProfiles(pageContent);
+
+  // One price, the lowest the trip is sold at — the "From $…" the page shows
+  // everywhere else — so a search result can print a price beside "In stock".
+  const offers = {
+    "@type": "Offer",
+    price: offerPrice,
+    priceCurrency: "USD",
+    validFrom: validity.validFrom,
+    priceValidUntil: validity.priceValidUntil,
+    availability: "https://schema.org/InStock",
+    url: `${SITE_URL}/${catSlug}/${slug}`,
+    seller: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+    // Nothing is posted, so no charge and no transit (see tripShippingDetails).
+    shippingDetails: tripShippingDetails(),
+    // Cancellations and refunds are in the terms; linked only while that page
+    // is published.
+    ...(legalSlugs.includes(TERMS_SLUG) ? { hasMerchantReturnPolicy: tripReturnPolicy() } : {}),
+  };
   const contactHeading = (homeSettingsForContact as any)?.contactHeading || "Ready for Your Himalayan Adventure?";
   const contactDescription = (homeSettingsForContact as any)?.contactDescription || null;
   const contactInfoCards: { title: string; description: string }[] = (homeSettingsForContact as any)?.contactInfoCards
@@ -266,6 +403,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <GalleryProvider>
+      {/* Open Graph: a trip is a product with a price, not an article. React
+          lifts these <meta> tags into <head>; generateMetadata leaves og:type
+          out so that this is the only one. */}
+      <meta property="og:type" content="product" />
+      {offerPrice > 0 && <meta property="product:price:amount" content={String(offerPrice)} />}
+      {offerPrice > 0 && <meta property="product:price:currency" content="USD" />}
+      <meta property="product:availability" content="in stock" />
+
       {/* Product schema for Google — uses refined Product type */}
       <script
         type="application/ld+json"
@@ -335,11 +480,33 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
               { "@type": "ListItem", position: 2, name: trek.category?.name || "Treks", item: `${SITE_URL}/${catSlug}` },
-              { "@type": "ListItem", position: 3, name: trek.title, item: `${SITE_URL}/${catSlug}/${slug}` },
+              ...(regionHubForTrek
+                ? [{ "@type": "ListItem", position: 3, name: regionHubForTrek.name, item: `${SITE_URL}/${catSlug}/${regionHubForTrek.slug}` }]
+                : []),
+              { "@type": "ListItem", position: regionHubForTrek ? 4 : 3, name: trek.title, item: `${SITE_URL}/${catSlug}/${slug}` },
             ],
           }),
         }}
       />
+
+      {/* WebPage schema: carries the last-updated date for search engines
+          without printing it on the page. */}
+      {updatedIso && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd({
+              "@context": "https://schema.org",
+              "@type": "WebPage",
+              "@id": `${SITE_URL}/${catSlug}/${slug}#webpage`,
+              url: `${SITE_URL}/${catSlug}/${slug}`,
+              name: trek.title,
+              dateModified: updatedIso,
+              mainEntity: { "@id": `${SITE_URL}/${catSlug}/${slug}#trip` },
+            }),
+          }}
+        />
+      )}
 
       {/* TouristTrip schema for rich itinerary data */}
       <script
@@ -384,19 +551,20 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       />
 
       {/* FAQPage schema for SEO */}
-      {faqs.length > 0 && (
+      {allFaqs.length > 0 && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: serializeJsonLd({
               "@context": "https://schema.org",
               "@type": "FAQPage",
-              mainEntity: faqs.map((faq: any) => ({
+              mainEntity: allFaqs.map((faq) => ({
                 "@type": "Question",
                 name: faq.question,
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: faq.answer?.slice(0, 500),
+                  // In full: the markup has to say what the page says.
+                  text: faq.answer,
                 },
               })),
             }),
@@ -420,13 +588,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         {/* Background image with a slow push-in */}
         <KenBurns zoom="in">
           {trek.heroImage ? (
-            <Image
+            <HeroPhoto
               src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,w_1920,q_auto,f_auto/${trek.heroImage}`}
+              publicId={trek.heroImage}
               alt={`${trek.title} in Nepal`}
-              fill
-              sizes="100vw"
-              preload
-              className="object-cover"
             />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-secondary-dark via-primary-dark/30 to-gray-900" />
@@ -455,16 +620,28 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <StaggerItem
                 as="h1"
                 className="font-serif text-5xl leading-tight sm:text-6xl md:text-7xl"
-                style={{ color: "#ffffff", marginBottom: "1.5rem" }}
+                style={{ color: "#ffffff", marginBottom: heroFacts ? "1rem" : "1.5rem" }}
               >
                 {trek.title}
               </StaggerItem>
+              {/* Length, route and grade under the name: the first things a
+                  searcher checks, before the facts box below the fold. */}
+              {heroFacts && (
+                <StaggerItem
+                  as="p"
+                  className="mb-4 text-sm font-semibold uppercase tracking-wider sm:text-base"
+                  style={{ color: "rgba(255,255,255,0.85)" }}
+                >
+                  {heroFacts}
+                </StaggerItem>
+              )}
               <StaggerItem
                 as="p"
                 className="mb-6 text-lg sm:text-xl"
                 style={{ color: "#e0e0e0" }}
               >
-                {trek.overview ? trek.overview.replace(/<[^>]*>/g, "").slice(0, 120) : "A journey through the heart of the Himalayas."}
+                {/* The hand-written one-line summary, rather than the overview cut off mid-sentence. */}
+                {trek.metaDescription || seoDescription(trek.overview, "A journey through the heart of the Himalayas.", 150)}
               </StaggerItem>
 
               {/* Breadcrumbs */}
@@ -473,6 +650,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <span>/</span>
                 <Link href={`/${catSlug}`} className="transition-colors hover:text-white">{trek.category?.name || "All"}</Link>
                 <span>/</span>
+                {regionHubForTrek && (
+                  <>
+                    <Link href={`/${catSlug}/${regionHubForTrek.slug}`} className="transition-colors hover:text-white">{regionHubForTrek.name}</Link>
+                    <span>/</span>
+                  </>
+                )}
                 <span style={{ color: "#ffffff" }}>{trek.title}</span>
               </StaggerItem>
 
@@ -493,17 +676,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <div className="grid gap-12 lg:grid-cols-3 pdf:block">
           {/* ── MAIN CONTENT ── */}
           <div className="min-w-0 flex flex-col space-y-0 lg:col-span-2">
-            {/* Pricing calculator at the top on mobile (hidden on desktop) */}
-            <div className="lg:hidden mb-8" data-pdf-hide="">
-              <PricingCalculator
-                trekSlug={trek.slug}
-                basePrice={trek.price}
-                duration={trek.duration}
-                pricingTiers={pricingTiers}
-                addons={addons}
-                maxGroupSize={trek.maxGroupSize}
-              />
-            </div>
             {/* Sections rendered in saved order */}
             {(() => {
               const sectionMap: Record<string, () => React.ReactNode> = {};
@@ -566,7 +738,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           Max Altitude
         </span>
         <span className="text-xl font-bold" style={{ color: "var(--color-secondary)" }}>
-          {maxAltitude > 0 ? `${maxAltitude.toLocaleString()}m` : "\u2014"}
+          {maxAltitude > 0 ? (
+            <>
+              {maxAltitude.toLocaleString("en-US")} m
+              <span className="ml-1.5 text-sm font-medium" style={{ color: "var(--color-text-muted)" }}>
+                / {feet(maxAltitude)}
+              </span>
+            </>
+          ) : (
+            "\u2014"
+          )}
         </span>
       </div>
     </StaggerItem>
@@ -586,17 +767,19 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       </div>
     </StaggerItem>
 
+    {/* Start and end, not the price: the price is in the summary below, the
+        price table and the booking box, and a fourth copy here was one too many. */}
     <StaggerItem className="flex items-center gap-4 p-6" style={{ borderColor: "var(--color-border)" }}>
-      <Tag className="h-6 w-6 shrink-0" style={{ color: "var(--color-primary)" }} />
+      <Flag className="h-6 w-6 shrink-0" style={{ color: "var(--color-primary)" }} />
       <div>
         <span
           className="block text-xs font-semibold uppercase tracking-wider"
           style={{ color: "var(--color-primary)" }}
         >
-          Min Price
+          Start / End
         </span>
         <span className="text-xl font-bold" style={{ color: "var(--color-secondary)" }}>
-          {minPrice > 0 ? `$${minPrice.toLocaleString()}` : "\u2014"}
+          {trek.subtitle || "\u2014"}
         </span>
       </div>
     </StaggerItem>
@@ -617,14 +800,20 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     </StaggerItem>
   </Stagger>
 
-  {/* Overview description */}
-  {trek.overview && (
+  {/* The written description opens the page: it is the part no other trip
+      shares. The summary and the inclusions note, which every trip words the
+      same way, follow it. */}
+  {story && (
     <Reveal
-      className="rich-text w-full text-base leading-relaxed [&_p:last-child]:mb-0"
+      className="rich-text w-full text-base leading-relaxed"
       style={{ color: "var(--color-text)" }}
-      dangerouslySetInnerHTML={{ __html: trek.overview }}
+      dangerouslySetInnerHTML={{ __html: story }}
     />
   )}
+  <Reveal className="rich-text w-full text-base leading-relaxed [&_p:last-child]:mb-0" style={{ color: "var(--color-text)" }}>
+    <p>{lead}</p>
+    {overview.inclusions && <div dangerouslySetInnerHTML={{ __html: overview.inclusions }} />}
+  </Reveal>
               </section>;
               sectionMap["itinerary"] = () => itinerary.length > 0 ? <section id="itinerary" className="py-10 sm:py-12">
     <Reveal
@@ -632,7 +821,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       className="mb-2 text-2xl font-bold sm:text-3xl"
       style={{ color: "var(--color-secondary)" }}
     >
-      {sectionData.itinerary?.heading || "Itinerary"}
+      {itineraryHeading}
     </Reveal>
     {sectionData.itinerary?.description && (
       <Reveal as="p" delay={0.06} className="mb-10 text-sm" style={{ color: "var(--color-text-muted)" }}>
@@ -709,7 +898,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               style={{ borderColor: "var(--color-border)" }}
             >
               {day.description ? (
-                <div className="rich-text text-sm leading-relaxed" style={{ color: "var(--color-text)" }} dangerouslySetInnerHTML={{ __html: day.description }} />
+                <div className="rich-text text-sm leading-relaxed" style={{ color: "var(--color-text)" }} dangerouslySetInnerHTML={{ __html: linkedHtml.get(day) ?? day.description }} />
               ) : (
                 <p className="text-sm leading-relaxed" style={{ color: "var(--color-text-muted)" }}>No description available</p>
               )}
@@ -724,7 +913,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                         className="h-1 w-1 rounded-full"
                         style={{ backgroundColor: "var(--color-primary-light)" }}
                       />
-                      Elevation: {day.elevation}
+                      Elevation: {withFeet(day.elevation)}
                     </span>
                   )}
                   {day.accommodation && (
@@ -745,7 +934,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       </div>
     </div>
   </section> : null;
-              sectionMap["altitude"] = () => itinerary.length > 0 ? <section id="altitude" className="py-10 sm:py-12"><AltitudeProfile itinerary={itinerary} /></section> : null;
+              sectionMap["altitude"] = () => itinerary.length > 0 ? <section id="altitude" className="py-10 sm:py-12"><AltitudeProfile itinerary={altitudeDays(itinerary)} /></section> : null;
 sectionMap["inEx"] = () => {
   const hasInclusions = Array.isArray(inclusions) ? inclusions.length > 0 : (typeof inclusions === "string" && inclusions.trim().length > 0);
   const hasExclusions = Array.isArray(exclusions) ? exclusions.length > 0 : (typeof exclusions === "string" && exclusions.trim().length > 0);
@@ -874,26 +1063,25 @@ sectionMap["inEx"] = () => {
   </section> : null;
 };
              sectionMap["pricing"] = () => pricingTiers.length > 0 ? <section id="pricing" className="py-10 sm:py-12">
-  <Reveal as="h2" className="mb-2 text-2xl font-bold" style={{ color: "var(--color-secondary)" }}>{sectionData.pricing?.heading || "Pricing"}</Reveal>
+  <Reveal as="h2" className="mb-2 text-2xl font-bold" style={{ color: "var(--color-secondary)" }}>{pricingHeading}</Reveal>
   <Reveal as="p" delay={0.06} className="mb-8 text-sm" style={{ color: "var(--color-text-muted)" }}>{sectionData.pricing?.description || "Per-person pricing based on group size."}</Reveal>
   {/* In the PDF export this is a plain table: square, with ruled columns. */}
   <Stagger gap={0.06} className="overflow-hidden rounded-2xl border pdf:rounded-none" style={{ borderColor: "var(--color-border)" }}>
-    <div className="hidden sm:grid sm:grid-cols-[1fr_auto_auto] pdf:grid-cols-[1fr_220px]!" style={{ backgroundColor: "var(--color-surface-alt)" }}>
+    {/* A plain table: the booking box beside it is the one place to book, so
+        the rows no longer carry a "Book Now" button each. */}
+    <div className="hidden sm:grid sm:grid-cols-[1fr_auto] pdf:grid-cols-[1fr_220px]!" style={{ backgroundColor: "var(--color-surface-alt)" }}>
       <span className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider pdf:border-r pdf:border-border pdf:py-2.5 pdf:text-sm pdf:normal-case pdf:tracking-normal" style={{ color: "var(--color-secondary)" }}>Group Size</span>
       <span className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider pdf:py-2.5 pdf:text-sm pdf:normal-case pdf:tracking-normal" style={{ color: "var(--color-secondary)" }}>Price Per Person</span>
-      <span className="w-28 px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--color-secondary)" }} data-pdf-hide=""></span>
     </div>
     {pricingTiers.map((tier: any, i: number) => (
-      <StaggerItem key={i} from="left" distance={16} className="flex flex-col gap-2 border-t px-5 py-4 sm:grid sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-0 pdf:grid-cols-[1fr_220px]! pdf:items-stretch! pdf:p-0!" style={{ borderColor: "var(--color-border)" }}>
+      <StaggerItem key={i} from="left" distance={16} className="flex flex-col gap-2 border-t px-5 py-4 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-0 pdf:grid-cols-[1fr_220px]! pdf:items-stretch! pdf:p-0!" style={{ borderColor: "var(--color-border)" }}>
         <div className="flex items-center justify-between sm:block pdf:border-r pdf:border-border pdf:px-5 pdf:py-2.5">
           <span className="flex items-center gap-1.5 text-sm sm:gap-1.5" style={{ color: "var(--color-text)" }}>
             <Users className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--color-primary)" }} data-pdf-hide="" />
-            {tier.groupSize} pax
+            {tierLabel(tier.groupSize)} pax
           </span>
           {/* Show price inline on mobile, move to own cell on desktop */}
           <span className="text-right text-sm sm:hidden" style={{ color: "var(--color-text-muted)" }}>
-            <span className="text-slate-400 line-through">${(Math.round(tier.pricePerPerson * 1.1)).toLocaleString()}</span>
-            &nbsp;
             <span className="font-semibold" style={{ color: "var(--color-primary)" }}>
               ${tier.pricePerPerson.toLocaleString()}
             </span>
@@ -901,22 +1089,10 @@ sectionMap["inEx"] = () => {
         </div>
         <div className="flex items-center justify-end sm:px-5 pdf:py-2.5">
           <span className="hidden whitespace-nowrap text-right text-sm sm:block" style={{ color: "var(--color-text-muted)" }}>
-            <span className="text-slate-400 line-through">${(Math.round(tier.pricePerPerson * 1.1)).toLocaleString()}</span>
-            &nbsp;
             <span className="font-semibold" style={{ color: "var(--color-primary)" }}>
               ${tier.pricePerPerson.toLocaleString()}
             </span>
           </span>
-        </div>
-        <div className="flex justify-end sm:pr-5" data-pdf-hide="">
-          <MotionAnchor
-            href={`/book/${slug}?travelers=${tier.groupSize.split('-').pop()?.trim() || tier.groupSize}`}
-            className="group inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
-            style={{ backgroundColor: "var(--color-primary)" }}
-          >
-            Book Now
-            <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-          </MotionAnchor>
         </div>
       </StaggerItem>
     ))}
@@ -937,7 +1113,8 @@ sectionMap["fixedDepartures"] = () => (fixedDepartureDays.length > 0 || customSt
         customDates: customStartDates,
       }]}
       showSortFilter
-      heading={sectionData.fixedDepartures?.heading || "Fix Departure"}
+      upcomingMonths={6}
+      heading={sectionData.fixedDepartures?.heading || "Fixed Departures"}
       description={sectionData.fixedDepartures?.description}
     />
   </section>
@@ -945,21 +1122,24 @@ sectionMap["fixedDepartures"] = () => (fixedDepartureDays.length > 0 || customSt
 sectionMap["addons"] = () => addons.length > 0 ? <section id="addons" className="py-10 sm:py-12">
   <Reveal as="h2" className="mb-2 text-2xl font-bold" style={{ color: "var(--color-secondary)" }}>{sectionData.addons?.heading || "Add-ons"}</Reveal>
   <Reveal as="p" delay={0.06} className="mb-8 text-sm" style={{ color: "var(--color-text-muted)" }}>{sectionData.addons?.description || "Optional extras to enhance your experience."}</Reveal>
-  {/* In the PDF export this is a plain table, like Pricing above. */}
-  <Stagger gap={0.06} className="overflow-hidden rounded-2xl border pdf:rounded-none" style={{ borderColor: "var(--color-border)" }}>
-    <div className="hidden sm:grid sm:grid-cols-[1fr_1.5fr_auto] pdf:grid-cols-[170px_1fr_150px]!" style={{ backgroundColor: "var(--color-surface-alt)" }}>
+  {/* In the PDF export this is a plain table, like Pricing above. From sm up
+      the header and every row share the table's columns (subgrid), so each
+      column starts at the same place in every row, header included. */}
+  <Stagger gap={0.06} className="overflow-hidden rounded-2xl border sm:grid sm:grid-cols-[1fr_1.5fr_auto] pdf:grid-cols-[170px_1fr_150px]! pdf:rounded-none" style={{ borderColor: "var(--color-border)" }}>
+    <div className="hidden sm:col-span-3 sm:grid sm:grid-cols-subgrid" style={{ backgroundColor: "var(--color-surface-alt)" }}>
       <span className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider pdf:border-r pdf:border-border pdf:py-2.5 pdf:text-sm pdf:normal-case pdf:tracking-normal" style={{ color: "var(--color-secondary)" }}>Add-on</span>
       <span className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider pdf:border-r pdf:border-border pdf:py-2.5 pdf:text-sm pdf:normal-case pdf:tracking-normal" style={{ color: "var(--color-secondary)" }}>Description</span>
       <span className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider pdf:py-2.5 pdf:text-sm pdf:normal-case pdf:tracking-normal" style={{ color: "var(--color-secondary)" }}>Price</span>
     </div>
+    {/* From sm up a row has no side padding of its own: each cell has the
+        header's px-5, so a title that wraps onto a second line keeps its
+        left edge. */}
     {addons.map((addon: any, i: number) => (
-      <StaggerItem key={i} from="left" distance={16} className="flex flex-col gap-1.5 border-t px-5 py-4 sm:grid sm:grid-cols-[1fr_1.5fr_auto] sm:items-center sm:gap-0 pdf:grid-cols-[170px_1fr_150px]! pdf:items-stretch! pdf:p-0!" style={{ borderColor: "var(--color-border)" }}>
-        <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 sm:block sm:self-start sm:pt-1 pdf:self-stretch! pdf:border-r pdf:border-border pdf:py-2.5!">
-          <span className="text-sm font-semibold sm:px-5 pdf:block" style={{ color: "var(--color-secondary)" }}>{addon.title}</span>
+      <StaggerItem key={i} from="left" distance={16} className="flex flex-col gap-1.5 border-t px-5 py-4 sm:col-span-3 sm:grid sm:grid-cols-subgrid sm:items-center sm:gap-0 sm:px-0 pdf:items-stretch! pdf:p-0!" style={{ borderColor: "var(--color-border)" }}>
+        <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 sm:block sm:self-start sm:px-5 sm:pt-1 pdf:self-stretch! pdf:border-r pdf:border-border pdf:py-2.5!">
+          <span className="text-sm font-semibold" style={{ color: "var(--color-secondary)" }}>{addon.title}</span>
           {/* Mobile: price shown inline after title */}
           <span className="text-right text-sm sm:hidden" style={{ color: "var(--color-text-muted)" }}>
-            <span className="text-slate-400 line-through">${(Math.round((addon.pricePerUnit || 0) * 1.1)).toLocaleString()}</span>
-            &nbsp;
             <span className="font-bold" style={{ color: "var(--color-primary)" }}>
               ${addon.pricePerUnit?.toLocaleString()}
             </span>
@@ -973,8 +1153,6 @@ sectionMap["addons"] = () => addons.length > 0 ? <section id="addons" className=
         {/* Price column (desktop only) */}
         <div className="flex items-start justify-end whitespace-nowrap sm:px-5 pdf:py-2.5">
           <span className="hidden text-right text-sm sm:block" style={{ color: "var(--color-text-muted)" }}>
-            <span className="text-slate-400 line-through pdf:hidden">${(Math.round((addon.pricePerUnit || 0) * 1.1)).toLocaleString()}</span>
-            &nbsp;
             <span className="font-bold" style={{ color: "var(--color-primary)" }}>
               ${addon.pricePerUnit?.toLocaleString()}
             </span>
@@ -988,10 +1166,10 @@ sectionMap["addons"] = () => addons.length > 0 ? <section id="addons" className=
 // With no route file uploaded, TrekMap shows the admin's static map image
 // instead of the interactive map — waypoint pins aren't rendered on it.
 const mapIsImageOnly = !trek.geoJsonUrl && !trek.geoJsonData && !!trek.staticMapImage;
-sectionMap["map"] = () => <section id="map" className="py-10 sm:py-12" data-pdf-hide="">
+sectionMap["map"] = () => <section id="map" className="py-10 sm:py-12">
   <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-4">
     <div>
-      <h2 className="mb-2 text-2xl font-bold" style={{ color: "var(--color-secondary)" }}>{sectionData.map?.heading || "Route Map"}</h2>
+      <h2 className="mb-2 text-2xl font-bold" style={{ color: "var(--color-secondary)" }}>{mapHeading}</h2>
       <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>{sectionData.map?.description || "Explore the terrain map showing the trek route."}</p>
     </div>
     {waypoints?.length > 0 && !mapIsImageOnly && (
@@ -1008,16 +1186,18 @@ sectionMap["map"] = () => <section id="map" className="py-10 sm:py-12" data-pdf-
   <Reveal from="scale" className="overflow-hidden rounded-3xl border" style={{ borderColor: "var(--color-border)" }}>
     <TrekMapWrapper
       geoJsonUrl={trek.geoJsonUrl || undefined}
-      geoJsonData={trek.geoJsonData || null}
+      routeDataUrl={trek.geoJsonData ? `/api/trek-route/${slug}` : undefined}
       waypoints={waypoints?.length > 0 ? waypoints : undefined}
-      itinerary={itinerary?.length > 0 ? itinerary : undefined}
       staticFallbackImage={trek.staticMapImage || undefined}
+      placeholderImage={mapStill}
+      placeholderCompactImage={mapStillCompact}
+      title={routeMapAlt(tripName, waypoints)}
     />
   </Reveal>
 </section>;
-sectionMap["faqs"] = () => faqs.length > 0 ? (
+sectionMap["faqs"] = () => allFaqs.length > 0 ? (
   <FAQAccordion
-    items={faqs.map((f: any) => ({ question: f.question, answer: f.answer }))}
+    items={allFaqs}
     heading={sectionData.faqs?.heading || "Frequently Asked Questions"}
     description={sectionData.faqs?.description}
     id="faqs"
@@ -1035,6 +1215,16 @@ sectionMap["reviews"] = () => {
 
   return <section id="reviews" className="py-10 sm:py-12" data-pdf-hide="">
     <Reveal as="h2" className="mb-6 text-2xl font-bold" style={{ color: "var(--color-secondary)" }}>Guest Reviews</Reveal>
+    {/* Only reviews guests wrote themselves are shown (and marked up): no
+        placeholder stars or counts while a trip has none. */}
+    {approvedReviews.length === 0 && (
+      <p className="mb-6 text-sm leading-relaxed" style={{ color: "var(--color-text-muted)" }}>
+        {profiles.length > 0
+          ? `No reviews of ${nameInSentence(trek.title)} on this site yet. Read what travellers say about Green Compass Treks on ${profileNames(profiles)}, and if you travelled on this trip with us, you can write the first review below; every review is checked before it is published.`
+          : `No reviews of ${nameInSentence(trek.title)} yet. If you travelled on it with us, you can write the first one below; every review is checked before it is published.`}
+      </p>
+    )}
+    {approvedReviews.length === 0 && <ReviewProfileLinks profiles={profiles} className="mb-8" />}
 
     {avgRating > 0 && (
       <Reveal
@@ -1090,10 +1280,11 @@ sectionMap["reviews"] = () => {
 
     {approvedReviews.length > 0 && (
       <ReviewCarousel
-        reviews={JSON.parse(JSON.stringify(approvedReviews))}
+        reviews={approvedReviews.map(({ id, author, rating, heading, text }: any) => ({ id, author, rating, heading, text }))}
         variant="bare"
       />
     )}
+    {approvedReviews.length > 0 && <ReviewProfileLinks profiles={profiles} className="mt-6" />}
 
     <Reveal className="mt-8">
       <ReviewForm trekId={trek.id} />
@@ -1119,7 +1310,7 @@ sectionMap["gallery"] = () => trek.galleryImages?.length > 0 ? <div data-pdf-hid
                       data-pdf-hide={cs.data?.heading === GUIDES_HEADING ? "" : undefined}
                     >
                       <h2 className="mb-4 text-2xl font-bold" style={{ color: "var(--color-secondary)" }}>{cs.data?.heading || "Custom Section"}</h2>
-                      {cs.data?.content && <div className="rich-text text-base leading-relaxed" style={{ color: "var(--color-text)" }} dangerouslySetInnerHTML={{ __html: cs.data.content }} />}
+                      {cs.data?.content && <div className="rich-text text-base leading-relaxed" style={{ color: "var(--color-text)" }} dangerouslySetInnerHTML={{ __html: linkedHtml.get(cs) ?? cs.data.content }} />}
                     </Reveal>
                   );
                 }
@@ -1170,7 +1361,7 @@ sectionMap["gallery"] = () => trek.galleryImages?.length > 0 ? <div data-pdf-hid
                 ordered.push(<React.Fragment key={cs.id || `custom-${customIdx++}`}>
                   <Reveal as="section" className="py-8 sm:py-10">
                     <h2 className="mb-4 text-2xl font-bold" style={{ color: "var(--color-secondary)" }}>{cs.data?.heading || "Custom Section"}</h2>
-                    {cs.data?.content && <div className="rich-text text-base leading-relaxed" style={{ color: "var(--color-text)" }} dangerouslySetInnerHTML={{ __html: cs.data.content }} />}
+                    {cs.data?.content && <div className="rich-text text-base leading-relaxed" style={{ color: "var(--color-text)" }} dangerouslySetInnerHTML={{ __html: linkedHtml.get(cs) ?? cs.data.content }} />}
                   </Reveal>
                   <hr className="border-t border-slate-200" />
                 </React.Fragment>);
@@ -1191,8 +1382,8 @@ sectionMap["gallery"] = () => trek.galleryImages?.length > 0 ? <div data-pdf-hid
 
             {/* Similar Treks section — shows treks selected by admin */}
             {similarTreks.length > 0 && (
-              <section id="similar-treks" className="py-10 sm:py-12">
-                <Reveal className="mb-12 max-w-2xl">
+              <section id="similar-treks" className="py-10 sm:py-12" data-pdf-keep="">
+                <Reveal className="mb-12 max-w-2xl pdf:mb-6">
                   <h2 className="mb-3 text-2xl font-bold tracking-tight sm:text-3xl" style={{ color: "var(--color-secondary)" }}>
                     Similar Treks
                   </h2>
@@ -1213,9 +1404,13 @@ sectionMap["gallery"] = () => trek.galleryImages?.length > 0 ? <div data-pdf-hid
               </section>
             )}
           </div>
-          {/* ── SIDEBAR ── */}
-          <div className="hidden lg:block lg:col-span-1" data-pdf-hide="">
-            <div className="sticky top-24 space-y-6">
+          {/* ── SIDEBAR ── One booking box for every screen: on mobile the
+              grid is a single column and the box moves above the content
+              (order-first); from lg it is the sticky right-hand column. It used
+              to be rendered twice, once per layout, which put two booking
+              widgets and two sets of prices into every trip page's HTML. */}
+          <div className="order-first min-w-0 lg:order-none lg:col-span-1" data-pdf-hide="">
+            <div className="space-y-6 lg:sticky lg:top-24">
               <Reveal from="right">
               <PricingCalculator
                 trekSlug={trek.slug}
@@ -1239,21 +1434,13 @@ sectionMap["gallery"] = () => trek.galleryImages?.length > 0 ? <div data-pdf-hid
         hasItinerary={itinerary.length > 0}
         hasInclusions={inclusions.length > 0 || exclusions.length > 0}
         hasPricing={pricingTiers.length > 0}
-        hasFaqs={faqs.length > 0}
+        hasFaqs={allFaqs.length > 0}
         hasFixedDepartures={fixedDepartureDays.length > 0 || customStartDates.length > 0}
         hasGallery={(trek.galleryImages?.length ?? 0) > 0}
         sectionOrder={sectionOrderList}
       />
 
-      <SharePdfButton
-        fileName={`${slug}.pdf`}
-        title={trek.title}
-        contactLabel={PDF_CONTACT_LABEL}
-        contactNumber={PDF_CONTACT_NUMBER}
-        contactUrl={`https://wa.me/${PDF_CONTACT_NUMBER.replace(/\D/g, "")}`}
-        website={SITE_URL}
-        location={PDF_LOCATION}
-      />
+      <SharePdfButton {...pdfLetterhead({ fileName: `${slug}.pdf`, title: trek.title, website: SITE_URL })} />
 
     </GalleryProvider>
   );

@@ -15,13 +15,26 @@ import { SITE_URL, SITE_NAME, brandedTitle, ogImages, seoDescription, seoImageUr
 // Team member content is cached for 7 days and refreshed on-demand after CMS edits (revalidatePath)
 export const revalidate = 604800;
 
+function getMember(slug: string) {
+  return getCachedOrFetch(
+    cacheKeys.teamMember(slug),
+    () => prisma.teamMember.findUnique({ where: { slug, status: "published" } }),
+    CACHE_TTL.YEARLY
+  );
+}
+
+// Built ahead of time: rendered on demand, the first visit to each took ~2 s.
+export async function generateStaticParams() {
+  return prisma.teamMember.findMany({ where: { status: "published" }, select: { slug: true } });
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const member = await prisma.teamMember.findUnique({ where: { slug } });
+  const member = await getMember(slug);
   if (!member) return {};
 
   const canonical = `${SITE_URL}/about/team/${slug}`;
@@ -63,11 +76,7 @@ export default async function TeamMemberPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const member = await getCachedOrFetch(
-    cacheKeys.teamMember(slug),
-    () => prisma.teamMember.findUnique({ where: { slug, status: "published" } }),
-    CACHE_TTL.YEARLY
-  );
+  const member = await getMember(slug);
   if (!member) notFound();
 
   // Fetch independent data in parallel

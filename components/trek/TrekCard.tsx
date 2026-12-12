@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Clock, Mountain } from "lucide-react";
 import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
+import { priceRange } from "@/lib/pricing";
+import { CardPrice } from "@/components/trek/CardPrice";
 
 /** The trek fields a card shows — query with this select so the shapes match. */
 export const trekCardSelect = {
@@ -11,6 +13,7 @@ export const trekCardSelect = {
   difficulty: true,
   duration: true,
   price: true,
+  pricingTiers: { select: { pricePerPerson: true } },
   category: { select: { slug: true } },
 } as const;
 
@@ -22,14 +25,15 @@ export type TrekCardData = {
   difficulty: string;
   duration: number;
   price: number;
+  /** Optional: rows cached before the tiers were selected have none. */
+  pricingTiers?: { pricePerPerson: number }[];
   category: { slug: string } | null;
 };
 
 /** Trip card used by the Similar Treks and Related Treks grids. */
 export function TrekCard({ trek, href }: { trek: TrekCardData; href: string }) {
   return (
-    <Link
-      href={href}
+    <article
       className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-surface shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-10px_rgba(234,88,12,0.25)]"
     >
       {trek.heroImage ? (
@@ -40,6 +44,8 @@ export function TrekCard({ trek, href }: { trek: TrekCardData; href: string }) {
             width={600}
             height={450}
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+            loading="lazy"
+            decoding="async"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
         </div>
@@ -55,20 +61,20 @@ export function TrekCard({ trek, href }: { trek: TrekCardData; href: string }) {
           </span>
         </div>
         <h3 className="text-xl font-bold leading-tight text-foreground transition-colors group-hover:text-primary">
-          {trek.title}
+          {/* Only the trip's name is the link, so that is the link text search engines read; its ::after covers the card, so the whole card still clicks through. */}
+          <Link href={href} className="after:absolute after:inset-0 after:z-10 after:content-['']">
+            {trek.title}
+          </Link>
         </h3>
-        <div className="mt-auto pt-6 flex items-end justify-between">
+        <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex flex-col gap-1 text-xs text-text-muted font-medium">
             <span className="flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" /> {trek.duration} Days
             </span>
           </div>
-          <div className="flex flex-col items-end">
-            <span className="text-[10px] uppercase tracking-widest text-text-muted font-bold">From</span>
-            <span className="text-xl font-black text-foreground">${trek.price.toLocaleString()}</span>
-          </div>
+          <CardPrice {...priceRange(trek.price, trek.pricingTiers)} />
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

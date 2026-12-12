@@ -40,9 +40,11 @@ function ProcessCard({ step, index }: { step: ProcessStep; index: number }) {
         aria-hidden="true"
         className="pointer-events-none absolute -right-8 -top-8 flex h-24 w-24 items-center justify-center"
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-sm font-black text-primary/30 transition-transform duration-500 group-hover:scale-125">
-          {step.step || String(index + 1).padStart(2, "0")}
-        </div>
+        {/* Decoration, drawn from the attribute: it is not text to be read. */}
+        <div
+          data-numeral={step.step || String(index + 1).padStart(2, "0")}
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-sm font-black text-primary/30 transition-transform duration-500 before:content-[attr(data-numeral)] group-hover:scale-125"
+        />
       </div>
 
       {/* Icon with ring */}

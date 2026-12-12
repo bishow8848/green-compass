@@ -251,7 +251,7 @@ export const newsA: BlogContent[] = [
     ],
     tags: ["trail news", "manaslu circuit", "tsum valley", "manaslu region", "trekking safety"],
     meta: {
-      title: "Budhi Gandaki Flood 11 Oct 2026: Damage & Manaslu Trek Update",
+      title: "Budhi Gandaki Flood Oct 2026: Manaslu Trek Update",
       description: "A flash flood hit the Budhi Gandaki in Gorkha on 11 October 2026. What is confirmed, the damage on the Manaslu and Tsum route, and what trekkers should do.",
       keywords: "Budhi Gandaki flood, Budhi Gandaki flood October 2026, Gorkha flood, Manaslu Circuit flood, Manaslu trek closed, Tsum Valley flood, Arughat bridge, Chumnubri flood, Manaslu trek update",
     },

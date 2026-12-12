@@ -44,7 +44,7 @@ export const annapurnaA: BlogContent[] = [
               ],
             },
           },
-          { p: "We run it as a [[trek:annapurna-base-camp-trek|9-day trek from Kathmandu]], a [[trek:annapurna-base-camp-trek-from-pokhara|5-day trek from Pokhara]] for travellers already in the city, and a [[trek:abc-trek-nepal|compact 5-day ABC trek]]. Adding Poon Hill makes it [[trek:annapurna-base-camp-trek-with-ghorepani-poonhill-trek|a 12-day trip]], and linking it to the Mardi Himal ridge gives [[trek:mardi-himal-trek-with-annapurna-base-camp|a 14-day double base camp route]]." },
+          { p: "We run it as a [[trek:annapurna-base-camp-trek|5-day trek from Pokhara]] and a [[trek:annapurna-base-camp-trek|5-day trek from Pokhara]] for travellers already in the city. Adding Poon Hill makes it [[trek:annapurna-base-camp-trek-with-ghorepani-poonhill-trek|an 8-day trip]], and linking it to the Mardi Himal ridge gives [[trek:mardi-himal-trek-with-annapurna-base-camp|a 10-day double base camp route]]." },
         ],
       },
       {
@@ -192,12 +192,11 @@ export const annapurnaA: BlogContent[] = [
               head: ["Itinerary", "Days", "Suits"],
               rows: [
                 ["[[trek:annapurna-base-camp-trek|Annapurna Base Camp from Kathmandu]]", "9", "The standard trip, including Kathmandu and Pokhara transfers"],
-                ["[[trek:annapurna-base-camp-trek-from-pokhara|ABC from Pokhara]]", "5", "Travellers already in Pokhara who want the Sanctuary and nothing else"],
-                ["[[trek:abc-trek-nepal|ABC Trek Nepal]]", "5", "The compact version, using jeep transfers to shorten the walk in"],
+                ["[[trek:annapurna-base-camp-trek|ABC from Pokhara]]", "5", "Travellers already in Pokhara who want the Sanctuary and nothing else"],
                 ["[[trek:annapurna-base-camp-trek-with-ghorepani-poonhill-trek|ABC with Ghorepani and Poon Hill]]", "12", "Adds the Poon Hill sunrise and the Ghorepani rhododendron forest"],
-                ["[[trek:annapurna-base-camp-with-ghorepani-poonhill-from-pokhara|ABC with Poon Hill from Pokhara]]", "8", "The same combination, Pokhara start and finish"],
+                ["[[trek:annapurna-base-camp-trek-with-ghorepani-poonhill-trek|ABC with Poon Hill from Pokhara]]", "8", "The same combination, Pokhara start and finish"],
                 ["[[trek:mardi-himal-trek-with-annapurna-base-camp|ABC with Mardi Himal]]", "14", "Two base camps, a high ridge, and the hot springs between them"],
-                ["[[trek:annapurna-base-camp-trek-with-mardi-himal-trek-from-pokhara|ABC with Mardi Himal from Pokhara]]", "10", "The double base camp route without Kathmandu days"],
+                ["[[trek:mardi-himal-trek-with-annapurna-base-camp|ABC with Mardi Himal from Pokhara]]", "10", "The double base camp route without Kathmandu days"],
               ],
             },
           },
@@ -223,11 +222,8 @@ export const annapurnaA: BlogContent[] = [
     ],
     relatedTreks: [
       "annapurna-base-camp-trek",
-      "annapurna-base-camp-trek-from-pokhara",
       "annapurna-base-camp-trek-with-ghorepani-poonhill-trek",
       "mardi-himal-trek-with-annapurna-base-camp",
-      "abc-trek-nepal",
-      "annapurna-base-camp-with-ghorepani-poonhill-from-pokhara",
     ],
     tripsNote: "Every version of the Sanctuary trek we run, from five days out of Pokhara to the fourteen-day double base camp route.",
     relatedPosts: [
@@ -317,7 +313,7 @@ export const annapurnaA: BlogContent[] = [
       {
         h2: "The 5-Day Pokhara Version",
         blocks: [
-          { p: "Our [[trek:annapurna-base-camp-trek-from-pokhara|5-day ABC trek from Pokhara]] reaches the same Base Camp by starting and ending in Pokhara and using jeep transfers to shorten the walk in. It removes the Kathmandu transfer days and compresses the lower hill section rather than cutting anything above Chhomrong." },
+          { p: "Our [[trek:annapurna-base-camp-trek|5-day ABC trek from Pokhara]] reaches the same Base Camp by starting and ending in Pokhara and using jeep transfers to shorten the walk in. It removes the Kathmandu transfer days and compresses the lower hill section rather than cutting anything above Chhomrong." },
           {
             table: {
               head: ["Day", "Stage", "Sleep at"],
@@ -338,8 +334,8 @@ export const annapurnaA: BlogContent[] = [
         blocks: [
           {
             ul: [
-              "<strong>Poon Hill</strong> — add three days for the dawn viewpoint at 3,210 m over Dhaulagiri and Annapurna, and the Ghorepani rhododendron forest. See [[trek:annapurna-base-camp-trek-with-ghorepani-poonhill-trek|the 12-day combination]] or [[trek:annapurna-base-camp-with-ghorepani-poonhill-from-pokhara|the 8-day Pokhara version]].",
-              "<strong>Mardi Himal</strong> — add the high ridge under Machhapuchhre for [[trek:mardi-himal-trek-with-annapurna-base-camp|a 14-day double base camp trek]], or [[trek:annapurna-base-camp-trek-with-mardi-himal-trek-from-pokhara|10 days from Pokhara]].",
+              "<strong>Poon Hill</strong> — add three days for the dawn viewpoint at 3,210 m over Dhaulagiri and Annapurna, and the Ghorepani rhododendron forest. See [[trek:annapurna-base-camp-trek-with-ghorepani-poonhill-trek|the 8-day combination from Pokhara]].",
+              "<strong>Mardi Himal</strong> — add the high ridge under Machhapuchhre for [[trek:mardi-himal-trek-with-annapurna-base-camp|a 10-day double base camp trek from Pokhara]].",
               "<strong>Ghandruk and Landruk</strong> — a slower lower route through the Gurung villages, worth it if you want culture as well as mountains.",
               "<strong>Khopra Danda</strong> — a quieter ridge to the west, reached from the same trailhead. See [[trek:khopra-danda-trek|the Khopra Danda trek]].",
             ],
@@ -359,8 +355,6 @@ export const annapurnaA: BlogContent[] = [
     ],
     relatedTreks: [
       "annapurna-base-camp-trek",
-      "annapurna-base-camp-trek-from-pokhara",
-      "abc-trek-nepal",
       "annapurna-base-camp-trek-with-ghorepani-poonhill-trek",
       "mardi-himal-trek-with-annapurna-base-camp",
     ],
@@ -414,7 +408,7 @@ export const annapurnaA: BlogContent[] = [
               ],
             },
           },
-          { p: "We run it as a [[trek:annapurna-circuit-trek|15-day Annapurna Circuit]], a [[trek:short-annapurna-circuit-trek|7-day short circuit]] using jeep transfers, and a [[trek:annapurna-circuit-with-tilicho-lake-trek|14-day version including Tilicho Lake]]." },
+          { p: "We run it as a [[trek:annapurna-circuit-trek|12-day Annapurna Circuit]], a [[trek:annapurna-circuit-trek|7-day short circuit]] using jeep transfers, and an [[trek:annapurna-circuit-with-tilicho-lake-trek|11-day version including Tilicho Lake]]." },
         ],
       },
       {
@@ -437,7 +431,7 @@ export const annapurnaA: BlogContent[] = [
           {
             ul: [
               "<strong>NATT trails.</strong> Marked alternative walking trails avoid the road for much of the route — the high route through Ghyaru and Ngawal, the old path above the Marsyangdi, the west-bank trail in the Kali Gandaki. A good guide keeps you on these, and it makes most of the difference.",
-              "<strong>Jeeps can shorten the trek.</strong> A transfer to Chame or Manang cuts the first three or four days, which is how the [[trek:short-annapurna-circuit-trek|7-day circuit]] works. Useful if your time is short; a loss if you want the full transition of landscape.",
+              "<strong>Jeeps can shorten the trek.</strong> A transfer to Chame or Manang cuts the first three or four days, which is how the [[trek:annapurna-circuit-trek|7-day circuit]] works. Useful if your time is short; a loss if you want the full transition of landscape.",
               "<strong>The best part is untouched.</strong> From Manang over Thorong La to Muktinath, the highest and most dramatic section, there is no road and will not be one.",
               "<strong>The Kali Gandaki side is the most affected.</strong> Below Muktinath the road is busy and dusty, which is why many itineraries fly or drive out from Jomsom rather than walking to Tatopani.",
             ],
@@ -518,7 +512,7 @@ export const annapurnaA: BlogContent[] = [
         blocks: [
           { p: "The most popular addition to the circuit is <strong>Tilicho Lake at 4,919 m</strong> — one of the highest large lakes in the world, held in a bowl of bare rock beneath the Grand Barrier. It adds two to three days from Manang, via Khangsar and the Tilicho Base Camp, on a traverse across a notoriously loose landslide slope." },
           { p: "It is worth it. The lake is turquoise and enormous, ringed by Tilicho Peak and Nilgiri, and the approach is among the most spectacular walking in Nepal. It is also an excellent acclimatisation exercise before Thorong La." },
-          { p: "Options: [[trek:annapurna-circuit-with-tilicho-lake-trek|the circuit with Tilicho in 14 days]], [[trek:tilicho-lake-trek|Tilicho Lake as a 12-day trek in its own right]], or [[trek:short-tilicho-lake-trek|a 9-day short version]]. Note that the landslide traverse needs dry conditions and a guide watching the slope." },
+          { p: "Options: [[trek:annapurna-circuit-with-tilicho-lake-trek|the circuit with Tilicho in 11 days]], [[trek:tilicho-lake-trek|Tilicho Lake as a 10-day trek in its own right]], or [[trek:tilicho-lake-trek|a 9-day short version]]. Note that the landslide traverse needs dry conditions and a guide watching the slope." },
         ],
       },
       {
@@ -530,7 +524,6 @@ export const annapurnaA: BlogContent[] = [
               rows: [
                 ["[[trek:annapurna-circuit-trek|Annapurna Circuit]]", "15", "The full transition from subtropics to high desert, with acclimatisation days at Manang"],
                 ["[[trek:annapurna-circuit-with-tilicho-lake-trek|Circuit with Tilicho Lake]]", "14", "Adding the highest lake on the route, and better acclimatisation for the pass"],
-                ["[[trek:short-annapurna-circuit-trek|Short Annapurna Circuit]]", "7", "Trekkers with one week who still want Thorong La — harder than it looks"],
                 ["[[trek:jomsom-muktinath-trek|Jomsom Muktinath Trek]]", "9", "The western half only, with no pass and no altitude risk"],
                 ["[[trek:tilicho-lake-trek|Tilicho Lake Trek]]", "12", "The lake without the pass crossing"],
                 ["[[trek:nar-phu-valley-trek|Nar Phu Valley]]", "14", "A restricted-area detour north of Manang into two medieval villages"],
@@ -597,7 +590,6 @@ export const annapurnaA: BlogContent[] = [
     relatedTreks: [
       "annapurna-circuit-trek",
       "annapurna-circuit-with-tilicho-lake-trek",
-      "short-annapurna-circuit-trek",
       "tilicho-lake-trek",
       "jomsom-muktinath-trek",
       "nar-phu-valley-trek",

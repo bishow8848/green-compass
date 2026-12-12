@@ -1,12 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useMemo, useRef, useLayoutEffect, useSyncExternalStore } from "react";
+import { useState, useMemo, useRef, useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Search, MapPin, ArrowRight, FileText } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import * as m from "framer-motion/m";
-import { EASE_OUT, SPRING_SNAPPY } from "@/components/motion/presets";
+import { EASE_OUT } from "@/components/motion/presets";
 
 const subscribeNoop = () => () => undefined;
 
@@ -38,19 +38,24 @@ interface SearchBarProps {
   /** Only suggest this author's articles (packages are always all shown). */
   authorSlug?: string;
   placeholder?: string;
+  /** Text the input starts with (the /search page passes the current query). */
+  initialQuery?: string;
+  autoFocus?: boolean;
 }
 
 const MAX_PER_GROUP = 5;
 
-export function SearchBar({ treks = [], authorSlug, placeholder }: SearchBarProps) {
+export function SearchBar({ treks = [], authorSlug, placeholder, initialQuery = "", autoFocus }: SearchBarProps) {
   const router = useRouter();
   const [availableTreks, setAvailableTreks] = useState(treks);
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [hasRequested, setHasRequested] = useState(false);
-  const [query, setQuery] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  const [query, setQuery] = useState(initialQuery);
   const [focused, setFocused] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const barRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [position, setPosition] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null);
   // The portal target only exists in the browser.
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
@@ -90,8 +95,15 @@ export function SearchBar({ treks = [], authorSlug, placeholder }: SearchBarProp
     return [...trekMatches, ...postMatches];
   }, [query, availableTreks, posts]);
 
-  const showNoResults = hasRequested && query.trim().length > 1 && suggestions.length === 0;
+  const showNoResults = loaded && query.trim().length > 1 && suggestions.length === 0;
   const open = focused && (suggestions.length > 0 || showNoResults);
+
+  // Focus after hydration rather than through the autoFocus attribute: the
+  // browser applies that before React attaches onFocus, so the suggestions
+  // would never load.
+  useEffect(() => {
+    if (autoFocus) inputRef.current?.focus();
+  }, [autoFocus]);
 
   // The dropdown is portalled to <body> so hero sections with overflow-hidden
   // can't clip it. It is position: fixed and re-measured every frame while
@@ -146,15 +158,11 @@ export function SearchBar({ treks = [], authorSlug, placeholder }: SearchBarProp
     ]);
     if (trekList) setAvailableTreks(trekList);
     if (postList) setPosts(postList);
+    setLoaded(true);
   }
 
   function handleSearch(val: string) {
     if (!val.trim()) return;
-    // The /search page lists packages; when only articles match, open the best one.
-    if (suggestions.length > 0 && suggestions.every((s) => s.kind === "blog")) {
-      router.push(suggestions[0].href);
-      return;
-    }
     router.push(`/search?q=${encodeURIComponent(val.trim())}`);
   }
 
@@ -252,6 +260,7 @@ export function SearchBar({ treks = [], authorSlug, placeholder }: SearchBarProp
     <div ref={barRef} className="relative w-full">
       <div className="flex w-full items-center gap-0 overflow-hidden rounded-full border border-white/20 bg-white shadow-lg shadow-black/20 backdrop-blur-sm transition-all focus-within:border-primary/50 focus-within:shadow-primary/10">
         <input
+          ref={inputRef}
           type="text"
           value={query}
           onChange={(e) => {
@@ -266,19 +275,18 @@ export function SearchBar({ treks = [], authorSlug, placeholder }: SearchBarProp
           onKeyDown={handleKeyDown}
           placeholder={placeholder ?? "Where do you want to go?"}
           aria-label="Search packages and articles"
-          className="flex-1 border-none bg-transparent px-4 py-3 text-sm placeholder:text-sm sm:px-5 sm:py-4 sm:text-base sm:placeholder:text-base text-foreground placeholder-text-muted outline-none"
+          className="min-w-0 flex-1 border-none bg-transparent px-4 py-3 text-sm placeholder:text-sm sm:px-5 sm:py-4 sm:text-base sm:placeholder:text-base text-foreground placeholder-text-muted outline-none"
         />
-        <m.button
+        <button
           type="button"
           onClick={() => handleSearch(query)}
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.95 }}
-          transition={SPRING_SNAPPY}
-          className="group mr-1 flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-primary-dark sm:mr-1.5 sm:px-5 sm:py-2.5 sm:text-sm"
+          // Phones show the icon alone.
+          aria-label="Explore Now"
+          className="group mr-1 flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:scale-[1.03] hover:bg-primary-dark active:scale-95 sm:mr-1.5 sm:px-5 sm:py-2.5 sm:text-sm"
         >
-          <Search className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-12 sm:h-4 sm:w-4" />
+          <Search className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-12 sm:h-4 sm:w-4" aria-hidden="true" />
           <span className="hidden sm:inline">Explore Now</span>
-        </m.button>
+        </button>
       </div>
 
       {mounted && createPortal(<AnimatePresence>{dropdown}</AnimatePresence>, document.body)}

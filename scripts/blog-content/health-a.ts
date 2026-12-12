@@ -388,8 +388,8 @@ export const healthA: BlogContent[] = [
       { question: "Do you help with health preparation?", answer: "Yes. We send the route, altitude and season details your travel clinic needs, give a health briefing on arrival, and arrange clinic visits and evacuation in Nepal if needed. Vaccines and prescriptions themselves come from your own clinic." },
     ],
     relatedTreks: [
-      "chitwan-national-park-tour-4-days",
-      "bardia-national-park-tour-4-days",
+      "chitwan-national-park-tour-3-days",
+      "bardia-jungle-safari-tour-5-days",
       "everest-base-camp-trek",
       "annapurna-base-camp-trek",
       "upper-dolpo-trek",
@@ -613,10 +613,9 @@ export const healthA: BlogContent[] = [
       { question: "Do you ask for medical information when I book?", answer: "Yes. The booking form has space for medical conditions, medication and allergies. We treat what you tell us as confidential and use it to advise on the route and brief your guide. We also send an altitude profile of your itinerary to take to your doctor." },
     ],
     relatedTreks: [
-      "abc-trek-nepal",
+      "annapurna-base-camp-trek",
       "everest-base-camp-trek",
       "poonhill-trek",
-      "annapurna-base-camp-trek",
       "everest-view-trek",
     ],
     tripsNote: "Three altitude bands to discuss with your doctor — and the Everest View trek for Khumbu scenery without the highest nights.",

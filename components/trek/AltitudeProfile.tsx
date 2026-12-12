@@ -237,7 +237,7 @@ export function AltitudeProfile({ itinerary, fullscreen }: AltitudeProfileProps)
                 }}
               >
                 <m.div
-                  data-reveal=""
+                  data-reveal="manual"
                   className="relative cursor-pointer"
                   onMouseEnter={() => setHoveredIndex(i)}
                   onMouseLeave={() => setHoveredIndex(null)}
@@ -261,7 +261,6 @@ export function AltitudeProfile({ itinerary, fullscreen }: AltitudeProfileProps)
                       width: isHovered ? "28px" : "24px",
                       fontSize: isHovered ? "11px" : "10px",
                       boxShadow: isHovered ? "0 2px 8px rgba(0,0,0,0.12)" : "none",
-                      opacity: isHovered ? 1 : 0.85,
                     }}
                   >
                     {i + 1}

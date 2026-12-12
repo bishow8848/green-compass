@@ -12,6 +12,10 @@ const envSiteUrl = (process.env.SITE_URL || "https://greencompasstreks.com").rep
 
 export const SITE_URL = envSiteUrl;
 export const SITE_NAME = "Green Compass Treks";
+/** The site is written in British English. */
+export const OG_LOCALE = "en_GB";
+/** Google cuts a title at about this many characters. */
+export const TITLE_MAX = 60;
 const CLOUDINARY_IMAGE_BASE = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/`;
 
 /**
@@ -51,16 +55,23 @@ export function seoDescription(value: string | null | undefined, fallback: strin
   return `${clipped.replace(/[\s,;:–—-]+$/, "")}…`;
 }
 
-/** Avoid duplicated brand suffixes while keeping titles explicit and unique. */
-export function brandedTitle(value: string): { absolute: string } {
+/**
+ * Avoid duplicated brand suffixes while keeping titles explicit and unique.
+ *
+ * The suffix is dropped when it would push the title past `maxLength`. Google
+ * already prints the site name above every result, so on a page whose title
+ * is doing keyword work (a trip: name, length, "Itinerary & Cost") the brand
+ * only pushes the words people search for off the end.
+ */
+export function brandedTitle(value: string, { maxLength = TITLE_MAX }: { maxLength?: number } = {}): { absolute: string } {
   const title = plainText(value);
   // Only append the brand when the title does not already carry it. This used to
   // test a hardcoded company name, which silently double-branded every title the
   // moment the name changed — so it is derived from SITE_NAME instead.
   const brand = SITE_NAME.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return {
-    absolute: new RegExp(`\\b${brand}\\b`, "i").test(title) ? title : `${title} | ${SITE_NAME}`,
-  };
+  if (new RegExp(`\\b${brand}\\b`, "i").test(title)) return { absolute: title };
+  const branded = `${title} | ${SITE_NAME}`;
+  return { absolute: branded.length > maxLength ? title : branded };
 }
 
 export function absoluteUrl(path = "/"): string {

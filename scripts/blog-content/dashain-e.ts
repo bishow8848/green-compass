@@ -154,7 +154,7 @@ export const dashainE: BlogContent[] = [
       "kathmandu-to-lukla-helicopter-flight",
       "trishuli-river-rafting-1-day",
       "best-of-nepal-tour",
-      "poonhill-trek-from-pokhara",
+      "poonhill-trek",
     ],
     tripsNote: "Trips built to use flights for the long legs and to break the highway where it is worth stopping.",
     relatedPosts: [
@@ -264,7 +264,7 @@ export const dashainE: BlogContent[] = [
         h2: "Temples of the Goddess",
         blocks: [
           { p: "Dashain belongs to Durga, and her temples carry the festival in the city: Bhadrakali beside Tundikhel, Shobha Bhagwati on the Bishnumati, Naxal Bhagwati, Maitidevi, Sankata in the old town, and Guhyeshwari near Pashupatinath. All have queues from early morning on the eighth and ninth days, and animal sacrifice at most of them." },
-          { p: "The best known is <strong>Dakshinkali</strong>, in a wooded gorge an hour south of the city, which is at its most intense on these two days. Go if you want to understand the festival, and read [[post:animal-sacrifice-at-dashain-what-travellers-should-know|animal sacrifice at Dashain]] first. Our [[trek:pharping-dakshinkali-tour|Pharping and Dakshinkali tour]] visits it with the Buddhist caves of Pharping nearby; the [[post:pharping-dakshinkali-tour-guide|guide to that day]] has the detail. Boudhanath and Swayambhunath, being Buddhist, have none of it." },
+          { p: "The best known is <strong>Dakshinkali</strong>, in a wooded gorge an hour south of the city, which is at its most intense on these two days. Go if you want to understand the festival, and read [[post:animal-sacrifice-at-dashain-what-travellers-should-know|animal sacrifice at Dashain]] first. Our [[trek:pharping-dakshinkali-tour|Pharping and Dakshinkali tour]] visits it with the Buddhist caves of Pharping nearby. Boudhanath and Swayambhunath, being Buddhist, have none of it." },
         ],
       },
       {
@@ -381,7 +381,7 @@ export const dashainE: BlogContent[] = [
         blocks: [
           { p: "The best Dashain outing from Pokhara needs no temple. Drive or walk up to one of the ridge villages — <strong>Sarangkot</strong>, <strong>Kaskikot</strong>, <strong>Dhampus</strong>, <strong>Astam</strong> — and you will find a bamboo swing on the village ground, children queuing for it, houses freshly painted, and on the tenth day a great deal of coming and going between them. Visitors who stop to watch are usually handed a turn on the swing." },
           { p: "Sarangkot at sunrise is the classic, and on a Dashain morning the light on Annapurna South and Machhapuchhre comes with kites going up below you — [[trek:pokhara-day-tour-with-sarangkot-sunrise|Pokhara day tour with Sarangkot sunrise]]. The [[trek:five-himalayan-viewpoints-tour-from-pokhara|five viewpoints tour]] links several ridges in a day. See [[post:dashain-swings-and-kites|Dashain swings and kites]] for what you are watching being built." },
-          { p: "For the tika itself, a Gurung homestay puts you inside a household for it. [[trek:sirubari-village-tour|Sirubari]] in Syangja and [[trek:ghalegaun-ghanpokhara-village-tour|Ghalegaun]] in Lamjung are both a few hours from Pokhara — see our guides to [[post:sirubari-village-tour-guide|Sirubari]] and [[post:ghalegaun-ghanpokhara-village-tour-guide|Ghalegaun]]." },
+          { p: "For the tika itself, a Gurung homestay puts you inside a household for it. [[trek:sirubari-village-tour|Sirubari]] in Syangja and [[trek:ghalegaun-ghanpokhara-village-tour|Ghalegaun]] in Lamjung are both a few hours from Pokhara." },
         ],
       },
       {
@@ -415,7 +415,7 @@ export const dashainE: BlogContent[] = [
           { p: "Pokhara is the gateway to the Annapurna treks, and the trick at Dashain is to walk before the crowd rather than with it. Start a short trek on Phulpati, spend the tika in a mountain village, and walk out as the rush walks in." },
           {
             ul: [
-              "<strong>Treks:</strong> [[trek:poonhill-trek-from-pokhara|Poon Hill]], [[trek:mardi-himal-trek-from-pokhara|Mardi Himal]] and [[trek:annapurna-base-camp-trek-from-pokhara|Annapurna Base Camp]], all from Pokhara — see [[post:annapurna-treks-during-dashain|Annapurna treks during Dashain]].",
+              "<strong>Treks:</strong> [[trek:poonhill-trek|Poon Hill]], [[trek:mardi-himal-trek|Mardi Himal]] and [[trek:annapurna-base-camp-trek|Annapurna Base Camp]], all from Pokhara — see [[post:annapurna-treks-during-dashain|Annapurna treks during Dashain]].",
               "<strong>In the air:</strong> [[trek:paragliding-in-pokhara|tandem paragliding]] from Sarangkot and the [[trek:ultra-light-flight-in-pokhara|ultra-light flight]] both operate through the festival. October's stable mornings are the best flying weather of the year.",
               "<strong>On the water:</strong> boating on Phewa Lake, and [[trek:seti-river-rafting-in-pokhara|rafting on the Seti]].",
               "<strong>For the mountains without walking:</strong> the [[trek:annapurna-base-camp-helicopter-tour|Annapurna Base Camp helicopter tour]].",
@@ -434,7 +434,7 @@ export const dashainE: BlogContent[] = [
       {
         h2: "A Quiet Corner",
         blocks: [
-          { p: "If Lakeside in the rush is more company than you want, there are easy escapes: the north shore of the lake beyond the last hotels, the World Peace Pagoda at dawn, and Begnas Lake, forty minutes east, which stays calm when Phewa does not. Couples timing a trip for the festival will find the hill resorts above the town quieter than the strip — see our [[trek:pokhara-honeymoon-tour|Pokhara Honeymoon Tour]]. And after a trek, Pokhara's yoga and meditation studios keep their schedules through the holiday: [[post:meditation-and-yoga-in-pokhara-after-a-trek|meditation and yoga in Pokhara]]." },
+          { p: "If Lakeside in the rush is more company than you want, there are easy escapes: the north shore of the lake beyond the last hotels, the World Peace Pagoda at dawn, and Begnas Lake, forty minutes east, which stays calm when Phewa does not. Couples timing a trip for the festival will find the hill resorts above the town quieter than the strip — see our [[trek:nepal-honeymoon-tour|Pokhara Honeymoon Tour]]. And after a trek, Pokhara's yoga and meditation studios keep their schedules through the holiday: [[post:meditation-and-yoga-in-pokhara-after-a-trek|meditation and yoga in Pokhara]]." },
         ],
       },
     ],
@@ -451,10 +451,10 @@ export const dashainE: BlogContent[] = [
     relatedTreks: [
       "pokhara-day-tour",
       "pokhara-day-tour-with-sarangkot-sunrise",
-      "poonhill-trek-from-pokhara",
+      "poonhill-trek",
       "sirubari-village-tour",
       "paragliding-in-pokhara",
-      "pokhara-honeymoon-tour",
+      "nepal-honeymoon-tour",
     ],
     tripsNote: "Day tours, a village stay and a short trek, all starting from the lake.",
     relatedPosts: [

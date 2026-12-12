@@ -247,7 +247,7 @@ export const everestD: BlogContent[] = [
     ],
     tags: ["everest view trek", "short treks", "pikey peak", "khumbu", "helicopter tour"],
     meta: {
-      title: "Short Everest Treks: See the Khumbu Without Going to Base Camp",
+      title: "Short Everest Treks: See the Khumbu Without Base Camp",
       description: "Everest View Trek, Pikey Peak, Gokyo, helicopter tours and mountain flights compared — how to see Everest properly without fourteen days or 5,500 m.",
       keywords: "short Everest trek, Everest View trek, Pikey Peak Everest view, Everest without base camp, Everest helicopter tour",
     },

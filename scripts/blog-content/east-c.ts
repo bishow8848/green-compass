@@ -36,7 +36,7 @@ export const eastC: BlogContent[] = [
               ],
             },
           },
-          { p: "We run it as [[trek:api-himal-base-camp-trek|a 15-day Api Himal Base Camp trek]], and the mountain itself as [[trek:api-himal-expedition|a 32-day expedition]] for climbing teams." },
+          { p: "We run it as [[trek:api-himal-base-camp-trek|a 13-day Api Himal Base Camp trek]], and the mountain itself as [[trek:api-himal-expedition|a 32-day expedition]] for climbing teams." },
         ],
       },
       {
@@ -169,7 +169,7 @@ export const eastC: BlogContent[] = [
               ],
             },
           },
-          { p: "There is also [[trek:tsho-rolpa-trek|a 12-day Tsho Rolpa trek]], which reaches the glacial lake and returns — the shortest way into Rolwaling and the right choice if you have under two weeks." },
+          { p: "There is also [[trek:tsho-rolpa-trek|a 10-day Tsho Rolpa trek]], which reaches the glacial lake and returns — the shortest way into Rolwaling and the right choice if you have under two weeks." },
         ],
       },
       {
@@ -288,7 +288,7 @@ export const eastC: BlogContent[] = [
           { p: "Routes with genuine solitude that do not require camping, a restricted permit, or a difficult flight." },
           {
             ul: [
-              "<strong>[[trek:khopra-danda-trek|Khopra Danda]], 13 days</strong> — a community lodge at 3,660 m facing Dhaulagiri across the Kali Gandaki, two valleys from Poon Hill and a world away in traffic. The best single recommendation on this page.",
+              "<strong>[[trek:khopra-danda-trek|Khopra Danda]], 9 days</strong> — a community lodge at 3,660 m facing Dhaulagiri across the Kali Gandaki, two valleys from Poon Hill and a world away in traffic. The best single recommendation on this page.",
               "<strong>[[trek:mohare-danda-trek|Mohare Danda]], 10 days</strong> — village-owned lodges on a quiet Annapurna ridge, gentle stages, and income that funds local schools.",
               "<strong>[[trek:pikey-peak-trek|Pikey Peak]], 8 days</strong> — Everest, Makalu and Kanchenjunga from 4,065 m, by road from Kathmandu with no flight.",
               "<strong>[[trek:ama-yangri-trek|Ama Yangri]], 5 days</strong> — a sacred Helambu ridge four hours from Kathmandu that almost no foreign trekker visits.",
@@ -398,7 +398,7 @@ export const eastC: BlogContent[] = [
     ],
     tags: ["off the beaten path", "remote trek", "quiet trails", "nepal trekking"],
     meta: {
-      title: "Off the Beaten Path Treks in Nepal: 15 Routes Almost Nobody Walks",
+      title: "Off the Beaten Path Treks in Nepal: 15 Quiet Routes",
       description: "Fifteen quiet Nepali treks ranked by remoteness — from community ridges in Annapurna to Upper Dolpo and Api Himal — with honest notes on what you trade for solitude.",
       keywords: "off the beaten path Nepal trek, quiet treks Nepal, remote trekking Nepal, least visited treks Nepal",
     },

@@ -19,8 +19,8 @@ export const newsG: BlogContent[] = [
     cluster: "news",
     date: "2026-10-28",
     hero: {
-      image: trekImage("pisang-peak-climbing", "01-manang-in-snow"),
-      alt: "Flat-roofed houses in Pisang in Manang district under fresh snow, with pale mountain slopes rising behind the village.",
+      image: trekImage("chulu-east-peak-climbing", "05-manang-in-snow"),
+      alt: "Two villagers wrapped in shawls on a snow-dusted flat roof in Manang, looking down the valley towards snow-streaked mountains.",
     },
     excerpt:
       "Nepal's Department of Immigration has stopped issuing new restricted-area permits for high-hill and Himalayan trekking from 29 to 31 October 2026, citing heavy snowfall, snowstorms and avalanche risk. What the notice says, which routes it affects, and what to do if you are already on the trail.",
@@ -263,7 +263,7 @@ export const newsG: BlogContent[] = [
       "trekking safety",
     ],
     meta: {
-      title: "Nepal Snowstorm Warning: High-Altitude Trekking Permits Suspended",
+      title: "Nepal Snowstorm Warning: High-Altitude Permits Suspended",
       description:
         "Nepal has suspended new high-altitude trekking permits for 29–31 October 2026 amid heavy snowfall, snowstorm and avalanche warnings. What it means for trekkers.",
       keywords:

@@ -65,3 +65,24 @@ export function demoteH1(html: string): string {
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
+
+/**
+ * A heading's text as parseHeadings returns it is still HTML ("Price &amp;
+ * Payment"); this is the text a reader should see in a table of contents.
+ */
+export function decodeHtmlEntities(text: string): string {
+  return text
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+/** The h2 sections of rich text, as table-of-contents entries whose ids match injectHeadingIds. */
+export function sectionContents(html: string): { id: string; title: string }[] {
+  return parseHeadings(html)
+    .filter((heading) => heading.level === 2)
+    .map((heading) => ({ id: heading.id, title: decodeHtmlEntities(heading.text) }));
+}

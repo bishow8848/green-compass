@@ -533,9 +533,8 @@ export const meditationA: BlogContent[] = [
     ],
     relatedTreks: [
       "pokhara-day-tour-with-sarangkot-sunrise",
-      "abc-trek-nepal",
-      "annapurna-circuit-trek",
       "annapurna-base-camp-trek",
+      "annapurna-circuit-trek",
       "mardi-himal-trek",
     ],
     tripsNote: "Treks that finish in Pokhara, where a day or two of post-trek recovery is easiest to add.",

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
-import { SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, OG_LOCALE, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/layout/PageHero";
 import { BlogClient } from "./blog-client";
 import { getPageContent, requirePageSection } from "@/lib/page-content";
@@ -42,14 +42,13 @@ export async function generateMetadata({
   return {
     title: { absolute: socialTitle },
     description,
-    keywords: seo?.keywords || undefined,
     alternates: { canonical },
     openGraph: {
       title: socialTitle,
       description,
       url: canonical,
       siteName: "Green Compass Treks",
-      locale: "en_US",
+      locale: OG_LOCALE,
       type: "website",
       images: ogImages(heroImage, "Nepal trekking and Himalayan travel guides"),
     },

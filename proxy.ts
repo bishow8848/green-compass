@@ -3,9 +3,10 @@ import type { NextRequest } from "next/server";
 import { getLegacyRedirectMap, normalizeLegacyPath } from "@/lib/legacy-redirects";
 
 /**
- * Legacy redirect proxy — runs before rendering on every page request.
- * If the requested path matches an admin-configured legacy redirect, the
- * visitor is sent to the new destination (308 permanent / 307 temporary).
+ * Legacy redirect proxy — runs before rendering on page requests that no page
+ * answers for itself (see `config.matcher`). If the requested path matches an
+ * admin-configured legacy redirect, the visitor is sent to the new destination
+ * (308 permanent / 307 temporary).
  *
  * The redirect map is cached in-process by `getLegacyRedirectMap()` (single
  * query per instance per minute, served stale while it refreshes), because the
@@ -35,9 +36,19 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Run before every page request except API routes, Next.js internals, the
-    // admin & CMS, and anything that looks like a static/public file (contains
-    // a dot — e.g. /images/*, /robots.txt, /llm.txt).
-    "/((?!api|_next/static|_next/image|admin|payload|.*\\..*).*)",
+    // Every page request except:
+    //   - API routes, Next.js internals, the admin & CMS, and anything that
+    //     looks like a static/public file (contains a dot — /images/*,
+    //     /robots.txt, /llms.txt);
+    //   - the home page, which is never redirected (`.+`, not `.*`);
+    //   - /<category> and /blog, which are always live pages, and
+    //     /<category>/<slug> and /blog/<slug>, whose pages look the legacy map
+    //     up themselves when nothing lives at the URL
+    //     (app/(marketing)/[category]/[slug]/page.tsx, blog/[slug]/page.tsx).
+    // On Vercel this function runs in one region (vercel.json) before the CDN
+    // cache, so every request it matches crosses to that region and back even
+    // when the page is cached; skipping it is what lets the pages people land
+    // on be served straight from the nearest edge.
+    "/((?!api|_next/static|_next/image|admin|payload|.*\\..*|(?:treks|tours|climbing|activities|blog)(?:/[^/]+)?/?$).+)",
   ],
 };

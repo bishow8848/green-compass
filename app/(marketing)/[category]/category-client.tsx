@@ -18,6 +18,7 @@ import * as m from "framer-motion/m";
 import { Reveal } from "@/components/motion";
 import { SPRING_SNAPPY } from "@/components/motion/presets";
 import { MobileFilterSheet } from "@/components/filters/MobileFilterSheet";
+import { CardPrice } from "@/components/trek/CardPrice";
 
 interface TrekCard {
   id: string;
@@ -27,6 +28,8 @@ interface TrekCard {
   difficulty: string;
   duration: number;
   price: number;
+  /** The solo price: the top of the card's price range. */
+  maxPrice: number;
   region: string | null;
   avgRating: number | null;
 }
@@ -228,7 +231,7 @@ function FilterControls({
         </FilterSection>
       </div>
 
-      <div className="py-4">
+      {ratingOptions.length > 0 && <div className="py-4">
         <FilterSection title="Review Rating" filterKey="rating" isActive={!!selected.rating}>
           {ratingOptions.map((r) => (
             <m.button
@@ -247,7 +250,7 @@ function FilterControls({
             </m.button>
           ))}
         </FilterSection>
-      </div>
+      </div>}
 
       {!hideActions && <FilterActions onApply={onApply} onClear={onClear} />}
     </div>
@@ -417,7 +420,7 @@ function CategoryView({
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search treks..."
+          placeholder="Search trips..."
           className="w-full rounded-full border border-border bg-surface py-3 pl-12 pr-5 text-sm text-foreground placeholder:text-text-muted shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10"
         />
       </div>
@@ -426,7 +429,7 @@ function CategoryView({
       <p className="mt-5 mb-5 text-sm text-text-muted">
         Showing{" "}
         <span className="font-semibold text-foreground">{filtered.length}</span>{" "}
-        {filtered.length === 1 ? "trek" : "treks"}
+        {filtered.length === 1 ? "trip" : "trips"}
         {(searchQuery || q) && (
           <span className="text-text-muted">
             {" "}for &ldquo;{searchQuery || q}&rdquo;
@@ -439,12 +442,9 @@ function CategoryView({
         <div className="mb-6 flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium uppercase tracking-wide text-text-muted">Filtering by:</span>
           {activeChips.map((chip) => (
-            <m.span
+            <span
               key={chip.key}
-              className="inline-flex"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={SPRING_SNAPPY}
+              className="arrives inline-flex animate-[pop-in_0.3s_cubic-bezier(0.22,1,0.36,1)_backwards]"
             >
               <Link
                 href={buildFilterUrl(chip.key, "")}
@@ -453,7 +453,7 @@ function CategoryView({
                 {chip.label}
                 <X className="h-3 w-3" />
               </Link>
-            </m.span>
+            </span>
           ))}
           <Link href={clearUrl} className="text-xs font-medium text-text-muted underline decoration-dotted underline-offset-2 hover:text-foreground">
             Clear all
@@ -521,6 +521,8 @@ function CategoryView({
 
         {/* ===== TREK GRID ===== */}
         <div className="flex-1">
+          {/* The cards are h3s, under this. */}
+          <h2 className="sr-only">Trips</h2>
           {filtered.length === 0 ? (
             <m.div
               className="rounded-2xl border-2 border-dashed border-border bg-surface p-14 text-center"
@@ -532,7 +534,7 @@ function CategoryView({
                 <Mountain className="h-6 w-6 text-text-muted" />
               </div>
               <h3 className="text-lg font-semibold text-foreground">
-                {searchQuery || q ? "No treks match your search" : "No treks found"}
+                {searchQuery || q ? "No trips match your search" : "No trips found"}
               </h3>
               <p className="mt-1 text-sm text-text-muted">
                 {searchQuery || q
@@ -557,8 +559,7 @@ function CategoryView({
                 const rating = trek.avgRating;
                 return (
                   <Reveal key={trek.id} delay={(i % 3) * 0.08} className="h-full">
-                    <Link
-                      href={`/${catSlug}/${trek.slug}`}
+                    <article
                       className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-surface shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-10px_rgba(234,88,12,0.25)]"
                     >
                       {/* Image */}
@@ -569,6 +570,8 @@ function CategoryView({
                             alt={trek.title}
                             width={600}
                             height={450}
+                            loading={i < 3 ? "eager" : "lazy"}
+                            decoding="async"
                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                           />
                         ) : (
@@ -592,21 +595,21 @@ function CategoryView({
                           </span>
                         </div>
                         <h3 className="text-xl font-bold leading-tight text-foreground transition-colors group-hover:text-primary">
-                          {trek.title}
+                          {/* Only the trip's name is the link, so that is the link text search engines read; its ::after covers the card, so the whole card still clicks through. */}
+                          <Link href={`/${catSlug}/${trek.slug}`} className="after:absolute after:inset-0 after:z-10 after:content-['']">
+                            {trek.title}
+                          </Link>
                         </h3>
-                        <div className="mt-auto pt-6 flex items-end justify-between">
+                        <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                           <div className="flex flex-col gap-1 text-xs text-text-muted font-medium">
                             <span className="flex items-center gap-1.5">
                               <Clock className="h-3.5 w-3.5" /> {trek.duration} Days
                             </span>
                           </div>
-                          <div className="flex flex-col items-end">
-                            <span className="text-[10px] uppercase tracking-widest text-text-muted font-bold">From</span>
-                            <span className="text-xl font-black text-foreground">${trek.price.toLocaleString()}</span>
-                          </div>
+                          <CardPrice min={trek.price} max={trek.maxPrice} />
                         </div>
                       </div>
-                    </Link>
+                    </article>
                   </Reveal>
                 );
               })}

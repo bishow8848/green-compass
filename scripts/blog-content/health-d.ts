@@ -210,10 +210,9 @@ export const healthD: BlogContent[] = [
     ],
     relatedTreks: [
       "annapurna-base-camp-trek",
-      "annapurna-base-camp-trek-with-mardi-himal-trek-from-pokhara",
+      "mardi-himal-trek-with-annapurna-base-camp",
       "everest-base-camp-trek",
       "annapurna-circuit-trek",
-      "mardi-himal-trek-with-annapurna-base-camp",
     ],
     tripsNote: "Longer, higher treks that leave the biggest debt to repay — plan a recovery day or two after any of them.",
     relatedPosts: [
@@ -436,7 +435,7 @@ export const healthD: BlogContent[] = [
       { question: "Can you help if I am ill at the end of my trek?", answer: "Yes. We arrange an appointment and transport to a travel-medicine clinic in Kathmandu or Pokhara, provide a record of your trek for your doctor, and help with insurance paperwork. We can also be contacted after you get home." },
     ],
     relatedTreks: [
-      "chitwan-national-park-tour-4-days",
+      "chitwan-national-park-tour-3-days",
       "bardia-jungle-safari-tour-5-days",
       "everest-base-camp-trek",
       "annapurna-base-camp-trek",
@@ -683,7 +682,7 @@ export const healthD: BlogContent[] = [
     ],
     tags: ["pharmacy", "kathmandu", "pokhara", "trek medication", "travel clinic"],
     meta: {
-      title: "Buying Medicine in Kathmandu and Pokhara: Pharmacies, Clinics",
+      title: "Buying Medicine in Kathmandu and Pokhara",
       description: "What medicines you can buy in Kathmandu and Pokhara, how pharmacies work, local names to know, where the travel clinics are, and medical help on the trail.",
       keywords: "pharmacy Kathmandu, buy Diamox Kathmandu, travel clinic Kathmandu, medicine Pokhara, medical help trekking Nepal",
     },

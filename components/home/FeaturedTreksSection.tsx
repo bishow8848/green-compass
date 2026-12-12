@@ -2,6 +2,8 @@ import Link from "next/link";
 import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
 import { Mountain, Clock, Star } from "lucide-react";
 import { Reveal } from "@/components/motion";
+import { priceRange } from "@/lib/pricing";
+import { CardPrice } from "@/components/trek/CardPrice";
 
 interface FeaturedTrek {
   id: string;
@@ -11,6 +13,7 @@ interface FeaturedTrek {
   difficulty: string;
   duration: number;
   price: number;
+  pricingTiers?: { pricePerPerson: number }[];
   category?: { slug: string } | null;
   reviews?: { rating: number }[];
 }
@@ -27,7 +30,7 @@ export function FeaturedTreksSection({
   if (treks.length === 0) return null;
 
   return (
-    <section className="bg-background py-16 [content-visibility:auto] [contain-intrinsic-size:auto_800px] sm:py-20">
+    <section className="bg-background py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center">
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{heading || "Featured Treks"}</h2>
@@ -42,8 +45,7 @@ export function FeaturedTreksSection({
                 : null;
             return (
               <Reveal key={trek.id} delay={(i % 3) * 0.08} className="h-full">
-                <Link
-                  href={`/${catSlug}/${trek.slug}`}
+                <article
                   className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-surface shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-10px_rgba(234,88,12,0.25)]"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">
@@ -79,21 +81,21 @@ export function FeaturedTreksSection({
                       </span>
                     </div>
                     <h3 className="text-xl font-bold leading-tight text-foreground transition-colors group-hover:text-primary">
-                      {trek.title}
+                      {/* Only the trip's name is the link, so that is the link text search engines read; its ::after covers the card, so the whole card still clicks through. */}
+                      <Link href={`/${catSlug}/${trek.slug}`} className="after:absolute after:inset-0 after:z-10 after:content-['']">
+                        {trek.title}
+                      </Link>
                     </h3>
-                    <div className="mt-auto pt-6 flex items-end justify-between">
+                    <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                       <div className="flex flex-col gap-1 text-xs text-text-muted font-medium">
                         <span className="flex items-center gap-1.5">
                           <Clock className="h-3.5 w-3.5" /> {trek.duration} Days
                         </span>
                       </div>
-                      <div className="flex flex-col items-end">
-                        <span className="text-[10px] uppercase tracking-widest text-text-muted font-bold">From</span>
-                        <span className="text-xl font-black text-foreground">${trek.price.toLocaleString()}</span>
-                      </div>
+                      <CardPrice {...priceRange(trek.price, trek.pricingTiers)} />
                     </div>
                   </div>
-                </Link>
+                </article>
               </Reveal>
             );
           })}

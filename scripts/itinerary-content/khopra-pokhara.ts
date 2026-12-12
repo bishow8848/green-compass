@@ -50,21 +50,21 @@ export const khopraPokharaTreks: TrekDays[] = [
       },
       {
         index: 4,
-        title: "Trek from Chistibung (3,000 m) to Khopra Danda (4,020 m)",
+        title: "Trek from Chistibung (3,000 m) to Khopra Danda (3,660 m)",
         html: p(
           "A serious climbing day of over 1,000 m onto the ridge that gives the trek its name.",
           "The trail leaves Chistibung and climbs steadily, leaving the last of the forest behind within the first couple of hours. Above the treeline the landscape becomes open alpine pasture — grass, low scrub and rock, grazed by sheep and goats in summer — with the views expanding continuously as you gain height.",
           "The final section follows the ridge itself, exposed and often windy, with the ground falling away steeply on both sides.",
-          "<strong>Khopra Danda (4,020 m)</strong> is one of the great viewpoints of the Annapurna region and the reason for the whole route. The <strong>Kali Gandaki</strong> gorge drops away directly below the ridge, and across it <strong>Dhaulagiri (8,167 m)</strong> rises in a single uninterrupted sweep. To the east are <strong>Annapurna South</strong>, <strong>Fang</strong>, <strong>Annapurna I</strong> and <strong>Nilgiri</strong>.",
+          "<strong>Khopra Danda (3,660 m)</strong> is one of the great viewpoints of the Annapurna region and the reason for the whole route. The <strong>Kali Gandaki</strong> gorge drops away directly below the ridge, and across it <strong>Dhaulagiri (8,167 m)</strong> rises in a single uninterrupted sweep. To the east are <strong>Annapurna South</strong>, <strong>Fang</strong>, <strong>Annapurna I</strong> and <strong>Nilgiri</strong>.",
           "The community-run lodge sits right on the ridge. Around 5–6 hours. Overnight at Khopra Danda.",
         ),
       },
       {
         index: 5,
-        title: "Hike from Khopra Danda (4,020 m) to Khayer Lake (4,827 m) and Back to Khopra Danda (4,020 m)",
+        title: "Hike from Khopra Danda (3,660 m) to Khayer Lake (4,660 m) and Back to Khopra Danda (3,660 m)",
         html: p(
-          "The highest and hardest day of the trek: a long return hike to the sacred lake at <strong>4,827 m</strong>.",
-          "You start before dawn with a light pack. The trail climbs from the ridge into a high alpine basin, gaining more than 800 m over rough ground — grass at first, then scree, boulder fields and, often, snow. There is no shelter and no water on the route, and at this altitude the pace is necessarily slow. It typically takes four to five hours up.",
+          "The highest and hardest day of the trek: a long return hike to the sacred lake at <strong>4,660 m</strong>.",
+          "You start before dawn with a light pack. The trail climbs from the ridge into a high alpine basin, gaining about 1,000 m over rough ground — grass at first, then scree, boulder fields and, often, snow. There is no shelter and no water on the route, and at this altitude the pace is necessarily slow. It typically takes four to five hours up.",
           "<strong>Khayer Lake (Khayer Barah)</strong> sits in a bowl directly beneath <strong>Annapurna South</strong>, with the mountain wall rising immediately behind it. It is a sacred site: Hindu pilgrims come here during the Janai Purnima festival in August, and there is a small shrine on the shore.",
           "The lake is frozen for much of the year and the surroundings are entirely barren.",
           "Return by the same route. A long day of 8–9 hours. Overnight at Khopra Danda.",
@@ -72,7 +72,7 @@ export const khopraPokharaTreks: TrekDays[] = [
       },
       {
         index: 6,
-        title: "Trek from Khopra Danda (4,020 m) to Swanta Village (2,270 m)",
+        title: "Trek from Khopra Danda (3,660 m) to Swanta Village (2,270 m)",
         html: p(
           "A long descent of around 1,750 m off the ridge and back into farmed, inhabited country.",
           "The trail drops steeply from Khopra Danda, losing the alpine terrain quickly. Within a couple of hours you are back among rhododendron and juniper, and below that the forest thickens into oak and mixed broadleaf. The descent is sustained and hard on the knees — poles are worth using.",

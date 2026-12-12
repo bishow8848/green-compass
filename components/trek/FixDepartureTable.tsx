@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { AnimatePresence } from "framer-motion";
 import * as m from "framer-motion/m";
 import { MotionLink, Reveal } from "@/components/motion";
+import { tierLabel } from "@/lib/pricing";
 import { EASE_OUT, SPRING_SNAPPY, SPRING_SOFT } from "@/components/motion/presets";
 
 /** Shared modal entrance: the backdrop fades, the panel springs up. */
@@ -72,6 +73,20 @@ interface FixDepartureTableProps {
   showSortFilter?: boolean;
   heading?: string;
   description?: string;
+  /**
+   * When set, the table opens on every departure in the next this-many months
+   * rather than on the first month that has one. A trip page uses it: on
+   * 3 December the old default listed December alone, which read as a trip
+   * with no departures after the month was out.
+   */
+  upcomingMonths?: number;
+}
+
+/** "YYYY-MM-DD", this many months after the given ISO date. */
+function monthsAfter(iso: string, months: number): string {
+  const d = new Date(`${iso}T00:00:00`);
+  d.setMonth(d.getMonth() + months);
+  return toISODate(d);
 }
 
 // ─── Constants ───────────────────────────────────────────────────────
@@ -157,7 +172,9 @@ function generateDepartures(
   year: number | null,
   month: number | null,
   todayISO: string,
-  yearRange: number[]
+  yearRange: number[],
+  /** With no year chosen: only departures before this date. */
+  untilISO?: string
 ): Departure[] {
   const departures: Departure[] = [];
   // Guard against the same trek + same date being listed twice (e.g. a custom
@@ -179,6 +196,7 @@ function generateDepartures(
     const pushDeparture = (startDate: string, source: string) => {
       // Skip today and past departures — only future dates are shown.
       if (startDate <= todayISO) return;
+      if (year == null && untilISO && startDate >= untilISO) return;
       const key = `${trek.id}::${startDate}`;
       if (seen.has(key)) return;
       seen.add(key);
@@ -335,7 +353,7 @@ function PriceModal({ departures, onClose }: { departures: Departure[]; onClose:
             whileTap={{ scale: 0.95 }}
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-600"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -381,12 +399,9 @@ function PriceModal({ departures, onClose }: { departures: Departure[]; onClose:
                       >
                         <span className="flex items-center gap-1.5 text-slate-700">
                           <Users className="h-3.5 w-3.5" style={{ color: "var(--color-primary)" }} />
-                          {tier.groupSize} pax
+                          {tierLabel(tier.groupSize)} pax
                         </span>
                         <span className="flex items-center gap-2">
-                          <span className="text-xs text-slate-400 line-through">
-                            ${(Math.round(tier.pricePerPerson * 1.1)).toLocaleString()}
-                          </span>
                           <span className="font-semibold" style={{ color: "var(--color-primary)" }}>
                             ${tier.pricePerPerson.toLocaleString()}
                           </span>
@@ -514,7 +529,7 @@ function ContactModal({ departures, onClose }: { departures: Departure[]; onClos
   }
 
   const fieldClass = (field: string) =>
-    `w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 ${
+    `w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:ring-2 ${
       fieldErrors[field]
         ? "border-red-400 focus:border-red-400 focus:ring-red-100"
         : "border-slate-200 focus:border-teal-400 focus:ring-teal-100"
@@ -542,7 +557,7 @@ function ContactModal({ departures, onClose }: { departures: Departure[]; onClos
             whileTap={{ scale: 0.95 }}
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-600"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -697,7 +712,7 @@ function ContactModal({ departures, onClose }: { departures: Departure[]; onClos
                   "Send Message"
                 )}
               </m.button>
-              <p className="text-center text-xs text-slate-400">We usually reply within 24 hours.</p>
+              <p className="text-center text-xs text-slate-500">We usually reply within 24 hours.</p>
             </form>
           )}
         </div>
@@ -717,7 +732,7 @@ function DepositTooltip({ minPrice }: { minPrice: number }) {
       ref={ref}
       onMouseEnter={() => ref.current && setRect(ref.current.getBoundingClientRect())}
       onMouseLeave={() => setRect(null)}
-      className="inline-flex shrink-0 cursor-help items-center rounded-full text-slate-400 transition-colors hover:text-teal-600"
+      className="inline-flex shrink-0 cursor-help items-center rounded-full text-slate-500 transition-colors hover:text-teal-600"
     >
       <Info className="h-3.5 w-3.5" />
       <AnimatePresence>
@@ -754,12 +769,14 @@ export function FixDepartureTable({
   showSortFilter = true,
   heading,
   description,
+  upcomingMonths,
 }: FixDepartureTableProps) {
   const todayISO = useMemo(() => todayISOString(), []);
   const yearRange = useMemo(() => getYearRange(), []);
+  const untilISO = useMemo(() => (upcomingMonths ? monthsAfter(todayISO, upcomingMonths) : undefined), [todayISO, upcomingMonths]);
   const defaultSelection = useMemo(
-    () => computeDefaultSelection(treks, todayISO, yearRange),
-    [treks, todayISO, yearRange]
+    () => (upcomingMonths ? { year: null, month: null } : computeDefaultSelection(treks, todayISO, yearRange)),
+    [treks, todayISO, yearRange, upcomingMonths]
   );
   const [selectedYear, setSelectedYear] = useState<number | null>(defaultSelection.year);
   const [selectedMonth, setSelectedMonth] = useState<number | null>(defaultSelection.month);
@@ -777,8 +794,8 @@ export function FixDepartureTable({
   }, [selectedYear]);
 
   const departures = useMemo(
-    () => generateDepartures(treks, selectedYear, selectedMonth, todayISO, yearRange),
-    [treks, selectedYear, selectedMonth, todayISO, yearRange]
+    () => generateDepartures(treks, selectedYear, selectedMonth, todayISO, yearRange, untilISO),
+    [treks, selectedYear, selectedMonth, todayISO, yearRange, untilISO]
   );
 
   // Group by date so each date appears only once, even when multiple treks
@@ -862,7 +879,7 @@ export function FixDepartureTable({
                   whileTap={{ scale: 0.95 }}
                   type="button"
                   onClick={resetToDefault}
-                  className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-400 underline-offset-2 hover:text-teal-600 hover:underline"
+                  className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-500 underline-offset-2 hover:text-teal-600 hover:underline"
                 >
                   Reset
                 </m.button>
@@ -903,12 +920,14 @@ export function FixDepartureTable({
               })}
             </div>
 
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               {selectedYear != null
                 ? selectedMonth != null
                   ? `Showing fixed departures in ${MONTHS.find((mo) => mo.index === selectedMonth)?.label} ${selectedYear}`
                   : `Showing all fixed departures in ${selectedYear}`
-                : "Showing all fixed departures sorted by date"}
+                : upcomingMonths
+                  ? `Showing every departure in the next ${upcomingMonths} months; choose a year for later dates`
+                  : "Showing all fixed departures sorted by date"}
             </p>
           </div>
         </Reveal>
@@ -923,7 +942,7 @@ export function FixDepartureTable({
         >
           <Calendar className="mx-auto h-10 w-10 text-slate-300" />
           <p className="mt-3 text-sm font-medium text-slate-600">No fixed departures found</p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             {selectedYear != null
               ? `There are no fixed departures for ${selectedYear}${selectedMonth != null ? ` · ${MONTHS.find((mo) => mo.index === selectedMonth)?.label}` : ""}.`
               : "Please check back later or contact us for custom dates."}
@@ -976,9 +995,9 @@ export function FixDepartureTable({
 
                 {/* Status — green checkmark confirming it's a fix departure */}
                 <div>
-                  <span className="inline-flex items-center gap-1.5" title="Fix Departure">
-                    <CheckCircle className="h-6 w-6" style={{ color: "#16a34a" }} />
-                    <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "#16a34a" }}>
+                  <span className="inline-flex items-center gap-1.5" title="Fixed Departures">
+                    <CheckCircle className="h-6 w-6" style={{ color: "#16a34a" }} aria-hidden="true" />
+                    <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "#15803d" }}>
                       Confirmed
                     </span>
                   </span>

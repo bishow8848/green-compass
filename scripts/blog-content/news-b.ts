@@ -204,7 +204,7 @@ export const newsB: BlogContent[] = [
     ],
     tags: ["trail news", "prithvi highway", "kathmandu to pokhara", "road status", "getting around nepal"],
     meta: {
-      title: "Kathmandu to Pokhara Road Status, 11 Oct 2026: Prithvi Highway",
+      title: "Kathmandu to Pokhara Road Status, 11 October 2026",
       description: "Is the Kathmandu–Pokhara road open? Prithvi Highway status after the Galaudi subsidence and the Budhi Gandaki flood, section by section, with alternatives.",
       keywords: "Kathmandu to Pokhara road status, Prithvi Highway open, Prithvi Highway closed, Galaudi road, Krishnabhir, Kathmandu Pokhara bus, Kathmandu Pokhara flight, Mugling road, Trishuli flood",
     },

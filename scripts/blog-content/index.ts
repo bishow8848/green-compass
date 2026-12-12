@@ -86,6 +86,7 @@ import { tiharA } from "./tihar-a";
 import { tiharB } from "./tihar-b";
 import { tiharC } from "./tihar-c";
 import { tiharD } from "./tihar-d";
+import { tiharE } from "./tihar-e";
 import { newsA } from "./news-a";
 import { newsB } from "./news-b";
 import { newsC } from "./news-c";
@@ -93,6 +94,13 @@ import { newsD } from "./news-d";
 import { newsE } from "./news-e";
 import { newsF } from "./news-f";
 import { newsG } from "./news-g";
+import { newsH } from "./news-h";
+import { eventsA } from "./events-a";
+import { guidesA } from "./guides-a";
+import { guidesB } from "./guides-b";
+import { guidesC } from "./guides-c";
+import { winterA } from "./winter-a";
+import { winterB } from "./winter-b";
 
 /**
  * Every article on the site, in no particular order.
@@ -188,6 +196,7 @@ export const ALL_POSTS: BlogContent[] = [
   ...tiharB,
   ...tiharC,
   ...tiharD,
+  ...tiharE,
   ...newsA,
   ...newsB,
   ...newsC,
@@ -195,4 +204,11 @@ export const ALL_POSTS: BlogContent[] = [
   ...newsE,
   ...newsF,
   ...newsG,
+  ...newsH,
+  ...eventsA,
+  ...guidesA,
+  ...guidesB,
+  ...guidesC,
+  ...winterA,
+  ...winterB,
 ];

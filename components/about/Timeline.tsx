@@ -14,15 +14,6 @@ interface TimelineProps {
   badge?: string;
 }
 
-const defaultEvents: TimelineEvent[] = [
-  { year: "2017", title: "Foundation", description: "Green Compass Treks was founded in Pokhara by a team of local trekking experts with a vision to showcase Nepal's beauty." },
-  { year: "2018", title: "First Expeditions", description: "Led our first group expeditions to Mardi Himal, Annapurna Base Camp, and Everest View Trek." },
-  { year: "2020", title: "Community Initiatives", description: "Launched our community support program, contributing to local schools and trail maintenance projects." },
-  { year: "2022", title: "Expansion", description: "Expanded our trek portfolio to include all major Himalayan regions — from Langtang to Kanchenjunga." },
-  { year: "2024", title: "2,500+ Trekkers", description: "Celebrated welcoming over 2,500 happy trekkers from around the world with a 4.9★ average rating." },
-  { year: "2025", title: "Sustainability Goals", description: "Achieved carbon-neutral status for all our treks and launched reforestation partnerships." },
-];
-
 function TimelineCard({ event, index, isLeft }: { event: TimelineEvent; index: number; isLeft: boolean }) {
   return (
     <div
@@ -68,7 +59,9 @@ function TimelineCard({ event, index, isLeft }: { event: TimelineEvent; index: n
 }
 
 export function Timeline({ heading, description, events, badge }: TimelineProps) {
-  const resolvedEvents = events && events.length > 0 ? events : defaultEvents;
+  // No stand-in history: with no events in the CMS the section is left out.
+  if (!events || events.length === 0) return null;
+  const resolvedEvents = events;
 
   return (
     <section className="bg-background py-12 sm:py-16">
