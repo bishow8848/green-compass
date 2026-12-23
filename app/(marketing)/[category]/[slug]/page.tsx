@@ -304,7 +304,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const itineraryHeading = heading(
     sectionData.itinerary?.heading,
     ["Itinerary", "Tour Plan"],
-    trek.duration > 1 ? `${tripName} Itinerary: ${trek.duration} {trek.duration === 1 ? "Day" : "Days"}` : `${tripName} Itinerary`
+    trek.duration > 1 ? `${tripName} Itinerary: ${trek.duration} Days` : `${tripName} Itinerary`
   );
   const pricingHeading = heading(sectionData.pricing?.heading, ["Pricing"], `${tripName} Cost ${priceYear}–${priceYear + 1}`);
   const mapHeading = heading(sectionData.map?.heading, ["Route Map", "Tour Map"], `${tripName} Route Map`);
