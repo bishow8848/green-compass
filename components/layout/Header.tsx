@@ -279,17 +279,21 @@ export function Header({
   const showExpanded = Boolean(topBarContent) && !isScrolled;
 
   const logoContent = siteLogo ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,w_192/${siteLogo}`}
-      alt="Green Compass Treks"
-      width={240}
-      height={160}
-      decoding="async"
-      className={`h-10 max-w-[140px] object-contain transition-all duration-300 ease-out ${
-        showExpanded ? "lg:h-24 lg:max-w-[240px]" : ""
-      }`}
-    />
+    <span className="relative block">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,w_192/${siteLogo}`}
+        alt="Green Compass Treks"
+        width={240}
+        height={160}
+        decoding="async"
+        className={`h-10 max-w-[140px] object-contain transition-all duration-300 ease-out ${
+          showExpanded ? "lg:h-24 lg:max-w-[240px]" : ""
+        }`}
+      />
+      {/* Worn at festivals (app/festival.css). */}
+      <span className="festival-logo" aria-hidden="true" />
+    </span>
   ) : (
     <div className={`flex items-center gap-2 font-bold tracking-tight text-primary text-xl transition-all duration-300 ease-out ${showExpanded ? "lg:text-3xl" : ""}`}>
       <Mountain className={`h-7 w-7 transition-all duration-300 ease-out ${showExpanded ? "lg:h-10 lg:w-10" : ""}`} strokeWidth={2.25} />
@@ -578,15 +582,18 @@ export function Header({
         >
           <Link href="/" prefetch={pathname === "/" ? false : undefined} onClick={() => setIsMenuOpen(false)} className="flex items-center gap-2 focus-visible:outline-none">
             {siteLogo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,w_192/${siteLogo}`}
-                alt="Green Compass Treks"
-                width={240}
-                height={160}
-                decoding="async"
-                className="h-10 max-w-[140px] object-contain"
-              />
+              <span className="relative block">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,w_192/${siteLogo}`}
+                  alt="Green Compass Treks"
+                  width={240}
+                  height={160}
+                  decoding="async"
+                  className="h-10 max-w-[140px] object-contain"
+                />
+                <span className="festival-logo" aria-hidden="true" />
+              </span>
             ) : (
               <div className="flex items-center gap-2 text-xl font-bold tracking-tight text-primary">
                 <Mountain className="h-7 w-7" strokeWidth={2.25} aria-hidden="true" />

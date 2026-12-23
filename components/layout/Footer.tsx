@@ -235,7 +235,7 @@ export async function Footer() {
           height={272}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover object-bottom"
+          className="festival-hills h-full w-full object-cover object-bottom"
         />
       </Reveal>
 
@@ -257,15 +257,18 @@ export async function Footer() {
                 style={{ color: "var(--color-footer-text)" }}
               >
                 {siteLogo ? (
-                  <img
-                    src={imgSrc(siteLogo, 384)}
-                    alt="Green Compass Treks"
-                    width={240}
-                    height={160}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-auto max-h-24 w-auto max-w-full object-contain sm:max-h-32 sm:max-w-[320px]"
-                  />
+                  <span className="relative block">
+                    <img
+                      src={imgSrc(siteLogo, 384)}
+                      alt="Green Compass Treks"
+                      width={240}
+                      height={160}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-auto max-h-24 w-auto max-w-full object-contain sm:max-h-32 sm:max-w-[320px]"
+                    />
+                    <span className="festival-logo" aria-hidden="true" />
+                  </span>
                 ) : (
                   <span className="inline-flex items-center gap-2 text-base font-bold sm:gap-3 sm:text-xl">
                     <span

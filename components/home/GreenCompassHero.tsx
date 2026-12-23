@@ -265,7 +265,7 @@ export function GreenCompassHero({
   return (
     <section
       ref={sectionRef}
-      className="relative h-dvh min-h-[560px] w-full overflow-hidden bg-background text-foreground sm:min-h-[640px]"
+      className="festival-sky relative h-dvh min-h-[560px] w-full overflow-hidden bg-background text-foreground sm:min-h-[640px]"
     >
       {/* The globe's still: in the HTML, so the hero is complete at first paint. */}
       <div className="pointer-events-none absolute inset-0 [container-type:size]" aria-hidden="true">

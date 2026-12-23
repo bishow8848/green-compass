@@ -1,0 +1,224 @@
+/* What the site wears at each festival. lib/festival-calendar.ts holds the dates
+   and puts the festival on <html>; scripts/festival-art.mjs draws the pictures,
+   which a visitor only downloads during that festival. On ordinary days nothing
+   here applies. */
+
+.festival-logo,
+.festival-ring,
+.festival-greeting,
+.festival-rider,
+.festival-fall { display: none; }
+
+/* --festival-arc turns round the loading screen's disc. --festival-cross is how
+   long the rider takes to cross, and --festival-lane how far up the hills. */
+html[data-festival="christmas"] {
+  --festival-logo: url("/images/festival/christmas-logo.svg");
+  --festival-ring: url("/images/festival/christmas-ring.svg");
+  --festival-scene: url("/images/festival/christmas-scene.svg");
+  --festival-rider: url("/images/festival/christmas-rider.svg");
+  --festival-footer: url("/images/festival/christmas-footer.svg");
+  --festival-arc: #d62828;
+  --festival-glow: #ffe3a3;
+  --festival-sky: #e3eff6;
+  --festival-cross: 6.5s;
+  --festival-lane: 0.4;
+}
+html[data-festival="newyear"] {
+  --festival-logo: url("/images/festival/newyear-logo.svg");
+  --festival-ring: url("/images/festival/newyear-ring.svg");
+  --festival-scene: url("/images/festival/newyear-scene.svg");
+  --festival-rider: url("/images/festival/newyear-rider.svg");
+  --festival-footer: url("/images/festival/newyear-footer.svg");
+  --festival-arc: #5b3df0;
+  --festival-glow: #ffe08a;
+  --festival-sky: #e9ebfb;
+  --festival-cross: 11s;
+  --festival-lane: 0.01;
+}
+html[data-festival="holi"] {
+  --festival-logo: url("/images/festival/holi-logo.svg");
+  --festival-ring: url("/images/festival/holi-ring.svg");
+  --festival-scene: url("/images/festival/holi-scene.svg");
+  --festival-rider: url("/images/festival/holi-rider.svg");
+  --festival-footer: url("/images/festival/holi-footer.svg");
+  --festival-arc: #f0338a;
+  --festival-glow: #ffd9ea;
+  --festival-sky: #fdeaf3;
+  --festival-cross: 10s;
+  --festival-lane: 0.01;
+}
+html[data-festival="eid"] {
+  --festival-logo: url("/images/festival/eid-logo.svg");
+  --festival-ring: url("/images/festival/eid-ring.svg");
+  --festival-scene: url("/images/festival/eid-scene.svg");
+  --festival-rider: url("/images/festival/eid-rider.svg");
+  --festival-footer: url("/images/festival/eid-footer.svg");
+  --festival-arc: #c9971f;
+  --festival-glow: #ffeab0;
+  --festival-sky: #e2f1ec;
+  --festival-cross: 12s;
+  --festival-lane: 0.02;
+}
+html[data-festival="nepalinewyear"] {
+  --festival-logo: url("/images/festival/nepalinewyear-logo.svg");
+  --festival-ring: url("/images/festival/nepalinewyear-ring.svg");
+  --festival-scene: url("/images/festival/nepalinewyear-scene.svg");
+  --festival-rider: url("/images/festival/nepalinewyear-rider.svg");
+  --festival-footer: url("/images/festival/nepalinewyear-footer.svg");
+  --festival-arc: #d6214f;
+  --festival-glow: #fbd0dd;
+  --festival-sky: #fdeef0;
+  --festival-cross: 7s;
+  --festival-lane: 0.4;
+}
+html[data-festival="buddha"] {
+  --festival-logo: url("/images/festival/buddha-logo.svg");
+  --festival-ring: url("/images/festival/buddha-ring.svg");
+  --festival-scene: url("/images/festival/buddha-scene.svg");
+  --festival-rider: url("/images/festival/buddha-rider.svg");
+  --festival-footer: url("/images/festival/buddha-footer.svg");
+  --festival-arc: #e58e0b;
+  --festival-glow: #fff0c2;
+  --festival-sky: #fdf4e0;
+  --festival-cross: 14s;
+  --festival-lane: 0.115;
+}
+html[data-festival="dashain"] {
+  --festival-logo: url("/images/festival/dashain-logo.svg");
+  --festival-ring: url("/images/festival/dashain-ring.svg");
+  --festival-scene: url("/images/festival/dashain-scene.svg");
+  --festival-rider: url("/images/festival/dashain-rider.svg");
+  --festival-footer: url("/images/festival/dashain-footer.svg");
+  --festival-arc: #c8102e;
+  --festival-glow: #ffdfc2;
+  --festival-sky: #fdf1da;
+  --festival-cross: 11s;
+  --festival-lane: 0.01;
+}
+html[data-festival="tihar"] {
+  --festival-logo: url("/images/festival/tihar-logo.svg");
+  --festival-ring: url("/images/festival/tihar-ring.svg");
+  --festival-scene: url("/images/festival/tihar-scene.svg");
+  --festival-rider: url("/images/festival/tihar-rider.svg");
+  --festival-footer: url("/images/festival/tihar-footer.svg");
+  --festival-arc: #e8590c;
+  --festival-glow: #ffdc94;
+  --festival-sky: #f0e8f8;
+  --festival-cross: 11s;
+  --festival-lane: 0.065;
+}
+
+/* What the logo wears: a square an eighth bigger than the logo on every side,
+   centred on it, so it fits at any size. Goes inside a box that hugs the logo. */
+html[data-festival] .festival-logo {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 125%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: var(--festival-logo) center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* The home hero's sky. */
+html[data-festival] .festival-sky {
+  background-image: linear-gradient(var(--festival-sky), transparent 75%);
+}
+
+/* The loading screen (components/loading/PageLoading.tsx). */
+html[data-festival] .festival-ring {
+  display: block;
+  position: absolute;
+  inset: -40px;
+  background: var(--festival-ring) center / contain no-repeat;
+}
+/* Room for the ring, which reaches past the disc. */
+html[data-festival] .festival-disc { margin-block: 32px 24px; }
+html[data-festival] .festival-arc { stroke: var(--festival-arc); }
+html[data-festival] .festival-glow {
+  background-image: radial-gradient(closest-side, var(--festival-glow), transparent);
+}
+html[data-festival="christmas"] .festival-greeting[data-for="christmas"],
+html[data-festival="newyear"] .festival-greeting[data-for="newyear"],
+html[data-festival="holi"] .festival-greeting[data-for="holi"],
+html[data-festival="eid"] .festival-greeting[data-for="eid"],
+html[data-festival="nepalinewyear"] .festival-greeting[data-for="nepalinewyear"],
+html[data-festival="buddha"] .festival-greeting[data-for="buddha"],
+html[data-festival="dashain"] .festival-greeting[data-for="dashain"],
+html[data-festival="tihar"] .festival-greeting[data-for="tihar"] { display: block; }
+
+/* The hills at the foot of a loading screen, and whoever crosses them. A
+   loading screen inside another leaves both to the outer one. */
+html[data-festival] .festival-scene {
+  --hills: calc(max(100vw, 900px) * 0.236);
+  background-image: var(--festival-scene), linear-gradient(var(--festival-sky), var(--color-background) 60%);
+  background-position: bottom center, center;
+  background-size: auto var(--hills), auto;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  /* Keeps the words above whoever crosses. */
+  padding-bottom: calc(var(--hills) * 0.9);
+}
+/* Over the whole window: in a short one the words must also clear the header. */
+html[data-festival] .festival-scene:has(.festival-scene) {
+  padding-bottom: clamp(0px, 100vh - 560px, var(--hills) * 0.8);
+}
+html[data-festival] .festival-scene .festival-scene {
+  position: static;
+  background: none;
+  padding-bottom: 0;
+}
+html[data-festival] .festival-rider {
+  display: block;
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--hills) * var(--festival-lane));
+  width: clamp(190px, 24vw, 380px);
+  aspect-ratio: 440 / 200;
+  background: var(--festival-rider) center / contain no-repeat;
+  /* Already on its way in when the screen appears: most waits are short. */
+  animation: festival-cross var(--festival-cross) linear calc(var(--festival-cross) * -0.12) infinite;
+  pointer-events: none;
+}
+@keyframes festival-cross {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100vw); }
+}
+
+/* A phone held sideways has room for the words only. */
+@media (max-height: 480px) {
+  html[data-festival] .festival-rider { display: none; }
+  html[data-festival] .festival-scene {
+    padding-bottom: 0;
+    background-image: linear-gradient(var(--festival-sky), var(--color-background) 60%);
+    background-size: auto;
+  }
+}
+
+/* The hills over the footer. */
+html[data-festival] .festival-hills { content: var(--festival-footer); }
+
+/* What falls (components/festival/falling.ts): over the page and the loading
+   screen, under the header. */
+html[data-festival] .festival-fall {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  overflow: hidden;
+  pointer-events: none;
+}
+.festival-fall > canvas {
+  position: absolute;
+  max-width: none;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-festival] :is(.festival-fall, .festival-rider) { display: none; }
+}
+@media print {
+  html[data-festival] :is(.festival-logo, .festival-fall) { display: none; }
+}

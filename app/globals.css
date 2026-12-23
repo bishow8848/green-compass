@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./festival.css";
 
 /* Active while the admin "Share as PDF" export captures the page (lib/page-pdf.ts). */
 @custom-variant pdf (&:where(.pdf-capture *));

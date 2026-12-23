@@ -1,4 +1,5 @@
 import { LoadingLogo } from "@/components/LoadingLogo";
+import { FESTIVAL_GREETINGS } from "@/lib/festivals";
 
 /**
  * The loading screen: the compass mark on a white disc, circled by a turning
@@ -9,18 +10,24 @@ import { LoadingLogo } from "@/components/LoadingLogo";
  * app/layout.tsx), and while the booking form waits for the session. Plain
  * markup and CSS, so it adds no JavaScript; for visitors who ask for less
  * motion the arc and the glow hold still.
+ *
+ * A festival dresses it (app/festival.css): a wreath round the disc, a greeting,
+ * what the logo wears, and hills along its foot with someone crossing them
+ * (Santa on his reindeer, a family with tika, a garlanded dog).
  */
 export function PageLoading() {
   return (
     <div
       role="status"
-      className="flex min-h-[60vh] w-full flex-col items-center justify-center px-4 py-16"
+      className="festival-scene relative flex min-h-[60vh] w-full flex-col items-center justify-center px-4 py-16"
     >
-      <div className="relative flex h-28 w-28 items-center justify-center">
+      <div aria-hidden="true" className="festival-rider" />
+      <div className="festival-disc relative flex h-28 w-28 items-center justify-center">
         <div
           aria-hidden="true"
-          className="absolute -inset-12 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-accent)_70%,transparent),transparent)] motion-safe:animate-pulse"
+          className="festival-glow absolute -inset-12 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-accent)_70%,transparent),transparent)] motion-safe:animate-pulse"
         />
+        <div aria-hidden="true" className="festival-ring" />
         <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-surface shadow-[0_10px_30px_-12px_rgb(0_120_82/0.35)] ring-1 ring-border">
           <LoadingLogo />
         </div>
@@ -39,7 +46,7 @@ export function PageLoading() {
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeDasharray="85 254"
-            className="stroke-primary"
+            className="festival-arc stroke-primary"
           />
         </svg>
       </div>
@@ -47,6 +54,11 @@ export function PageLoading() {
       <p className="mt-8 text-xs font-semibold uppercase tracking-[0.28em] text-secondary">
         Green Compass Treks
       </p>
+      {Object.entries(FESTIVAL_GREETINGS).map(([festival, greeting]) => (
+        <p key={festival} data-for={festival} className="festival-greeting mt-3 font-display text-xl italic text-foreground">
+          {greeting}
+        </p>
+      ))}
       <p className="mt-2 text-sm text-text-muted">Just a moment…</p>
     </div>
   );

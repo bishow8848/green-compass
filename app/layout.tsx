@@ -12,6 +12,7 @@ import { NavigationLoader } from "@/components/layout/NavigationLoader";
 import { VisitorTracker } from "@/components/layout/VisitorTracker";
 import { PageLoading } from "@/components/loading/PageLoading";
 import { MotionProvider, PageTransition } from "@/components/motion";
+import { FestivalFall } from "@/components/festival/FestivalFall";
 import { prisma } from "@/lib/prisma";
 import { getCachedOrFetch, CACHE_TTL } from "@/lib/redis";
 import { getChromeSettings, getNavCategories, parseDropdownTreks } from "@/lib/nav-menu";
@@ -20,6 +21,7 @@ import { sanitizeInlineHtml } from "@/lib/sanitize";
 import { PreloadResources } from "./preload-resources";
 import { DEFAULT_OG_IMAGE, OG_LOCALE, serializeJsonLd, SITE_URL } from "@/lib/seo";
 import { buildOrganizationSchema } from "@/lib/organization-schema";
+import { festivalScript } from "@/lib/festival-calendar";
 
 // Site chrome (header/footer) rarely changes. Cache for 1 year and refresh
 // on-demand after CMS edits (revalidatePath). The effective route cache is
@@ -186,7 +188,12 @@ export default async function RootLayout({
       lang="en"
       data-scroll-behavior="smooth"
       className="h-full scroll-smooth antialiased"
+      // festivalScript adds data-festival before React arrives.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: festivalScript({ preview: process.env.NODE_ENV === "development" }) }} />
+      </head>
       <body className="flex min-h-full flex-col overflow-x-hidden">
         <PreloadResources />
         <SessionProvider>
@@ -224,6 +231,7 @@ export default async function RootLayout({
             <NavigationLoader>
               <PageLoading />
             </NavigationLoader>
+            <FestivalFall />
           </MotionProvider>
         </SessionProvider>
       </body>
