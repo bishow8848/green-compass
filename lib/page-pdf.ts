@@ -320,6 +320,7 @@ async function capturePage(
       for (const element of marked) {
         element.removeAttribute(ONE_LINE);
         element.removeAttribute(ONE_ROW);
+        element.removeAttribute(MARGIN_BELOW);
       }
     });
 
@@ -334,6 +335,7 @@ async function capturePage(
       onCloneEachNode: (cloned) => {
         clearRevealLeftovers(cloned);
         keepLines(cloned);
+        keepMargins(cloned);
       },
     });
     return { svg, width, height, boxes, ink, links };
@@ -440,6 +442,8 @@ function clearRevealLeftovers(cloned: Node) {
 const ONE_LINE = "data-pdf-one-line";
 /** Set by measure on a wrapping flex container whose items lay in one row on screen, for keepLines. */
 const ONE_ROW = "data-pdf-one-row";
+/** Set by measure on a block whose last child's bottom margin shows below the block itself: that margin (CSS px), for keepMargins. */
+const MARGIN_BELOW = "data-pdf-margin-below";
 
 /**
  * The capture lays the page out again inside the SVG, at 100% zoom, with
@@ -455,6 +459,22 @@ function keepLines(cloned: Node) {
   if (!(cloned instanceof HTMLElement)) return;
   if (cloned.hasAttribute(ONE_LINE)) cloned.style.setProperty("text-wrap-mode", "nowrap");
   if (cloned.hasAttribute(ONE_ROW)) cloned.style.setProperty("flex-wrap", "nowrap");
+}
+
+/**
+ * On the page, the bottom margin of a block's last child falls below the
+ * block and merges with the block's own. The capture holds every box at a
+ * fixed height, which stops that: the child's margin is lost, and all that
+ * follows moves up. Over a long itinerary the breaks, chosen on the page,
+ * then drift away from the days they were meant to fall between. So the block
+ * is given the merged margin as its own.
+ */
+function keepMargins(cloned: Node) {
+  if (!(cloned instanceof HTMLElement)) return;
+  const margin = cloned.getAttribute(MARGIN_BELOW);
+  if (!margin) return;
+  cloned.style.removeProperty("margin-block-end");
+  cloned.style.setProperty("margin-bottom", `${margin}px`);
 }
 
 /**
@@ -491,7 +511,8 @@ async function loadImages(root: HTMLElement) {
  * around — and of what actually shows (`ink`: text, images, and elements
  * with a background, border or shadow), in px from the top of the page; and
  * every link. Also marks what lies on one line, and wrapping flex rows whose
- * items lie in one row, for keepLines, and returns the marked elements.
+ * items lie in one row, for keepLines, and blocks whose last child's margin
+ * shows below them, for keepMargins, and returns the marked elements.
  */
 function measure(root: HTMLElement, width: number) {
   const origin = root.getBoundingClientRect();
@@ -504,6 +525,8 @@ function measure(root: HTMLElement, width: number) {
   const inline: DOMRect[] = [];
   const runs: Array<[element: Element, first: number, end: number]> = [];
   const range = document.createRange();
+  /** The bottom margin each element ends up with, its last child's included. */
+  const marginsBelow = new Map<Element, number>();
 
   const visit = (node: Node) => {
     if (node instanceof Text) {
@@ -551,6 +574,15 @@ function measure(root: HTMLElement, width: number) {
     for (const child of node.childNodes) visit(child);
     runs.push([node, first, inline.length]);
 
+    // Children are measured by now, so a margin carries up through any number of blocks.
+    const own = parseFloat(getComputedStyle(node).marginBottom) || 0;
+    const below = Math.max(own, marginThrough(node, marginsBelow));
+    marginsBelow.set(node, below);
+    if (below > own && own >= 0) {
+      node.setAttribute(MARGIN_BELOW, String(below));
+      marked.push(node);
+    }
+
     // A block kept together spans its contents, not its own padding.
     if (node.hasAttribute(KEEP_TOGETHER) && boxes.length > firstBox) {
       const inside = boxes.slice(firstBox);
@@ -578,6 +610,27 @@ function measure(root: HTMLElement, width: number) {
     }
   }
   return { boxes, ink, links, marked };
+}
+
+/**
+ * The bottom margin of a block's last child when it shows below the block
+ * instead of inside it, or 0. It does when nothing (padding, a border, text)
+ * lies between their bottom edges; a flex or grid container, or anything else
+ * that keeps its children's margins in, is taller than its last child by it.
+ */
+function marginThrough(element: Element, marginsBelow: Map<Element, number>): number {
+  const { display, paddingBottom, borderBottomWidth } = getComputedStyle(element);
+  if (display !== "block" && display !== "list-item") return 0;
+  if (parseFloat(paddingBottom) > 0 || parseFloat(borderBottomWidth) > 0) return 0;
+  const last = Array.from(element.children)
+    .filter((child) => {
+      const style = getComputedStyle(child);
+      return !isLeftOut(child) && style.position !== "absolute" && style.float === "none";
+    })
+    .at(-1);
+  if (!last || !/^(block|list-item|flex|grid|table|flow-root)$/.test(getComputedStyle(last).display)) return 0;
+  const gap = element.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom;
+  return Math.abs(gap) < 0.5 ? (marginsBelow.get(last) ?? 0) : 0;
 }
 
 /** How far an element's box shadows reach below it (CSS px). */

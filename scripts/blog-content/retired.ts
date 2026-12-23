@@ -33,7 +33,7 @@ export const RETIRED_GUIDES: Record<string, string> = {
   "dhaulagiri-circuit-trek-guide": "dhaulagiri-circuit-trek",
   "churen-himal-base-camp-trek-guide": "churen-himal-base-camp-trek",
   "ganesh-himal-trek-guide": "ganesh-himal-trek",
-  "khori-himal-trek-guide": "khori-himal-trek",
+  "khori-himal-trek-guide": "kori-himal-trek",
   "guerrilla-trek-guide": "guerrilla-trek",
   "lamjung-himal-trek-guide": "lamjung-himal-trek",
   "helambu-trek-guide": "helambu-trek",

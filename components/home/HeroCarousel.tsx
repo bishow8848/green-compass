@@ -318,7 +318,7 @@ export function HeroCarousel({ treks, heroContent, allTreks }: Props) {
             <div className="mt-3 flex flex-wrap items-center gap-1.5 sm:mt-7 sm:gap-3">
               <span className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2 py-1 text-xs font-semibold text-white/90 backdrop-blur-sm sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm">
                 <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-primary" />
-                {trek.duration} Days
+                {trek.duration} {trek.duration === 1 ? "Day" : "Days"}
               </span>
               {trek.category?.slug && (
                 <span className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2 py-1 text-xs font-semibold capitalize text-white/90 backdrop-blur-sm sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm">

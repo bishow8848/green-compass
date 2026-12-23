@@ -74,6 +74,17 @@ export function brandedTitle(value: string, { maxLength = TITLE_MAX }: { maxLeng
   return { absolute: branded.length > maxLength ? title : branded };
 }
 
+/**
+ * Title and description for page N of a paginated listing. Every page of the
+ * blog used to carry page 1's, so fourteen results looked like one page
+ * repeated. Page 1 is returned as it came.
+ */
+export function pagedSeo(title: string, description: string, page: number): { title: string; description: string } {
+  if (page <= 1) return { title, description };
+  const suffix = ` Page ${page}.`;
+  return { title: `${title} – Page ${page}`, description: `${seoDescription(description, "", 160 - suffix.length)}${suffix}` };
+}
+
 export function absoluteUrl(path = "/"): string {
   if (path === "/") return SITE_URL;
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;

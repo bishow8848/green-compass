@@ -115,9 +115,9 @@ export function BookingForm({
 
   // Lowering the group size drops the extra traveller cards, so the booking can
   // never carry more travellers than the party being paid for.
-  useEffect(() => {
-    setTravelers((prev) => (prev.length > travelerCount ? prev.slice(0, travelerCount) : prev));
-  }, [travelerCount]);
+  if (travelers.length > travelerCount) {
+    setTravelers((prev) => prev.slice(0, travelerCount));
+  }
 
   // Derive max group size from pricing tiers so the counter matches the highest tier
   const effectiveMaxGroupSize = useMemo(() => {

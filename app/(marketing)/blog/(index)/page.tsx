@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
-import { SITE_URL, OG_LOCALE, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
+import { SITE_URL, OG_LOCALE, brandedTitle, ogImages, pagedSeo, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/layout/PageHero";
 import { BlogClient } from "./blog-client";
 import { getPageContent, requirePageSection } from "@/lib/page-content";
@@ -27,13 +27,18 @@ export async function generateMetadata({
     rawTitle.length > 2 &&
     !["dsaf", "adsf", "asdf", "test", "hello", "hi"].some((p) => rawTitle.toLowerCase().includes(p));
   const title = isValidTitle ? rawTitle : "Nepal Trekking Blog & Himalayan Travel Guides";
-  const socialTitle = brandedTitle(title).absolute;
-  const description = seoDescription(
-    seo?.description,
-    "Read practical Nepal trekking guides, Mardi Himal tips, itinerary advice and stories from the Himalayas."
-  );
   const pageParams = await searchParams;
   const pageNumber = Math.max(1, parseInt(pageParams.page ?? "1", 10) || 1);
+  const paged = pagedSeo(
+    title,
+    seoDescription(
+      seo?.description,
+      "Read practical Nepal trekking guides, Mardi Himal tips, itinerary advice and stories from the Himalayas."
+    ),
+    pageNumber
+  );
+  const socialTitle = brandedTitle(paged.title).absolute;
+  const description = paged.description;
   const canonical = pageNumber > 1
     ? `${SITE_URL}/blog?page=${pageNumber}`
     : `${SITE_URL}/blog`;

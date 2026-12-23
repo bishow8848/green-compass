@@ -653,7 +653,7 @@ export const remoteA: BlogContent[] = [
               ],
             },
           },
-          { p: "We run it as a [[trek:khori-himal-trek|6-day trip from Pokhara]] and a [[trek:khori-himal-trek|6-day version from Pokhara]] for travellers already in the city. Both walk the same four days." },
+          { p: "We run it as a [[trek:kori-himal-trek|6-day trip from Pokhara]] and a [[trek:kori-himal-trek|6-day version from Pokhara]] for travellers already in the city. Both walk the same four days." },
         ],
       },
       {
@@ -778,7 +778,7 @@ export const remoteA: BlogContent[] = [
       { question: "How large are the groups on the Khori Himal trek?", answer: "Capped at twelve trekkers and led by a licensed English-speaking guide who knows the Sikles region. Because the lodges here are small and family-run, we keep groups below the maximum on this particular route wherever possible." },
     ],
     relatedTreks: [
-      "khori-himal-trek",
+      "kori-himal-trek",
       "mardi-himal-trek",
       "poonhill-trek",
       "lamjung-himal-trek",

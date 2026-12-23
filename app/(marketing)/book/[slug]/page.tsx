@@ -1,6 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getLegacyRedirectMap } from "@/lib/legacy-redirects";
+import { getCurrentLegacyRedirectMap } from "@/lib/legacy-redirects";
 import { BookingForm, type BookingTrek, type SelectedAddon } from "@/components/booking/BookingForm";
 
 export default async function BookingPage({
@@ -35,7 +35,7 @@ export default async function BookingPage({
   if (!trek) {
     // A booking link to a retired trip (a "-package" page, for one) goes to the
     // booking page of the trip that replaced it, with the same choices.
-    const moved = Object.entries(await getLegacyRedirectMap()).find(([oldPath]) => oldPath.split("/").pop() === slug.toLowerCase());
+    const moved = Object.entries(await getCurrentLegacyRedirectMap()).find(([oldPath]) => oldPath.split("/").pop() === slug.toLowerCase());
     const newSlug = moved?.[1].newPath.split("/").pop();
     if (newSlug && newSlug !== slug) {
       const qs = new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => typeof e[1] === "string")).toString();

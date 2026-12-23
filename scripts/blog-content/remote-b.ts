@@ -235,7 +235,7 @@ export const remoteB: BlogContent[] = [
               ],
             },
           },
-          { p: "We run it as a [[trek:lamjung-himal-trek|10-day trek]] from Kathmandu. It sits in the same quiet corner of the Annapurnas as the [[trek:khori-himal-trek|Khori Himal trek]] to Kori Danda, and the two together make an excellent fortnight away from the main trails." },
+          { p: "We run it as a [[trek:lamjung-himal-trek|10-day trek]] from Kathmandu. It sits in the same quiet corner of the Annapurnas as the [[trek:kori-himal-trek|Khori Himal trek]] to Kori Danda, and the two together make an excellent fortnight away from the main trails." },
         ],
       },
       {
@@ -360,7 +360,7 @@ export const remoteB: BlogContent[] = [
     ],
     relatedTreks: [
       "lamjung-himal-trek",
-      "khori-himal-trek",
+      "kori-himal-trek",
       "mardi-himal-trek",
       "ganesh-himal-trek",
       "annapurna-circuit-trek",

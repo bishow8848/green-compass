@@ -202,6 +202,24 @@
     ],
     "note": "The 8,000 m peaks, and the Annapurna massif's other major objectives."
   },
+  "annapurna-region-peak-climbing-compared": {
+    "treks": [
+      "pisang-peak-climbing",
+      "chulu-west-peak-climbing",
+      "chulu-east-peak-climbing",
+      "tharpu-chuli-and-singu-chuli-two-peaks-climbing",
+      "yala-peak-climbing"
+    ],
+    "posts": [
+      "nma-peak-permits-and-fees",
+      "peak-climbing-in-nepal-beginners-guide",
+      "fixed-rope-and-jumar-skills-for-nepal-peaks",
+      "peak-climbing-gear-list",
+      "glacier-travel-and-crevasse-safety-nepal-peaks",
+      "mera-peak-vs-island-peak"
+    ],
+    "note": "Four climbs around Annapurna, each with training, acclimatisation and reserve days."
+  },
   "annapurna-region-permits-acap-guide": {
     "treks": [
       "annapurna-base-camp-trek",
@@ -294,6 +312,24 @@
     ],
     "note": "Short tours that fit a spare day in Kathmandu before or after a trek."
   },
+  "asar-15-rice-planting-festival-nepal": {
+    "treks": [
+      "bungmati-khokana-village-tour",
+      "sirubari-village-tour",
+      "himalayan-village-tour",
+      "ghalegaun-ghanpokhara-village-tour",
+      "nepal-cultural-tour"
+    ],
+    "posts": [
+      "rice-harvest-season-in-nepal-village-walks",
+      "nepal-in-monsoon-without-trekking",
+      "village-homestays-in-nepal",
+      "nepal-festival-calendar",
+      "nepal-festivals-in-august-2027",
+      "monsoon-trekking-in-nepal-what-it-is-like"
+    ],
+    "note": "Village tours and homestays with fields on the doorstep."
+  },
   "atv-adventure-tour-in-pokhara-guide": {
     "treks": [
       "atv-adventure-tour-in-pokhara",
@@ -323,6 +359,23 @@
       "domestic-flights-in-nepal-for-trekkers"
     ],
     "note": "Far-western Nepal — the least-visited trekking region in the country."
+  },
+  "bandipur-gorkha-tansen-hill-towns-nepal": {
+    "treks": [
+      "himalayan-village-tour",
+      "nepal-cultural-tour",
+      "kathmandu-pokhara-tour",
+      "best-of-nepal-tour",
+      "lumbini-tour"
+    ],
+    "posts": [
+      "gorkha-and-manakamana-during-dashain",
+      "kathmandu-to-pokhara-flight-bus-or-car",
+      "nepal-cultural-tour-itineraries",
+      "lumbini-travel-guide",
+      "village-homestays-in-nepal"
+    ],
+    "note": "The Village and Cultural tours stay in Bandipur. We can add Gorkha or Tansen as private stops."
   },
   "bardia-national-park-guide": {
     "treks": [
@@ -369,6 +422,25 @@
     ],
     "note": "The full circuit, and the shorter tours that cover parts of it."
   },
+  "best-places-to-photograph-the-himalayas": {
+    "treks": [
+      "nepal-photography-tour",
+      "annapurna-photography-tour",
+      "upper-mustang-photography-tour",
+      "kathmandu-photography-tour",
+      "poonhill-trek",
+      "pikey-peak-trek"
+    ],
+    "posts": [
+      "nagarkot-and-sunrise-viewpoints-near-kathmandu",
+      "photographing-tihar-in-nepal",
+      "photographing-dashain-in-nepal",
+      "mountain-flights-in-nepal-guide",
+      "day-hikes-from-pokhara",
+      "best-time-to-visit-nepal-trekking-seasons"
+    ],
+    "note": "Tours built around first and last light, plus two short treks with famous sunrises."
+  },
   "best-time-for-everest-base-camp-trek": {
     "treks": [
       "everest-base-camp-trek",
@@ -382,6 +454,22 @@
       "winter-trekking-in-nepal-best-routes"
     ],
     "note": "Khumbu trips that run through both main seasons, with dates we can set around your preferred month."
+  },
+  "best-time-to-see-a-tiger-in-nepal": {
+    "treks": [
+      "bardia-jungle-safari-tour-5-days",
+      "2-night-3-days-bardia-tour",
+      "chitwan-national-park-tour-3-days",
+      "bird-watching-in-chitwan-national-park"
+    ],
+    "posts": [
+      "bardia-national-park-guide",
+      "chitwan-national-park-guide",
+      "jungle-safari-in-nepal-guide",
+      "winter-birds-of-nepal-koshi-tappu-chitwan",
+      "nepal-adventure-activities-for-non-trekkers"
+    ],
+    "note": "Safaris in Nepal's two best-known tiger parks."
   },
   "best-time-to-visit-nepal-trekking-seasons": {
     "treks": [
@@ -495,6 +583,24 @@
       "how-to-train-for-a-nepal-trek"
     ],
     "note": "High-altitude routes where breathing rhythm sets the pace of every climb."
+  },
+  "buddha-jayanti-in-nepal-guide": {
+    "treks": [
+      "buddhist-pilgrimage-tour-nepal",
+      "lumbini-tour",
+      "kathmandu-day-tour",
+      "patan-day-tour",
+      "nepal-cultural-tour"
+    ],
+    "posts": [
+      "lumbini-travel-guide",
+      "nepal-festival-calendar",
+      "kathmandu-valley-unesco-sites-guide",
+      "where-to-meditate-in-kathmandu-before-a-trek",
+      "trekking-in-nepal-in-may",
+      "nepali-new-year-and-bisket-jatra-guide"
+    ],
+    "note": "Tours that visit Nepal's great Buddhist sites."
   },
   "buddhist-pilgrimage-tour-nepal-guide": {
     "treks": [
@@ -765,6 +871,25 @@
     ],
     "note": "Western Dhaulagiri and the routes that connect to it from Dhorpatan."
   },
+  "cost-of-climbing-a-peak-in-nepal": {
+    "treks": [
+      "island-peak-climbing",
+      "mera-peak-climbing",
+      "yala-peak-climbing",
+      "himlung-himal-expedition",
+      "manaslu-expedition",
+      "everest-expedition"
+    ],
+    "posts": [
+      "nma-peak-permits-and-fees",
+      "peak-climbing-in-nepal-beginners-guide",
+      "first-7000m-peak-in-nepal",
+      "island-peak-to-ama-dablam-climbing-progression",
+      "nepal-97-free-climbing-peaks",
+      "travel-insurance-for-trekking-in-nepal"
+    ],
+    "note": "From a first 5,500 m peak to Everest, with current prices on each page."
+  },
   "cyclone-arnab-in-nepal-2026-forecast-impacts-travel-advice": {
     "treks": [
       "everest-base-camp-trek",
@@ -920,6 +1045,25 @@
       "how-to-train-for-a-nepal-trek"
     ],
     "note": "Day hikes and short walks on the rim of the Kathmandu Valley, and the Helambu trek, which starts from it."
+  },
+  "day-hikes-from-pokhara": {
+    "treks": [
+      "pokhara-day-tour-with-sarangkot-sunrise",
+      "five-himalayan-viewpoints-tour-from-pokhara",
+      "pokhara-day-tour",
+      "annapurna-photography-tour",
+      "mardi-himal-trek",
+      "poonhill-trek"
+    ],
+    "posts": [
+      "pokhara-travel-guide",
+      "short-treks-from-pokhara",
+      "things-to-do-in-pokhara-when-it-rains",
+      "annapurna-region-permits-acap-guide",
+      "day-hikes-from-kathmandu",
+      "best-places-to-photograph-the-himalayas"
+    ],
+    "note": "Days out from Pokhara, and the short treks they lead to."
   },
   "deusi-bhailo-tihar-songs-explained": {
     "treks": [
@@ -1222,6 +1366,42 @@
     ],
     "note": "Both treks, plus the shorter and quieter alternatives mentioned above."
   },
+  "everest-base-camp-vs-gokyo-vs-three-passes": {
+    "treks": [
+      "everest-base-camp-trek",
+      "gokyo-lake-trek",
+      "everest-base-camp-trek-with-gokyo-lakes-and-cho-la-pass",
+      "everest-three-pass-trek",
+      "everest-view-trek"
+    ],
+    "posts": [
+      "everest-base-camp-vs-annapurna-base-camp",
+      "kala-patthar-vs-everest-base-camp",
+      "nepal-high-passes-compared",
+      "how-hard-is-the-everest-base-camp-trek",
+      "best-time-for-everest-base-camp-trek",
+      "namche-bazaar-acclimatisation-guide"
+    ],
+    "note": "Every Khumbu route in this comparison."
+  },
+  "everest-climbing-season-2027-explained": {
+    "treks": [
+      "everest-expedition",
+      "everest-and-lhotse-expedition",
+      "everest-base-camp-trek",
+      "island-peak-climbing",
+      "himlung-himal-expedition"
+    ],
+    "posts": [
+      "trekking-in-nepal-in-may",
+      "first-7000m-peak-in-nepal",
+      "cost-of-climbing-a-peak-in-nepal",
+      "international-everest-day-nepal",
+      "island-peak-to-ama-dablam-climbing-progression",
+      "everest-base-camp-vs-gokyo-vs-three-passes"
+    ],
+    "note": "From watching the season to joining it."
+  },
   "everest-expedition-guide": {
     "treks": [
       "everest-expedition",
@@ -1266,6 +1446,24 @@
       "kathmandu-valley-unesco-sites-guide"
     ],
     "note": "Tours through the temples and old cities where the festival's public days unfold."
+  },
+  "first-7000m-peak-in-nepal": {
+    "treks": [
+      "himlung-himal-expedition",
+      "putha-hiunchuli-expedition",
+      "baruntse-expedition",
+      "tilicho-peak-expedition",
+      "lobuche-east-peak-climbing"
+    ],
+    "posts": [
+      "everest-climbing-season-2027-explained",
+      "island-peak-to-ama-dablam-climbing-progression",
+      "cost-of-climbing-a-peak-in-nepal",
+      "nepal-97-free-climbing-peaks",
+      "glacier-travel-and-crevasse-safety-nepal-peaks",
+      "eight-thousand-metre-peaks-in-nepal"
+    ],
+    "note": "The four expeditions in this comparison, and a good peak to do before them."
   },
   "first-time-trekking-in-nepal-what-to-know": {
     "treks": [
@@ -1329,6 +1527,24 @@
     ],
     "note": "Treks whose first days follow a river gorge, where the habits in this article matter most."
   },
+  "food-experiences-in-kathmandu": {
+    "treks": [
+      "secret-food-tour-in-kathmandu",
+      "patan-day-tour",
+      "bhaktapur-day-tour",
+      "kathmandu-day-tour",
+      "nepal-cultural-tour"
+    ],
+    "posts": [
+      "kirtipur-travel-guide",
+      "food-on-the-trail-in-nepal",
+      "dashain-food-guide-what-to-eat",
+      "patan-travel-guide",
+      "arriving-in-kathmandu-first-48-hours",
+      "stomach-illness-on-a-nepal-trek-medication-and-recovery"
+    ],
+    "note": "City tours with plenty to eat along the way."
+  },
   "food-on-the-trail-in-nepal": {
     "treks": [
       "annapurna-base-camp-trek",
@@ -1385,6 +1601,24 @@
       "nepal-cultural-tour-itineraries"
     ],
     "note": "Gurung ridge villages and the treks that start from the same country."
+  },
+  "glacier-travel-and-crevasse-safety-nepal-peaks": {
+    "treks": [
+      "mera-peak-climbing",
+      "island-peak-climbing",
+      "yala-peak-climbing",
+      "himlung-himal-expedition",
+      "baruntse-expedition"
+    ],
+    "posts": [
+      "fixed-rope-and-jumar-skills-for-nepal-peaks",
+      "how-to-train-for-a-trekking-peak-in-nepal",
+      "first-7000m-peak-in-nepal",
+      "peak-climbing-gear-list",
+      "mera-peak-vs-island-peak",
+      "island-peak-to-ama-dablam-climbing-progression"
+    ],
+    "note": "Climbs where you'll use these skills, from gentle to serious."
   },
   "gokyo-lakes-trek-guide": {
     "treks": [
@@ -1550,6 +1784,24 @@
     ],
     "note": "Pilgrimage routes across Nepal, by road, air and helicopter."
   },
+  "holi-festival-nepal-guide": {
+    "treks": [
+      "kathmandu-pokhara-tour",
+      "kathmandu-day-tour",
+      "pokhara-day-tour",
+      "poonhill-trek",
+      "mardi-himal-trek"
+    ],
+    "posts": [
+      "trekking-in-nepal-in-march",
+      "nepal-festival-calendar",
+      "lhosar-festival-nepal-guide",
+      "nepali-new-year-and-bisket-jatra-guide",
+      "pokhara-travel-guide",
+      "arriving-in-kathmandu-first-48-hours"
+    ],
+    "note": "Tours and short treks that fit around Holi in the third week of March."
+  },
   "how-hard-is-the-everest-base-camp-trek": {
     "treks": [
       "everest-base-camp-trek",
@@ -1562,6 +1814,25 @@
       "nepal-trek-difficulty-grades-explained"
     ],
     "note": "Khumbu routes at three levels of commitment, from the Everest View trek to the full three-pass circuit."
+  },
+  "how-many-days-to-trek-in-nepal": {
+    "treks": [
+      "poonhill-trek",
+      "mardi-himal-trek",
+      "langtang-valley-trek",
+      "annapurna-circuit-trek",
+      "everest-base-camp-trek",
+      "manaslu-circuit-trek"
+    ],
+    "posts": [
+      "short-treks-from-pokhara",
+      "short-treks-near-kathmandu",
+      "first-time-trekking-in-nepal-what-to-know",
+      "nepal-trek-difficulty-grades-explained",
+      "short-everest-treks-without-base-camp",
+      "lukla-flight-guide"
+    ],
+    "note": "Treks from three days to thirteen, in order of length."
   },
   "how-much-does-trekking-in-nepal-cost": {
     "treks": [
@@ -1578,6 +1849,25 @@
       "short-treks-from-pokhara"
     ],
     "note": "The trips used in the worked budgets above — each page carries the current per-person price by group size."
+  },
+  "how-safe-are-adventure-sports-in-nepal": {
+    "treks": [
+      "paragliding-in-pokhara",
+      "bungee-jump-in-kushma",
+      "bungee-jump-in-bhote-koshi",
+      "trishuli-river-rafting-1-day",
+      "ultra-light-flight-in-pokhara",
+      "zipline-in-pokhara-zip-flyer"
+    ],
+    "posts": [
+      "bungee-and-zip-flyer-in-nepal",
+      "paragliding-ultralight-or-zip-flyer-pokhara",
+      "rafting-grades-explained-nepal-rivers",
+      "nepal-adventure-activities-with-kids-and-teenagers",
+      "travel-insurance-for-trekking-in-nepal",
+      "nepal-adventure-activities-for-non-trekkers"
+    ],
+    "note": "Adventure days we book with operators we have checked."
   },
   "how-to-avoid-crowds-on-nepal-treks-in-peak-season": {
     "treks": [
@@ -1614,6 +1904,24 @@
     ],
     "note": "Our most-booked treks. Every one has a full itinerary and a written list of what is included."
   },
+  "how-to-get-to-muktinath": {
+    "treks": [
+      "muktinath-pilgrimage-tour",
+      "muktinath-helicopter-tour-from-pokhara",
+      "jomsom-muktinath-trek",
+      "muktinath-damodar-kunda-helicopter-tour",
+      "lower-mustang-trek"
+    ],
+    "posts": [
+      "helicopter-tours-in-nepal-guide",
+      "domestic-flights-in-nepal-for-trekkers",
+      "annapurna-region-permits-acap-guide",
+      "altitude-sickness-in-nepal-prevention-and-treatment",
+      "nepal-festivals-in-august-2027",
+      "thorong-la-pass-crossing-guide"
+    ],
+    "note": "Four ways to Muktinath: by road and air, by helicopter or on foot."
+  },
   "how-to-train-for-a-nepal-trek": {
     "treks": [
       "everest-base-camp-trek",
@@ -1628,6 +1936,24 @@
       "nepal-trekking-packing-list"
     ],
     "note": "Routes whose training demands are described above, with itineraries paced for acclimatisation rather than speed."
+  },
+  "how-to-train-for-a-trekking-peak-in-nepal": {
+    "treks": [
+      "island-peak-climbing",
+      "mera-peak-climbing",
+      "lobuche-east-peak-climbing",
+      "yala-peak-climbing",
+      "mera-and-island-peak-climbing"
+    ],
+    "posts": [
+      "how-to-train-for-a-nepal-trek",
+      "fixed-rope-and-jumar-skills-for-nepal-peaks",
+      "mera-peak-vs-island-peak",
+      "lobuche-east-vs-island-peak",
+      "peak-climbing-gear-list",
+      "glacier-travel-and-crevasse-safety-nepal-peaks"
+    ],
+    "note": "The climbs this plan prepares you for."
   },
   "humla-limi-valley-trek-guide": {
     "treks": [
@@ -1660,6 +1986,42 @@
     ],
     "note": "Mountain treks carry little infection risk; adding the lowlands changes what your doctor should check for."
   },
+  "indra-jatra-kathmandu-guide": {
+    "treks": [
+      "kathmandu-day-tour",
+      "seven-world-heritage-kathmandu-day-tour",
+      "kathmandu-photography-tour",
+      "bhaktapur-day-tour",
+      "nepal-cultural-tour"
+    ],
+    "posts": [
+      "nepal-festivals-in-august-2027",
+      "nepal-festivals-and-events-autumn-2027",
+      "kathmandu-valley-unesco-sites-guide",
+      "nepal-festival-calendar",
+      "trekking-in-nepal-in-september",
+      "food-experiences-in-kathmandu"
+    ],
+    "note": "City tours that work well around the festival."
+  },
+  "international-everest-day-nepal": {
+    "treks": [
+      "everest-view-trek",
+      "everest-base-camp-trek",
+      "everest-mountain-flight",
+      "everest-expedition",
+      "gokyo-lake-trek"
+    ],
+    "posts": [
+      "everest-climbing-season-2027-explained",
+      "tengboche-monastery-and-sherpa-culture",
+      "trekking-in-nepal-in-may",
+      "short-everest-treks-without-base-camp",
+      "namche-bazaar-acclimatisation-guide",
+      "eight-thousand-metre-peaks-in-nepal"
+    ],
+    "note": "Ways to see Everest, from one hour to seven weeks."
+  },
   "is-dashain-a-good-time-to-visit-nepal": {
     "treks": [
       "himalayan-village-tour",
@@ -1678,6 +2040,23 @@
     ],
     "note": "The trips that gain most from being in Nepal for the festival."
   },
+  "island-peak-and-mera-peak-in-spring": {
+    "treks": [
+      "island-peak-climbing",
+      "mera-peak-climbing",
+      "mera-and-island-peak-climbing",
+      "lobuche-east-peak-climbing"
+    ],
+    "posts": [
+      "mera-peak-vs-island-peak",
+      "peak-climbing-in-nepal-in-november",
+      "fixed-rope-and-jumar-skills-for-nepal-peaks",
+      "peak-climbing-gear-list",
+      "lobuche-east-vs-island-peak",
+      "peak-climbing-in-nepal-beginners-guide"
+    ],
+    "note": "Climbs on Nepal's two most popular 6,000 m peaks, alone or together."
+  },
   "island-peak-climbing-guide": {
     "treks": [
       "island-peak-climbing",
@@ -1694,6 +2073,25 @@
       "fixed-rope-and-jumar-skills-for-nepal-peaks"
     ],
     "note": "Island Peak on its own, from Chhukung, with a helicopter return, or combined with Mera and Lobuche."
+  },
+  "island-peak-to-ama-dablam-climbing-progression": {
+    "treks": [
+      "island-peak-climbing",
+      "lobuche-east-peak-climbing",
+      "kyajo-ri-peak-climbing",
+      "ama-dablam-expedition",
+      "chulu-east-peak-climbing",
+      "mera-peak-climbing"
+    ],
+    "posts": [
+      "lobuche-east-vs-island-peak",
+      "first-7000m-peak-in-nepal",
+      "fixed-rope-and-jumar-skills-for-nepal-peaks",
+      "how-to-train-for-a-trekking-peak-in-nepal",
+      "peak-climbing-in-nepal-beginners-guide",
+      "glacier-travel-and-crevasse-safety-nepal-peaks"
+    ],
+    "note": "The climbs in this progression, in order."
   },
   "jomsom-dolpo-trek-guide": {
     "treks": [
@@ -1801,6 +2199,24 @@
     ],
     "note": "The southern side of Kanchenjunga and the other eastern Nepal routes."
   },
+  "kanchenjunga-vs-makalu-vs-dhaulagiri-trek": {
+    "treks": [
+      "kanchenjunga-circuit-trek",
+      "makalu-base-camp-trek",
+      "dhaulagiri-circuit-trek",
+      "manaslu-circuit-trek",
+      "upper-dolpo-trek"
+    ],
+    "posts": [
+      "off-the-beaten-path-treks-in-nepal",
+      "restricted-area-trekking-permits-in-nepal",
+      "nepal-trek-difficulty-grades-explained",
+      "nepal-high-passes-compared",
+      "upper-mustang-vs-nar-phu-vs-upper-dolpo",
+      "travel-insurance-for-trekking-in-nepal"
+    ],
+    "note": "Nepal's great remote treks, and the best one to do first."
+  },
   "kang-guru-expedition-guide": {
     "treks": [
       "kang-guru-expedition",
@@ -1883,6 +2299,24 @@
     ],
     "note": "The two-city week, plus the shorter and longer versions of it."
   },
+  "kathmandu-to-pokhara-flight-bus-or-car": {
+    "treks": [
+      "kathmandu-pokhara-tour",
+      "trishuli-river-rafting-1-day",
+      "pokhara-day-tour",
+      "himalayan-village-tour",
+      "best-of-nepal-tour"
+    ],
+    "posts": [
+      "pokhara-travel-guide",
+      "domestic-flights-in-nepal-for-trekkers",
+      "bandipur-gorkha-tansen-hill-towns-nepal",
+      "arriving-in-kathmandu-first-48-hours",
+      "short-treks-from-pokhara",
+      "travelling-around-nepal-during-dashain"
+    ],
+    "note": "Trips that make something of the journey between the two cities."
+  },
   "kathmandu-to-pokhara-road-status-october-2026": {
     "treks": [
       "kathmandu-pokhara-tour",
@@ -1933,7 +2367,7 @@
   },
   "khori-himal-trek-guide": {
     "treks": [
-      "khori-himal-trek",
+      "kori-himal-trek",
       "mardi-himal-trek",
       "poonhill-trek",
       "lamjung-himal-trek"
@@ -2061,7 +2495,7 @@
   "lamjung-himal-trek-guide": {
     "treks": [
       "lamjung-himal-trek",
-      "khori-himal-trek",
+      "kori-himal-trek",
       "mardi-himal-trek",
       "ganesh-himal-trek",
       "annapurna-circuit-trek"
@@ -2219,6 +2653,23 @@
     ],
     "note": "Places to be when the lamps are lit."
   },
+  "lhosar-festival-nepal-guide": {
+    "treks": [
+      "kathmandu-day-tour",
+      "buddhist-pilgrimage-tour-nepal",
+      "tamang-heritage-trek",
+      "seven-world-heritage-kathmandu-day-tour"
+    ],
+    "posts": [
+      "nepal-festival-calendar",
+      "holi-festival-nepal-guide",
+      "tengboche-monastery-and-sherpa-culture",
+      "christmas-and-new-year-in-nepal",
+      "kathmandu-valley-unesco-sites-guide",
+      "trekking-in-nepal-in-february"
+    ],
+    "note": "Trips that visit the stupas and villages where Lhosar is celebrated."
+  },
   "lhotse-expedition-guide": {
     "treks": [
       "lhotse-expedition",
@@ -2246,6 +2697,24 @@
       "fixed-rope-and-jumar-skills-for-nepal-peaks"
     ],
     "note": "Lobuche East alone or in the multi-peak combinations that build toward Ama Dablam."
+  },
+  "lobuche-east-vs-island-peak": {
+    "treks": [
+      "lobuche-east-peak-climbing",
+      "island-peak-climbing",
+      "lobuche-peak-and-island-peak-climbing",
+      "pokalde-island-and-lobuche-climbing",
+      "mera-peak-climbing"
+    ],
+    "posts": [
+      "mera-peak-vs-island-peak",
+      "island-peak-and-mera-peak-in-spring",
+      "fixed-rope-and-jumar-skills-for-nepal-peaks",
+      "island-peak-to-ama-dablam-climbing-progression",
+      "nma-peak-permits-and-fees",
+      "peak-climbing-gear-list"
+    ],
+    "note": "Climbs on Lobuche East and Island Peak, separately or in one trip."
   },
   "lower-dolpo-trek-guide": {
     "treks": [
@@ -2629,6 +3098,24 @@
     ],
     "note": "Routes that pass working monasteries where trekkers can sit in on prayers or stay the night."
   },
+  "monsoon-trekking-in-nepal-what-it-is-like": {
+    "treks": [
+      "upper-mustang-trek",
+      "lower-mustang-trek",
+      "shey-phoksundo-lake-trek",
+      "nar-phu-valley-trek",
+      "jomsom-muktinath-trek"
+    ],
+    "posts": [
+      "monsoon-trekking-in-nepal-where-to-go",
+      "upper-mustang-vs-nar-phu-vs-upper-dolpo",
+      "nepal-in-monsoon-without-trekking",
+      "trekking-in-nepal-in-september",
+      "flash-floods-without-rain-himalaya-trekking-safety",
+      "drinking-water-while-trekking-in-nepal"
+    ],
+    "note": "Treks on the dry side of the mountains, for summer dates."
+  },
   "monsoon-trekking-in-nepal-where-to-go": {
     "treks": [
       "upper-mustang-trek",
@@ -2758,6 +3245,24 @@
     ],
     "note": "The Langtang climbing peaks, from the gentlest upward."
   },
+  "nepal-97-free-climbing-peaks": {
+    "treks": [
+      "api-himal-expedition",
+      "saipal-base-camp-trek",
+      "kanjirowa-expedition",
+      "humla-limi-valley-trek",
+      "yala-peak-climbing"
+    ],
+    "posts": [
+      "first-7000m-peak-in-nepal",
+      "cost-of-climbing-a-peak-in-nepal",
+      "nma-peak-permits-and-fees",
+      "peak-climbing-in-nepal-beginners-guide",
+      "off-the-beaten-path-treks-in-nepal",
+      "everest-climbing-season-2027-explained"
+    ],
+    "note": "Expeditions and treks in the far west, and an easier place to start."
+  },
   "nepal-adventure-activities-for-non-trekkers": {
     "treks": [
       "paragliding-in-pokhara",
@@ -2773,6 +3278,25 @@
       "helicopter-tours-in-nepal-guide"
     ],
     "note": "Everything we run that needs no serious walking, from a one-hour flight to a five-day safari."
+  },
+  "nepal-adventure-activities-with-kids-and-teenagers": {
+    "treks": [
+      "chitwan-national-park-tour-3-days",
+      "chandragiri-cable-car-tour",
+      "seti-river-rafting-in-pokhara",
+      "zip-flyer-in-kushma",
+      "everest-mountain-flight",
+      "poonhill-trek"
+    ],
+    "posts": [
+      "trekking-in-nepal-with-children",
+      "nepal-adventure-activities-for-non-trekkers",
+      "rafting-grades-explained-nepal-rivers",
+      "how-safe-are-adventure-sports-in-nepal",
+      "paragliding-ultralight-or-zip-flyer-pokhara",
+      "jungle-safari-in-nepal-guide"
+    ],
+    "note": "Trips that work well for families, from all ages to teenagers."
   },
   "nepal-between-dashain-and-tihar": {
     "treks": [
@@ -2826,6 +3350,25 @@
     ],
     "note": "Cultural tours and treks we can time around a specific festival once the dates are published."
   },
+  "nepal-festivals-and-events-autumn-2027": {
+    "treks": [
+      "nepal-cultural-tour",
+      "best-of-nepal-tour",
+      "everest-view-trek",
+      "everest-base-camp-trek",
+      "kathmandu-day-tour",
+      "bhaktapur-day-tour"
+    ],
+    "posts": [
+      "dashain-festival-nepal-travel-guide",
+      "tihar-festival-nepal-travel-guide",
+      "mani-rimdu-festival-tengboche-guide",
+      "indra-jatra-kathmandu-guide",
+      "trekking-in-nepal-in-october",
+      "nepal-festival-calendar"
+    ],
+    "note": "Tours and treks that can be timed around the autumn festivals."
+  },
   "nepal-festivals-and-events-october-november-2026": {
     "treks": [
       "glimpse-of-nepal-tour",
@@ -2844,6 +3387,80 @@
       "nepal-festival-calendar"
     ],
     "note": "Trips that fit the weeks between Dashain and Chhath."
+  },
+  "nepal-festivals-in-august-2027": {
+    "treks": [
+      "gosainkunda-holy-tour",
+      "gosaikunda-lake-trek",
+      "bhaktapur-day-tour",
+      "muktinath-pilgrimage-tour",
+      "kathmandu-day-tour",
+      "upper-mustang-trek"
+    ],
+    "posts": [
+      "nepal-festival-calendar",
+      "indra-jatra-kathmandu-guide",
+      "nepal-in-monsoon-without-trekking",
+      "how-to-get-to-muktinath",
+      "nepal-festivals-and-events-autumn-2027",
+      "asar-15-rice-planting-festival-nepal"
+    ],
+    "note": "Trips that can be timed to the August festivals."
+  },
+  "nepal-high-passes-compared": {
+    "treks": [
+      "annapurna-circuit-trek",
+      "manaslu-circuit-trek",
+      "everest-three-pass-trek",
+      "everest-base-camp-trek-with-gokyo-lakes-and-cho-la-pass",
+      "nar-phu-valley-trek",
+      "dhaulagiri-circuit-trek"
+    ],
+    "posts": [
+      "thorong-la-pass-crossing-guide",
+      "larke-la-pass-crossing-guide",
+      "altitude-sickness-in-nepal-prevention-and-treatment",
+      "kanchenjunga-vs-makalu-vs-dhaulagiri-trek",
+      "how-to-train-for-a-nepal-trek"
+    ],
+    "note": "Every trek here crosses at least one pass above 5,000 m, with rest days planned around it."
+  },
+  "nepal-in-monsoon-without-trekking": {
+    "treks": [
+      "nepal-cultural-tour",
+      "kathmandu-pokhara-tour",
+      "patan-day-tour",
+      "bhaktapur-day-tour",
+      "lumbini-tour"
+    ],
+    "posts": [
+      "monsoon-trekking-in-nepal-where-to-go",
+      "things-to-do-in-pokhara-when-it-rains",
+      "nepal-festivals-in-august-2027",
+      "asar-15-rice-planting-festival-nepal",
+      "food-experiences-in-kathmandu",
+      "nepal-cultural-tour-itineraries"
+    ],
+    "note": "Tours that don't depend on a clear sky."
+  },
+  "nepal-in-winter-without-trekking": {
+    "treks": [
+      "best-of-nepal-tour",
+      "chitwan-national-park-tour-3-days",
+      "nagarkot-sunrise-tour",
+      "glimpse-of-nepal-tour",
+      "lumbini-tour",
+      "chandragiri-cable-car-tour"
+    ],
+    "posts": [
+      "christmas-and-new-year-in-nepal",
+      "chitwan-national-park-guide",
+      "winter-birds-of-nepal-koshi-tappu-chitwan",
+      "nagarkot-and-sunrise-viewpoints-near-kathmandu",
+      "one-day-adventures-from-kathmandu",
+      "nepal-in-monsoon-without-trekking"
+    ],
+    "note": "Tours that are at their best between December and February, with no trekking."
   },
   "nepal-premier-league-2026-schedule-and-trekking-in-nepal": {
     "treks": [
@@ -2977,6 +3594,24 @@
     ],
     "note": "Trips that start in Kathmandu, where our representative meets you at the arrivals barrier."
   },
+  "nepali-new-year-and-bisket-jatra-guide": {
+    "treks": [
+      "bhaktapur-day-tour",
+      "seven-world-heritage-kathmandu-day-tour",
+      "kathmandu-day-tour",
+      "nepal-cultural-tour",
+      "patan-day-tour"
+    ],
+    "posts": [
+      "bhaktapur-travel-guide",
+      "holi-festival-nepal-guide",
+      "nepal-festival-calendar",
+      "trekking-in-nepal-in-april",
+      "buddha-jayanti-in-nepal-guide",
+      "indra-jatra-kathmandu-guide"
+    ],
+    "note": "City and culture tours that can be timed to New Year week."
+  },
   "nirekha-peak-climbing-guide": {
     "treks": [
       "nirekha-peak-climbing",
@@ -3019,6 +3654,24 @@
       "restricted-area-trekking-permits-in-nepal"
     ],
     "note": "A route from each tier above, from an easy community ridge to the remotest valleys in the country."
+  },
+  "one-day-adventures-from-kathmandu": {
+    "treks": [
+      "everest-mountain-flight",
+      "chandragiri-cable-car-tour",
+      "nagarkot-sunrise-tour",
+      "trishuli-river-rafting-1-day",
+      "bungee-jump-in-bhote-koshi"
+    ],
+    "posts": [
+      "mountain-flights-in-nepal-guide",
+      "bungee-and-zip-flyer-in-nepal",
+      "day-hikes-from-kathmandu",
+      "how-safe-are-adventure-sports-in-nepal",
+      "nepal-adventure-activities-for-non-trekkers",
+      "nagarkot-and-sunrise-viewpoints-near-kathmandu"
+    ],
+    "note": "All of these start and finish in Kathmandu on the same day."
   },
   "pachermo-peak-climbing-guide": {
     "treks": [
@@ -3079,6 +3732,24 @@
     ],
     "note": "Every way to get airborne in Pokhara, from a 20-minute tandem to a cross-country flight."
   },
+  "paragliding-ultralight-or-zip-flyer-pokhara": {
+    "treks": [
+      "paragliding-in-pokhara",
+      "ultra-light-flight-in-pokhara",
+      "zipline-in-pokhara-zip-flyer",
+      "cross-country-paragliding-in-pokhara",
+      "bungee-jump-in-kushma"
+    ],
+    "posts": [
+      "pokhara-travel-guide",
+      "how-safe-are-adventure-sports-in-nepal",
+      "nepal-adventure-activities-for-non-trekkers",
+      "nepal-adventure-activities-with-kids-and-teenagers",
+      "things-to-do-in-pokhara-when-it-rains",
+      "day-hikes-from-pokhara"
+    ],
+    "note": "Every way we can get you off the ground in Pokhara."
+  },
   "parahawking-in-pokhara-guide": {
     "treks": [
       "parahawking-in-pokhara",
@@ -3124,6 +3795,24 @@
       "nepal-trekking-packing-list"
     ],
     "note": "Trekking peak trips this list is written for — group technical equipment is included on all of them."
+  },
+  "peak-climbing-in-langtang-near-kathmandu": {
+    "treks": [
+      "yala-peak-climbing",
+      "naya-kanga-peak-climbing",
+      "langshisha-ri-expedition",
+      "langtang-valley-trek",
+      "island-peak-climbing"
+    ],
+    "posts": [
+      "peak-climbing-in-nepal-beginners-guide",
+      "nma-peak-permits-and-fees",
+      "mera-peak-vs-island-peak",
+      "fixed-rope-and-jumar-skills-for-nepal-peaks",
+      "winter-climbing-in-nepal",
+      "peak-climbing-gear-list"
+    ],
+    "note": "Climbs and treks that start from the Langtang valley, by road."
   },
   "peak-climbing-in-nepal-beginners-guide": {
     "treks": [
@@ -3455,6 +4144,24 @@
     ],
     "note": "The western Dhaulagiri chain and the Dolpo country behind it."
   },
+  "rafting-grades-explained-nepal-rivers": {
+    "treks": [
+      "trishuli-river-rafting-1-day",
+      "seti-river-rafting-in-pokhara",
+      "trishuli-river-rafting-2-days",
+      "rafting-in-kali-gandaki-river",
+      "rafting-in-marsyangdi-river",
+      "rafting-in-bhote-koshi-river"
+    ],
+    "posts": [
+      "rafting-in-nepal-rivers-compared",
+      "how-safe-are-adventure-sports-in-nepal",
+      "rafting-in-nepal-during-monsoon",
+      "nepal-adventure-activities-with-kids-and-teenagers",
+      "nepal-adventure-activities-for-non-trekkers"
+    ],
+    "note": "Rafting trips from a gentle class II float to continuous class V."
+  },
   "rafting-in-bhote-koshi-river-guide": {
     "treks": [
       "rafting-in-bhote-koshi-river",
@@ -3482,6 +4189,24 @@
       "nepal-adventure-activities-for-non-trekkers"
     ],
     "note": "Nepal's rivers ranked by difficulty, hardest first."
+  },
+  "rafting-in-nepal-during-monsoon": {
+    "treks": [
+      "seti-river-rafting-in-pokhara",
+      "trishuli-river-rafting-1-day",
+      "trishuli-river-rafting-2-days",
+      "bungee-jump-in-bhote-koshi",
+      "bungee-jump-in-kushma"
+    ],
+    "posts": [
+      "rafting-in-nepal-rivers-compared",
+      "rafting-grades-explained-nepal-rivers",
+      "how-safe-are-adventure-sports-in-nepal",
+      "nepal-in-monsoon-without-trekking",
+      "things-to-do-in-pokhara-when-it-rains",
+      "bungee-and-zip-flyer-in-nepal"
+    ],
+    "note": "Gentle river trips, and dry alternatives for wet weeks."
   },
   "rafting-in-nepal-rivers-compared": {
     "treks": [
@@ -3989,6 +4714,24 @@
     ],
     "note": "The hardest technical objectives in the Khumbu."
   },
+  "things-to-do-in-pokhara-when-it-rains": {
+    "treks": [
+      "pokhara-day-tour",
+      "pokhara-day-tour-with-sarangkot-sunrise",
+      "atv-adventure-tour-in-pokhara",
+      "five-himalayan-viewpoints-tour-from-pokhara",
+      "kathmandu-pokhara-tour"
+    ],
+    "posts": [
+      "pokhara-travel-guide",
+      "nepal-in-monsoon-without-trekking",
+      "day-hikes-from-pokhara",
+      "paragliding-ultralight-or-zip-flyer-pokhara",
+      "meditation-and-yoga-in-pokhara-after-a-trek",
+      "rafting-in-nepal-during-monsoon"
+    ],
+    "note": "Days out around Pokhara that can bend around the weather."
+  },
   "thorong-la-pass-crossing-guide": {
     "treks": [
       "annapurna-circuit-trek",
@@ -4195,6 +4938,25 @@
     ],
     "note": "Treks that work with the festival dates, most of them through villages that celebrate."
   },
+  "trekking-in-nepal-in-april": {
+    "treks": [
+      "annapurna-circuit-trek",
+      "everest-base-camp-trek",
+      "langtang-valley-trek",
+      "poonhill-trek",
+      "annapurna-base-camp-trek",
+      "manaslu-circuit-trek"
+    ],
+    "posts": [
+      "planning-a-spring-2027-trek-in-nepal",
+      "rhododendron-season-in-the-annapurna-region",
+      "how-to-avoid-crowds-on-nepal-treks-in-peak-season",
+      "trekking-in-nepal-in-march",
+      "trekking-in-nepal-in-may",
+      "nepali-new-year-and-bisket-jatra-guide"
+    ],
+    "note": "Treks at their best in April, from three days to a full circuit."
+  },
   "trekking-in-nepal-in-december": {
     "treks": [
       "poonhill-trek",
@@ -4214,6 +4976,78 @@
     ],
     "note": "Routes at moderate altitude that are at their best in early winter."
   },
+  "trekking-in-nepal-in-february": {
+    "treks": [
+      "poonhill-trek",
+      "everest-view-trek",
+      "langtang-valley-trek",
+      "mardi-himal-trek",
+      "pikey-peak-trek",
+      "annapurna-base-camp-trek"
+    ],
+    "posts": [
+      "trekking-in-nepal-in-january",
+      "trekking-in-nepal-in-march",
+      "winter-trekking-in-nepal-best-routes",
+      "lhosar-festival-nepal-guide",
+      "staying-warm-on-a-winter-trek-in-nepal",
+      "rhododendron-season-in-the-annapurna-region"
+    ],
+    "note": "Routes below or around 4,000 m, which work best in late winter."
+  },
+  "trekking-in-nepal-in-january": {
+    "treks": [
+      "poonhill-trek",
+      "pikey-peak-trek",
+      "langtang-valley-trek",
+      "mardi-himal-trek",
+      "everest-view-trek"
+    ],
+    "posts": [
+      "winter-trekking-in-nepal-best-routes",
+      "staying-warm-on-a-winter-trek-in-nepal",
+      "trekking-in-nepal-in-december",
+      "trekking-in-nepal-in-february",
+      "lhosar-festival-nepal-guide",
+      "nepal-in-winter-without-trekking"
+    ],
+    "note": "Five treks that stay low enough, or sunny enough, for the coldest month."
+  },
+  "trekking-in-nepal-in-march": {
+    "treks": [
+      "poonhill-trek",
+      "mardi-himal-trek",
+      "langtang-valley-trek",
+      "annapurna-base-camp-trek",
+      "everest-base-camp-trek"
+    ],
+    "posts": [
+      "planning-a-spring-2027-trek-in-nepal",
+      "rhododendron-season-in-the-annapurna-region",
+      "trekking-in-nepal-in-april",
+      "best-time-to-visit-nepal-trekking-seasons",
+      "short-treks-from-pokhara",
+      "staying-warm-on-a-winter-trek-in-nepal"
+    ],
+    "note": "Treks that work well in March, from three days below the snow line to a full Himalayan valley."
+  },
+  "trekking-in-nepal-in-may": {
+    "treks": [
+      "everest-base-camp-trek",
+      "upper-mustang-trek",
+      "nar-phu-valley-trek",
+      "shey-phoksundo-lake-trek",
+      "annapurna-circuit-trek"
+    ],
+    "posts": [
+      "trekking-in-nepal-in-april",
+      "everest-climbing-season-2027-explained",
+      "upper-mustang-vs-nar-phu-vs-upper-dolpo",
+      "monsoon-trekking-in-nepal-what-it-is-like",
+      "best-time-to-visit-nepal-trekking-seasons"
+    ],
+    "note": "High and northern treks that are at their best in May."
+  },
   "trekking-in-nepal-in-november": {
     "treks": [
       "everest-base-camp-trek",
@@ -4232,6 +5066,43 @@
       "nepal-trekking-packing-list"
     ],
     "note": "Routes that are at their best in November."
+  },
+  "trekking-in-nepal-in-october": {
+    "treks": [
+      "everest-base-camp-trek",
+      "annapurna-base-camp-trek",
+      "manaslu-circuit-trek",
+      "khopra-danda-trek",
+      "langtang-valley-trek",
+      "gokyo-lake-trek"
+    ],
+    "posts": [
+      "trekking-in-nepal-during-dashain",
+      "how-to-avoid-crowds-on-nepal-treks-in-peak-season",
+      "trekking-in-nepal-in-september",
+      "trekking-in-nepal-in-november",
+      "nepal-festivals-and-events-autumn-2027",
+      "lukla-flight-delays-peak-season-backup-plans"
+    ],
+    "note": "October treks, from the great classics to quieter alternatives."
+  },
+  "trekking-in-nepal-in-september": {
+    "treks": [
+      "upper-mustang-trek",
+      "annapurna-circuit-trek",
+      "gokyo-lake-trek",
+      "nar-phu-valley-trek",
+      "shey-phoksundo-lake-trek"
+    ],
+    "posts": [
+      "trekking-in-nepal-in-october",
+      "best-time-to-visit-nepal-trekking-seasons",
+      "monsoon-trekking-in-nepal-what-it-is-like",
+      "upper-mustang-vs-nar-phu-vs-upper-dolpo",
+      "indra-jatra-kathmandu-guide",
+      "how-to-avoid-crowds-on-nepal-treks-in-peak-season"
+    ],
+    "note": "Treks that open first as the monsoon ends."
   },
   "trekking-in-nepal-over-50": {
     "treks": [
@@ -4422,6 +5293,24 @@
     ],
     "note": "Upper Mustang from Kathmandu or Pokhara, plus the lower valley routes that need no restricted permit."
   },
+  "upper-mustang-vs-nar-phu-vs-upper-dolpo": {
+    "treks": [
+      "upper-mustang-trek",
+      "nar-phu-valley-trek",
+      "upper-dolpo-trek",
+      "humla-limi-valley-trek",
+      "shey-phoksundo-lake-trek"
+    ],
+    "posts": [
+      "monsoon-trekking-in-nepal-where-to-go",
+      "restricted-area-trekking-permits-in-nepal",
+      "tiji-festival-upper-mustang",
+      "trekking-in-nepal-in-may",
+      "monsoon-trekking-in-nepal-what-it-is-like",
+      "off-the-beaten-path-treks-in-nepal"
+    ],
+    "note": "The dry-side treks, from a comfortable week in Mustang to a month in Dolpo."
+  },
   "vaccinations-for-trekking-in-nepal": {
     "treks": [
       "chitwan-national-park-tour-3-days",
@@ -4437,6 +5326,23 @@
       "travel-insurance-for-trekking-in-nepal"
     ],
     "note": "From lowland parks to mountain treks — the vaccines worth discussing differ with where you go."
+  },
+  "village-homestays-in-nepal": {
+    "treks": [
+      "sirubari-village-tour",
+      "ghalegaun-ghanpokhara-village-tour",
+      "himalayan-village-tour",
+      "nepal-cultural-tour",
+      "tamang-heritage-trek"
+    ],
+    "posts": [
+      "bandipur-gorkha-tansen-hill-towns-nepal",
+      "rice-harvest-season-in-nepal-village-walks",
+      "asar-15-rice-planting-festival-nepal",
+      "nepal-cultural-tour-itineraries",
+      "food-on-the-trail-in-nepal"
+    ],
+    "note": "Village tours of three to six days, staying with families, with a guide who translates."
   },
   "walking-meditation-on-a-nepal-trek": {
     "treks": [
@@ -4504,6 +5410,40 @@
       "dashain-tika-ceremony-guide-for-visitors"
     ],
     "note": "Tours that reach the places where the festival is public or easy to join."
+  },
+  "winter-birds-of-nepal-koshi-tappu-chitwan": {
+    "treks": [
+      "koshi-tappu-wildlife-reserve-tour",
+      "bird-watching-in-chitwan-national-park",
+      "bird-watching-in-pokhara-lakes",
+      "chitwan-national-park-tour-3-days"
+    ],
+    "posts": [
+      "bird-watching-in-nepal-guide",
+      "chitwan-national-park-guide",
+      "bardia-national-park-guide",
+      "jungle-safari-in-nepal-guide",
+      "nepal-in-winter-without-trekking"
+    ],
+    "note": "Two or three days each, with a naturalist guide. November to February is the time to come."
+  },
+  "winter-climbing-in-nepal": {
+    "treks": [
+      "yala-peak-climbing",
+      "island-peak-climbing",
+      "mera-peak-climbing",
+      "naya-kanga-peak-climbing",
+      "pikey-peak-trek"
+    ],
+    "posts": [
+      "peak-climbing-in-nepal-in-november",
+      "nma-peak-permits-and-fees",
+      "how-to-train-for-a-trekking-peak-in-nepal",
+      "peak-climbing-gear-list",
+      "staying-warm-on-a-winter-trek-in-nepal",
+      "peak-climbing-in-langtang-near-kathmandu"
+    ],
+    "note": "Our climbs run in spring and autumn. Ask about private early-December dates."
   },
   "winter-trekking-in-nepal-best-routes": {
     "treks": [

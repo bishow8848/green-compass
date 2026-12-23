@@ -101,6 +101,7 @@ import { guidesB } from "./guides-b";
 import { guidesC } from "./guides-c";
 import { winterA } from "./winter-a";
 import { winterB } from "./winter-b";
+import { SERIES_2027 } from "./y2027";
 
 /**
  * Every article on the site, in no particular order.
@@ -211,4 +212,5 @@ export const ALL_POSTS: BlogContent[] = [
   ...guidesC,
   ...winterA,
   ...winterB,
+  ...SERIES_2027,
 ];

@@ -6,7 +6,7 @@ import { Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getLegacyRedirectMap, normalizeLegacyPath } from "@/lib/legacy-redirects";
+import { findLegacyRedirect } from "@/lib/legacy-redirects";
 import { Check, Star, ChevronDown, Search, X as XIcon } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
@@ -32,6 +32,7 @@ import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { CountUp, Disclosure, KenBurns, Reveal, ScrollProgress, Stagger, StaggerItem } from "@/components/motion";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { slimRouteGeoJson } from "@/lib/route-geojson";
+import { similarHeading, similarTripIds } from "@/lib/similar-trips";
 import { OG_LOCALE, SITE_NAME, SITE_URL, brandedTitle, ogImages, seoDescription, seoImageUrl, serializeJsonLd } from "@/lib/seo";
 import { tripHeroFacts, tripMetaDescription, tripMetaTitle } from "@/lib/trip-seo";
 import { linkAuthorities } from "@/lib/authority-links";
@@ -74,6 +75,30 @@ async function getTrek(slug: string, categorySlug: string) {
     },
     CACHE_TTL.MODERATE
   );
+}
+
+async function getSimilarTreks(trekId: string, pickedIds: string[]) {
+  const cards = (ids: string[]) =>
+    prisma.trek.findMany({ where: { id: { in: ids }, status: "published" }, select: trekCardSelect });
+  if (pickedIds.length > 0) {
+    // v2: rows carry the tier prices for the card's price range.
+    const picked = await getCachedOrFetch(`treks:similar:v2:${trekId}`, () => cards(pickedIds), CACHE_TTL.MODERATE);
+    // Every pick may have been retired since; the nearest trips stand in then.
+    if (picked.length > 0) return { treks: picked, picked: true };
+  }
+  const pool = await getCachedOrFetch(
+    "treks:similar-pool:v1",
+    () => prisma.trek.findMany({
+      where: { status: "published", categoryId: { not: null } },
+      select: { id: true, slug: true, categoryId: true, regionId: true, region: true, duration: true, maxAltitude: true },
+    }),
+    CACHE_TTL.MODERATE
+  );
+  const ids = similarTripIds(trekId, pool);
+  if (ids.length === 0) return { treks: [], picked: false };
+  const rows = await getCachedOrFetch(`treks:similar-auto:v1:${ids.join(",")}`, () => cards(ids), CACHE_TTL.MODERATE);
+  // findMany drops the order, and the order is the ranking.
+  return { treks: ids.flatMap((id) => rows.filter((row) => row.id === id)), picked: false };
 }
 
 export async function generateStaticParams() {
@@ -207,7 +232,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     // is applied here, not in proxy.ts, which skips trip URLs so they are
     // served from the CDN without a round trip to the function region. This
     // keeps the old URL's links and rankings flowing to the trip that replaced it.
-    const moved = (await getLegacyRedirectMap())[normalizeLegacyPath(`/${catSlug}/${slug}`)];
+    const moved = await findLegacyRedirect(`/${catSlug}/${slug}`);
     if (moved) permanentRedirect(moved.newPath);
     notFound();
   }
@@ -279,7 +304,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const itineraryHeading = heading(
     sectionData.itinerary?.heading,
     ["Itinerary", "Tour Plan"],
-    trek.duration > 1 ? `${tripName} Itinerary: ${trek.duration} Days` : `${tripName} Itinerary`
+    trek.duration > 1 ? `${tripName} Itinerary: ${trek.duration} {trek.duration === 1 ? "Day" : "Days"}` : `${tripName} Itinerary`
   );
   const pricingHeading = heading(sectionData.pricing?.heading, ["Pricing"], `${tripName} Cost ${priceYear}–${priceYear + 1}`);
   const mapHeading = heading(sectionData.map?.heading, ["Route Map", "Tour Map"], `${tripName} Route Map`);
@@ -339,26 +364,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     CACHE_TTL.MODERATE
   );
 
-  let similarTreksPromise: Promise<any[]> = Promise.resolve([]);
-  const rawSimilarIds = (trek as any).similarTrekIds;
-  if (rawSimilarIds) {
+  // The admin's own picks, or the nearest trips when there are none (lib/similar-trips.ts).
+  const pickedIds: string[] = (() => {
     try {
-      const ids = JSON.parse(rawSimilarIds);
-      if (Array.isArray(ids) && ids.length > 0) {
-        similarTreksPromise = getCachedOrFetch(
-          // v2: rows carry the tier prices for the card's price range.
-          `treks:similar:v2:${trek.id}`,
-          () => prisma.trek.findMany({
-            where: { id: { in: ids }, status: "published" },
-            select: trekCardSelect,
-          }),
-          CACHE_TTL.MODERATE
-        );
-      }
-    } catch {}
-  }
+      const ids = JSON.parse(trek.similarTrekIds || "[]");
+      return Array.isArray(ids) ? ids.filter((id) => typeof id === "string") : [];
+    } catch {
+      return [];
+    }
+  })();
+  const similarTreksPromise = getSimilarTreks(trek.id, pickedIds);
 
-  const [homeSettingsForContact, similarTreks, pageContent, legalSlugs] = await Promise.all([
+  const [homeSettingsForContact, similar, pageContent, legalSlugs] = await Promise.all([
     homeSettingsPromise,
     similarTreksPromise,
     // For the review profiles (Tripadvisor, Google) linked from Guest Reviews.
@@ -708,7 +725,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           Duration
         </span>
         <span className="text-xl font-bold" style={{ color: "var(--color-secondary)" }}>
-          {trek.duration} Days
+          {trek.duration} {trek.duration === 1 ? "Day" : "Days"}
         </span>
       </div>
     </StaggerItem>
@@ -1380,19 +1397,20 @@ sectionMap["gallery"] = () => trek.galleryImages?.length > 0 ? <div data-pdf-hid
               />
             </div>
 
-            {/* Similar Treks section — shows treks selected by admin */}
-            {similarTreks.length > 0 && (
-              <section id="similar-treks" className="py-10 sm:py-12" data-pdf-keep="">
+            {/* Similar Treks: the admin's picks, or the nearest trips. Only picked
+                ones go into a customer's PDF, as before. */}
+            {similar.treks.length > 0 && (
+              <section id="similar-treks" className="py-10 sm:py-12" {...(similar.picked ? { "data-pdf-keep": "" } : { "data-pdf-hide": "" })}>
                 <Reveal className="mb-12 max-w-2xl pdf:mb-6">
                   <h2 className="mb-3 text-2xl font-bold tracking-tight sm:text-3xl" style={{ color: "var(--color-secondary)" }}>
-                    Similar Treks
+                    {similarHeading(catSlug)}
                   </h2>
                   <p className="text-sm leading-relaxed" style={{ color: "var(--color-text-muted)" }}>
-                    You might also like these treks
+                    You might also like these {similarHeading(catSlug).replace("Similar ", "").toLowerCase()}
                   </p>
                 </Reveal>
                 <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                  {similarTreks.map((st, i) => (
+                  {similar.treks.map((st, i) => (
                     <Reveal key={st.id} delay={(i % 3) * 0.08} className="h-full">
                       <TrekCard
                         trek={st}

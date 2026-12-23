@@ -68,8 +68,6 @@ test.describe("Booking Flow", () => {
   test("guest booking pages do not force authentication", async ({ page }) => {
     await page.goto("/book/mardi-himal-trek");
     await expect(page).not.toHaveURL(/\/login/);
-    await expect(page.getByText("How would you like to book?")).toBeVisible();
-    await page.getByRole("button", { name: "Continue as guest" }).click();
     await expect(page.getByText("Booking as a guest")).toBeVisible();
     await expect(page.getByText(/create an account from the lead traveler/)).toBeVisible();
   });

@@ -120,6 +120,7 @@ const FROM_FORMER_PRODUCTS = [
   "mardi-treks/bardia-national-park-tour-4-days/bardia-national-park-tour-4-days-00-grassland-of-bardia-national-park",
   "mardi-treks/bardia-national-park-tour-4-days/bardia-national-park-tour-4-days-06-tiger-bardiya",
   "mardi-treks/jomsom-muktinath-trek/jomsom-muktinath-trek-00-way-to-muktinath-from-jomsom-nepal",
+  "mardi-treks/kathmandu-valley-tour/kathmandu-valley-tour-00-nepal-patan-durbar-square-10-full-res",
   "mardi-treks/kathmandu-valley-tour/kathmandu-valley-tour-04-mountain-scene-from-nagarkot-nepal-flickr-thapa-laxman",
   "mardi-treks/kathmandu-valley-tour/kathmandu-valley-tour-06-sunrise-at-nagarkot-nepal-3",
   "mardi-treks/khopra-danda-trek/khopra-danda-trek-00-ghorepani-poon-hill-trek",

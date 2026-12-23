@@ -114,3 +114,25 @@ export async function getLegacyRedirectMap(): Promise<RedirectMap> {
     clearTimeout(timer);
   }
 }
+
+/**
+ * Where an admin-configured redirect sends `path`, for a page about to answer
+ * 404. Those 404s are cached, so unlike the proxy a page can't go ahead
+ * without the map: a slow first load would leave a moved URL dead until the
+ * cached 404 expired. This waits for the current map instead, and throws when
+ * there is none to be had, since an error page isn't cached.
+ */
+export async function findLegacyRedirect(path: string): Promise<LegacyRedirectEntry | undefined> {
+  return (await getCurrentLegacyRedirectMap())[normalizeLegacyPath(path)];
+}
+
+/** The redirect map, waiting for a missing or expired one to load. An expired map is used if the load fails. */
+export async function getCurrentLegacyRedirectMap(): Promise<RedirectMap> {
+  if (cachedMap && Date.now() < nextRefreshAt) return cachedMap;
+  try {
+    return await refresh();
+  } catch (error) {
+    if (cachedMap) return cachedMap;
+    throw error; // already logged in loadRedirectMap
+  }
+}

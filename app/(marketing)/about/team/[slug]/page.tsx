@@ -23,6 +23,22 @@ function getMember(slug: string) {
   );
 }
 
+/** The member's page as a blog author, matched by name; null when they have written nothing. */
+function getMemberAuthorPage(slug: string) {
+  return getCachedOrFetch(
+    `author:by-team-member:${slug}`,
+    async () => {
+      const member = await prisma.teamMember.findUnique({ where: { slug, status: "published" }, select: { name: true } });
+      if (!member) return null;
+      return prisma.author.findFirst({
+        where: { name: member.name, blogPosts: { some: { status: "published" } } },
+        select: { slug: true },
+      });
+    },
+    CACHE_TTL.MODERATE
+  );
+}
+
 // Built ahead of time: rendered on demand, the first visit to each took ~2 s.
 export async function generateStaticParams() {
   return prisma.teamMember.findMany({ where: { status: "published" }, select: { slug: true } });
@@ -80,7 +96,8 @@ export default async function TeamMemberPage({
   if (!member) notFound();
 
   // Fetch independent data in parallel
-  const [otherMembers, latestPosts, allTreksForSearch] = await Promise.all([
+  const [authorPage, otherMembers, latestPosts, allTreksForSearch] = await Promise.all([
+    getMemberAuthorPage(slug),
     getCachedOrFetch(
       cacheKeys.teamMembers,
       () => prisma.teamMember.findMany({
@@ -119,6 +136,11 @@ export default async function TeamMemberPage({
   const socialLinks: { platform: string; url: string }[] = (() => {
     try { return JSON.parse(member.socialLinks || "[]"); } catch { return []; }
   })();
+  // The byline page of the same person: one entity, not two.
+  const sameAs = [
+    ...(authorPage ? [`${SITE_URL}/author/${authorPage.slug}`] : []),
+    ...socialLinks.map((link) => link.url).filter((url) => /^https?:\/\//i.test(url)),
+  ];
 
   return (
     <>
@@ -141,9 +163,7 @@ export default async function TeamMemberPage({
                 description: seoDescription(member.shortBio || member.bio, `${member.name}, ${member.role}.`, 300),
                 ...(member.image ? { image: seoImageUrl(member.image, "c_fill,g_face,w_800,h_800,q_auto,f_auto") } : {}),
                 worksFor: { "@id": `${SITE_URL}/#organization` },
-                ...(socialLinks.length > 0
-                  ? { sameAs: socialLinks.map((link) => link.url).filter((url) => /^https?:\/\//i.test(url)) }
-                  : {}),
+                ...(sameAs.length > 0 ? { sameAs } : {}),
               },
               {
                 "@type": "BreadcrumbList",

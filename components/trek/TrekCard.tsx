@@ -69,7 +69,7 @@ export function TrekCard({ trek, href }: { trek: TrekCardData; href: string }) {
         <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex flex-col gap-1 text-xs text-text-muted font-medium">
             <span className="flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5" /> {trek.duration} Days
+              <Clock className="h-3.5 w-3.5" /> {trek.duration} {trek.duration === 1 ? "Day" : "Days"}
             </span>
           </div>
           <CardPrice {...priceRange(trek.price, trek.pricingTiers)} />

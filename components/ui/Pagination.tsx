@@ -10,6 +10,9 @@ interface PaginationProps {
 export function Pagination({ currentPage, totalPages, basePath }: PaginationProps) {
   if (totalPages <= 1) return null;
 
+  // Page 1 is the bare URL, the one its canonical names; "?page=1" was a second address for it.
+  const pageHref = (page: number) => (page > 1 ? `${basePath}?page=${page}` : basePath);
+
   function buildPages(): (number | "ellipsis")[] {
     const pages: (number | "ellipsis")[] = [];
 
@@ -41,7 +44,7 @@ export function Pagination({ currentPage, totalPages, basePath }: PaginationProp
       {/* Previous */}
       {currentPage > 1 ? (
         <MotionLink
-          href={`${basePath}?page=${currentPage - 1}`}
+          href={pageHref(currentPage - 1)}
           className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-text-muted transition-colors hover:border-primary/30 hover:text-primary"
           aria-label="Previous page"
         >
@@ -62,7 +65,7 @@ export function Pagination({ currentPage, totalPages, basePath }: PaginationProp
         ) : (
           <MotionLink
             key={page}
-            href={`${basePath}?page=${page}`}
+            href={pageHref(page)}
             className={`flex h-10 w-10 items-center justify-center rounded-xl text-sm font-semibold transition-colors ${
               page === currentPage
                 ? "bg-primary text-white shadow-sm"
@@ -79,7 +82,7 @@ export function Pagination({ currentPage, totalPages, basePath }: PaginationProp
       {/* Next */}
       {currentPage < totalPages ? (
         <MotionLink
-          href={`${basePath}?page=${currentPage + 1}`}
+          href={pageHref(currentPage + 1)}
           className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-text-muted transition-colors hover:border-primary/30 hover:text-primary"
           aria-label="Next page"
         >

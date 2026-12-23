@@ -12,7 +12,7 @@ import { getPageContent, requirePageSection } from "@/lib/page-content";
 import { prisma } from "@/lib/prisma";
 import { readTimeMinutes } from "@/lib/read-time";
 import { getCachedOrFetch, CACHE_TTL } from "@/lib/redis";
-import { OG_LOCALE, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, brandedTitle, seoDescription, serializeJsonLd } from "@/lib/seo";
+import { OG_LOCALE, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, brandedTitle, pagedSeo, seoDescription, serializeJsonLd } from "@/lib/seo";
 
 // Author bio is cached for 7 days and refreshed on-demand after CMS edits (revalidatePath)
 export const revalidate = 604800;
@@ -22,12 +22,31 @@ export async function generateStaticParams() {
   return authors.map((a) => ({ slug: a.slug }));
 }
 
+/** The newest date in a newest-first list. Some posts carry future dates, so those are skipped. */
+function latestPublishedDate<T extends Date | string>(rows: { publishedDate: T }[]): T | undefined {
+  const now = Date.now();
+  return rows.find((row) => new Date(row.publishedDate).getTime() <= now)?.publishedDate;
+}
+
 /** Cached, and shared by the metadata and the page, so a visit makes no uncached query. */
 function getAuthor(slug: string) {
   return getCachedOrFetch(
     `author:${slug}`,
     () => prisma.author.findUnique({ where: { slug } }),
     CACHE_TTL.YEARLY
+  );
+}
+
+/** The author's own page under /about/team, matched by name; null when they have none. */
+function getAuthorTeamProfile(slug: string) {
+  return getCachedOrFetch(
+    `author:team-profile:${slug}`,
+    async () => {
+      const author = await prisma.author.findUnique({ where: { slug }, select: { name: true } });
+      if (!author) return null;
+      return prisma.teamMember.findFirst({ where: { name: author.name, status: "published" }, select: { slug: true } });
+    },
+    CACHE_TTL.MODERATE
   );
 }
 
@@ -65,11 +84,16 @@ export async function generateMetadata({
   const canonical = pageNumber > 1
     ? `${SITE_URL}/author/${slug}?page=${pageNumber}`
     : `${SITE_URL}/author/${slug}`;
-  const title = brandedTitle(`${author.name} – ${author.role || "Author"}`).absolute;
-  const description = seoDescription(
-    author.bio,
-    `Nepal trekking guides and travel articles by ${author.name}${author.role ? `, ${author.role}` : ""} at ${SITE_NAME}.`
+  const paged = pagedSeo(
+    `${author.name} – ${author.role || "Author"}`,
+    seoDescription(
+      author.bio,
+      `Nepal trekking guides and travel articles by ${author.name}${author.role ? `, ${author.role}` : ""} at ${SITE_NAME}.`
+    ),
+    pageNumber
   );
+  const title = brandedTitle(paged.title).absolute;
+  const description = paged.description;
 
   return {
     title: { absolute: title },
@@ -133,8 +157,9 @@ export default async function AuthorPage({
 
   // Just the publish dates of every post give the count and latest date;
   // only the current page's cards are fetched in full.
-  const [author, summary, posts, pageContent] = await Promise.all([
+  const [author, teamProfile, summary, posts, pageContent] = await Promise.all([
     getAuthor(slug),
+    getAuthorTeamProfile(slug),
     getCachedOrFetch(
       `author:dates:${slug}`,
       () => prisma.blogPost.findMany({
@@ -167,11 +192,14 @@ export default async function AuthorPage({
     try { return JSON.parse(author.socialLinks || "[]"); }
     catch { return []; }
   })();
-  const profileUrls = socialLinks.map((link) => link.url).filter((url) => /^https?:\/\//i.test(url || ""));
+  // Their team page is the same person, and the one the company names as its
+  // founder; saying so joins the two into one entity.
+  const profileUrls = [
+    ...(teamProfile ? [`${SITE_URL}/about/team/${teamProfile.slug}`] : []),
+    ...socialLinks.map((link) => link.url).filter((url) => /^https?:\/\//i.test(url || "")),
+  ];
 
-  // Some posts carry future dates, so skip those when picking the latest one.
-  const now = Date.now();
-  const latest = summary.find((row) => new Date(row.publishedDate).getTime() <= now)?.publishedDate;
+  const latest = latestPublishedDate(summary);
 
   const firstShown = total === 0 ? 0 : (requestedPage - 1) * POSTS_PER_PAGE + 1;
   const lastShown = Math.min(requestedPage * POSTS_PER_PAGE, total);

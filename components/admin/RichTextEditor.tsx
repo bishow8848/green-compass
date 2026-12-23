@@ -18,7 +18,7 @@ import { FAQBlock } from "@/components/admin/tiptap/FAQBlock";
 import {
   Bold, Italic, Heading1, Heading2, Heading3, List, ListOrdered,
   Quote, Undo, Redo, Code, Strikethrough, Underline as UnderlineIcon,
-  Link, Image, AlignLeft, AlignCenter, AlignRight, Minus, Pilcrow, Loader2,
+  Link, Image as ImageIcon, AlignLeft, AlignCenter, AlignRight, Minus, Pilcrow, Loader2,
   Table2, Plus, ListPlus, Trash2, ChevronDown, ListTree
 } from "lucide-react";
 import { countWords } from "@/lib/seo-analysis";
@@ -361,7 +361,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         return "";
       }
     },
-  }), [editor, onChange]);
+  }), [editor]);
 
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -727,7 +727,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         </div>
 
         <ToolButton onClick={handleImageUpload} active={false} title={uploading ? "Uploading..." : "Upload Image"}>
-          {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Image className="h-4 w-4" />}
+          {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}
         </ToolButton>
 
         {/* Hidden file input for image upload */}

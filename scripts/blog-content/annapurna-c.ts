@@ -95,7 +95,7 @@ export const annapurnaC: BlogContent[] = [
                 ["[[trek:mohare-danda-trek|Mohare Danda]]", "10", "3,300 m", "The sister community project — gentler, lower, equally quiet"],
                 ["[[trek:mardi-himal-trek|Mardi Himal]]", "9", "3,580 m", "Machhapuchhre overhead rather than Dhaulagiri opposite; busier"],
                 ["[[trek:annapurna-base-camp-trek|Annapurna Base Camp]]", "9", "4,130 m", "More dramatic, inside an amphitheatre; far busier"],
-                ["[[trek:khori-himal-trek|Khori Himal]]", "10", "3,850 m", "Newer and quieter still, with fewer lodges"],
+                ["[[trek:kori-himal-trek|Khori Himal]]", "10", "3,850 m", "Newer and quieter still, with fewer lodges"],
               ],
             },
           },

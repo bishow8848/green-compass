@@ -159,7 +159,7 @@ export async function TopRatedTreks({
                     <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-6">
                       <div className="flex flex-col gap-1 text-xs font-medium text-text-muted">
                         <span className="flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5" /> {trek.duration} Days
+                          <Clock className="h-3.5 w-3.5" /> {trek.duration} {trek.duration === 1 ? "Day" : "Days"}
                         </span>
                       </div>
                       <CardPrice {...priceRange(trek.price, trek.pricingTiers)} />

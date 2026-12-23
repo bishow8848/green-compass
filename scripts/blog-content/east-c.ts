@@ -292,7 +292,7 @@ export const eastC: BlogContent[] = [
               "<strong>[[trek:mohare-danda-trek|Mohare Danda]], 10 days</strong> — village-owned lodges on a quiet Annapurna ridge, gentle stages, and income that funds local schools.",
               "<strong>[[trek:pikey-peak-trek|Pikey Peak]], 8 days</strong> — Everest, Makalu and Kanchenjunga from 4,065 m, by road from Kathmandu with no flight.",
               "<strong>[[trek:ama-yangri-trek|Ama Yangri]], 5 days</strong> — a sacred Helambu ridge four hours from Kathmandu that almost no foreign trekker visits.",
-              "<strong>[[trek:khori-himal-trek|Khori Himal]], 10 days</strong> — a newly opened Annapurna-region trail with very few lodges and even fewer walkers.",
+              "<strong>[[trek:kori-himal-trek|Khori Himal]], 10 days</strong> — a newly opened Annapurna-region trail with very few lodges and even fewer walkers.",
               "<strong>[[trek:tamang-heritage-trek|Tamang Heritage Trail]], 13 days</strong> — homestays, hot springs and a Tibet border view, combined with the Langtang valley.",
             ],
           },

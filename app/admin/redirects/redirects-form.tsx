@@ -373,7 +373,7 @@ export function RedirectsForm({ redirects }: { redirects: RedirectRow[] }) {
           Permanent redirects send a <span className="font-mono font-semibold text-slate-600">308</span> status
           (search engines update their index); temporary ones send{" "}
           <span className="font-mono font-semibold text-slate-600">307</span>. Changes take effect immediately and
-          are applied by the site's redirect proxy before pages load.
+          are applied by the site&apos;s redirect proxy before pages load.
         </p>
       </div>
     </div>

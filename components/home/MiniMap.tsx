@@ -157,7 +157,7 @@ export function MiniMap({
       cleanup = true;
       if (map) map.remove();
     };
-  }, [geoJsonData, geoJsonUrl, waypoints, centerLat, centerLng, zoom]);
+  }, [geoJsonData, geoJsonUrl, waypoints, centerLat, centerLng, zoom, lineColor, lineWidth]);
 
   return (
     <div ref={mapContainer} className="h-full w-full" />

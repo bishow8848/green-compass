@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Redis } from "@upstash/redis";
 import { unstable_cache } from "next/cache";
 
@@ -160,9 +161,15 @@ export const CACHE_SITE_KEY = resolveCacheSiteKey();
 const CACHE_NAMESPACE = `mardi:cache:v2:${CACHE_SITE_KEY}:`;
 const NEXT_CACHE_TAG_NAMESPACE = `mardi-cache:${CACHE_SITE_KEY}:`;
 
-/** The Next Data Cache tag paired with a Redis cache key. */
+/** Next drops a longer tag, leaving its entry with no tag to expire it by. */
+const MAX_NEXT_TAG_LENGTH = 256;
+
+/** The Next Data Cache tag paired with a Redis cache key. A key too long for one, such as a list of slugs, ends in a hash of itself. */
 export function nextCacheTag(key: string): string {
-  return `${NEXT_CACHE_TAG_NAMESPACE}${key}`;
+  const tag = `${NEXT_CACHE_TAG_NAMESPACE}${key}`;
+  if (tag.length <= MAX_NEXT_TAG_LENGTH) return tag;
+  const hash = createHash("sha256").update(key).digest("hex").slice(0, 16);
+  return `${tag.slice(0, MAX_NEXT_TAG_LENGTH - hash.length - 1)}~${hash}`;
 }
 
 function namespacedKey(key: string): string {
@@ -239,8 +246,8 @@ export const cacheKeys = {
   blogPostsPage: (page: number, perPage: number) => `blog:list:page:v2:${perPage}:${page}`,
   blogSearchIndex: (authorSlug?: string) => (authorSlug ? `blog:search-index:${authorSlug}` : "blog:search-index"),
   blogPost: (slug: string) => `blog:${slug}`,
-  /** Slugs of every live post — what an article may link to. */
-  blogPublishedSlugs: "blog:published-slugs",
+  /** Slug and title of every live post, newest first — the older/newer links under an article. */
+  blogArchive: "blog:archive:v1",
   blogPostMeta: (slug: string) => `blog:${slug}:meta`,
 
   // Layout

@@ -4,7 +4,7 @@ import { CLOUDINARY_CLOUD_NAME } from "@/lib/cloudinary-url";
 import { HeroPhoto } from "@/components/layout/HeroPhoto";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getLegacyRedirectMap, normalizeLegacyPath } from "@/lib/legacy-redirects";
+import { findLegacyRedirect } from "@/lib/legacy-redirects";
 import { Calendar, Clock, ArrowLeft, ArrowRight, Mountain } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCachedOrFetch, cacheKeys, CACHE_TTL } from "@/lib/redis";
@@ -191,7 +191,7 @@ export default async function BlogPostPage({
     // which skips blog URLs so they are served from the CDN without a round
     // trip to the function region. This keeps the article's links and rankings
     // flowing to its new address.
-    const moved = (await getLegacyRedirectMap())[normalizeLegacyPath(`/blog/${slug}`)];
+    const moved = await findLegacyRedirect(`/blog/${slug}`);
     if (moved) permanentRedirect(moved.newPath);
     notFound();
   }
@@ -200,7 +200,7 @@ export default async function BlogPostPage({
 
   // Keep the blog CTA in sync with the contact form configured for the home
   // page instead of duplicating editable content for every article.
-  const [homeSettings, relatedTreks, relatedPosts, publishedSlugs] = await Promise.all([
+  const [homeSettings, relatedTreks, relatedPosts, archive] = await Promise.all([
     getCachedOrFetch(
       cacheKeys.homeContactSettings,
       () => prisma.homePageSettings.findUnique({
@@ -216,17 +216,24 @@ export default async function BlogPostPage({
     getRelatedTreks(relations.trekSlugs),
     getRelatedPosts(relations.postSlugs),
     getCachedOrFetch(
-      cacheKeys.blogPublishedSlugs,
-      async () => {
-        const rows = await prisma.blogPost.findMany({ where: { status: "published" }, select: { slug: true } });
-        return rows.map((row) => row.slug);
-      },
+      cacheKeys.blogArchive,
+      () => prisma.blogPost.findMany({
+        where: { status: "published" },
+        orderBy: [{ publishedDate: "desc" }, { slug: "asc" }],
+        select: { slug: true, title: true },
+      }),
       CACHE_TTL.DAILY
     ),
   ]);
+  // The articles published just before and after this one. "Keep Reading" only
+  // ever pointed at posts that existed when it was written, so the newest ones
+  // were linked from nowhere but the archive; these reach every post.
+  const position = archive.findIndex((row) => row.slug === slug);
+  const newer = position > 0 ? archive[position - 1] : null;
+  const older = position >= 0 ? archive[position + 1] ?? null : null;
   // A link to an article still waiting for its publish date shows as plain
   // text until that article is live.
-  const body = unlinkUnpublishedPosts(post.content || "", new Set(publishedSlugs));
+  const body = unlinkUnpublishedPosts(post.content || "", new Set(archive.map((row) => row.slug)));
   // A guide about one trip links it after the introduction too, not only from
   // the cards at the foot of the page (lib/blog-trip-box.ts).
   const boxTrip = guideTrip(slug, relatedTreks);
@@ -571,6 +578,28 @@ export default async function BlogPostPage({
                   </Reveal>
                 ))}
               </CardSection>
+            )}
+
+            {(older || newer) && (
+              <nav aria-label="Older and newer articles" className="mt-12 grid gap-4 sm:grid-cols-2">
+                {[
+                  { post: older, label: "Older article", side: "" },
+                  { post: newer, label: "Newer article", side: "sm:col-start-2 sm:text-right" },
+                ].map(({ post: neighbour, label, side }) =>
+                  neighbour ? (
+                    <Link
+                      key={label}
+                      href={`/blog/${neighbour.slug}`}
+                      className={`group rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-primary/40 ${side}`}
+                    >
+                      <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</span>
+                      <span className="font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+                        {neighbour.title}
+                      </span>
+                    </Link>
+                  ) : null
+                )}
+              </nav>
             )}
 
             {/* Article author/footer — intentionally last */}

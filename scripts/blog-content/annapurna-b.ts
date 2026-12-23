@@ -320,7 +320,7 @@ export const annapurnaB: BlogContent[] = [
                 ["[[trek:annapurna-base-camp-trek|Annapurna Base Camp]]", "9", "4,130 m", "Higher and more dramatic, busier, and mountains ringed rather than overhead"],
                 ["[[trek:khopra-danda-trek|Khopra Danda]]", "9", "4,660 m", "Similar ridge character, community lodges, even quieter"],
                 ["[[trek:mohare-danda-trek|Mohare Danda]]", "10", "3,300 m", "Community-owned lodges, gentler, fewer mountains overhead"],
-                ["[[trek:khori-himal-trek|Khori Himal]]", "10", "3,850 m", "Newer still and almost unvisited"],
+                ["[[trek:kori-himal-trek|Khori Himal]]", "10", "3,850 m", "Newer still and almost unvisited"],
                 ["[[trek:mardi-himal-trek-with-annapurna-base-camp|Mardi plus ABC]]", "14", "4,500 m", "Both, which is the best two weeks available in the Annapurna region"],
               ],
             },
